@@ -168,7 +168,7 @@ export default function Footer() {
         <div className="flex flex-col gap-2 border-t border-rule pt-4.5 pb-7 sm:flex-row sm:items-center sm:justify-between">
           <span className={`${MONO_LABEL} text-ink-mute`}>
             © 2026 Testcentre · Bakı, Azərbaycan · Hazırladı:{' '}
-            <a href="https://www.xdigital.az" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
+            <a href="https://www.xdigital.az" className="inline-flex min-h-11 items-center normal-case underline underline-offset-4 hover:text-ink">
               xdigital
             </a>
           </span>
