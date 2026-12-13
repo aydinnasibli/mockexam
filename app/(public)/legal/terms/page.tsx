@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import LegalPage, { LegalSection, LegalText } from '@/components/layout/LegalPage';
 import { pageMetadata } from '@/lib/shared/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -146,45 +147,17 @@ Mübahisələr ilk növbədə danışıqlar yolu ilə həll edilir. Razılığa 
 
 export default function TermsPage() {
   return (
-    <>
-        <div className="shell-prose py-24">
-
-          <div className="flex items-center gap-3 mb-8 rise">
-            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">Hüquqi</span>
-          </div>
-          <h1 className="font-display font-normal text-4xl md:text-6xl lg:text-7xl leading-none tracking-tight text-ink mb-4 rise rise-1">İstifadə Şərtləri</h1>
-          <p className="font-display font-normal text-xl md:text-2xl leading-normal text-ink-soft mb-4 rise rise-2">
-            Son yenilənmə: 15 sentyabr 2026
-          </p>
-          <p className="mb-16 max-w-160 text-base leading-[1.7] text-ink-soft rise rise-2">
-            Bu şərtlər Testcentre platformasından istifadə qaydalarını müəyyən edir.
-            Platformaya daxil olmaqla bu şərtləri qəbul etmiş sayılırsınız.
-          </p>
-
-          <div className="flex flex-col gap-12">
-            {sections.map((s, i) => (
-              <div key={s.id} id={s.id} className="border-t border-rule pt-10">
-                <div className="flex items-baseline gap-5 mb-4">
-                  <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase min-w-8 tabular-nums text-ink-mute">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h2 className="font-display font-medium text-xl leading-tight tracking-tight text-ink">{s.title}</h2>
-                </div>
-                <div className="pl-13">
-                  {s.content.split('\n\n').map((para, j) => (
-                    <p
-                      key={j}
-                      className="mb-4 text-base leading-[1.75] whitespace-pre-line text-ink-soft last:mb-0"
-                    >
-                      {para}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-    </>
+    <LegalPage
+      title="İstifadə Şərtləri"
+      updated="15 sentyabr 2026"
+      intro="Bu şərtlər Testcentre platformasından istifadə qaydalarını müəyyən edir. Platformaya daxil olmaqla bu şərtləri qəbul etmiş sayılırsınız."
+      toc={sections}
+    >
+      {sections.map((s, i) => (
+        <LegalSection key={s.id} id={s.id} n={i + 1} title={s.title}>
+          <LegalText text={s.content} />
+        </LegalSection>
+      ))}
+    </LegalPage>
   );
 }

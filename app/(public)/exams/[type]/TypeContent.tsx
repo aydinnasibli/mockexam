@@ -1,9 +1,6 @@
 import type { ExamTypeContent } from '@/lib/domain/exam-content';
-import FadeUp from '@/components/ui/FadeUp';
-import { StaggerContainer, StaggerItem } from '@/components/ui/StaggerChildren';
-import { MONO_LABEL, MONO_SECTION } from '@/components/ui/type-styles';
-
-const H2 = 'm-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] text-ink md:text-display-sm';
+import { Reveal } from '@/components/ui/motion';
+import { CARD, H2, LABEL, SECTION } from '@/components/ui/type-styles';
 
 /**
  * The editorial half of a type page, rendered BELOW the register.
@@ -25,123 +22,81 @@ const H2 = 'm-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] te
  * with regulated numbers nobody verified.
  */
 export default function TypeContent({ content }: { content: ExamTypeContent }) {
-  // Numbered as they appear, so an omitted section leaves no gap in the rail.
-  let n = 0;
-  const num = () => String(++n).padStart(2, '0');
-
-  const introN = num();
-  const factsN = content.facts.length > 0 ? num() : null;
-  const scoringN = content.scoring.length > 0 ? num() : null;
-  const faqN = content.faq.length > 0 ? num() : null;
-
   return (
     <>
-      {/* ── What this exam is ──
+      {/* ── What this exam is, beside its format ──
           `#haqqinda` is the target of the catalog panel's "… haqqında ətraflı" link. */}
-      <section id="haqqinda" className="scroll-mt-6 border-t border-rule shell py-16 lg:py-20">
-        <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
-          <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{introN}</div>
-          <div className="min-w-0">
-            <FadeUp>
-              {/* The page's h1, and the only one — the register's masthead
-                  above steps down to a `<p>` whenever this block renders (see
-                  `demoteHeadline` in `ExamsCatalog`). It reads at exactly the
-                  same size either way; what changes is that the document is
-                  now titled by the programme rather than by how many papers
-                  happen to be on sale. */}
-              <h1 className={`${H2} mb-9 lg:mb-11`}>{content.h1}</h1>
-              <div className="grid max-w-170 gap-5">
-                {content.intro.map((para) => (
-                  <p key={para.slice(0, 40)} className="m-0 text-lede leading-[1.55] text-ink-soft">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            </FadeUp>
-          </div>
-        </div>
-      </section>
+      <section id="haqqinda" className={`${SECTION} scroll-mt-20`}>
+        <div className="shell grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+          <Reveal className="flex flex-col gap-5 lg:col-span-7">
+            {/* The page's h1, and the only one: the register's masthead above
+                steps down to a `<p>` whenever this block renders (see
+                `demoteHeadline` in `ExamsCatalog`), so the document is titled
+                by the programme. */}
+            <h1 className={H2}>{content.h1}</h1>
+            {content.intro.map((para) => (
+              <p key={para.slice(0, 40)} className="m-0 max-w-[65ch] text-lg leading-[1.6] text-ink-soft">
+                {para}
+              </p>
+            ))}
+          </Reveal>
 
-      {/* ── Format ── */}
-      {factsN && (
-        <section className="border-t border-rule bg-surface-2">
-          <div className="shell py-16 lg:py-20">
-            <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
-              <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{factsN}</div>
-              <div className="min-w-0">
-                <h2 className={`${H2} mb-9 lg:mb-11`}>Format.</h2>
-                <dl className="m-0 grid max-w-170 grid-cols-1">
-                  {content.facts.map((fact, i) => (
-                    <div
-                      key={fact.label}
-                      className={`flex items-baseline justify-between gap-6 py-4 ${
-                        i === 0 ? 'border-t border-ink' : 'border-t border-rule'
-                      } ${i === content.facts.length - 1 ? 'border-b border-rule' : ''}`}
-                    >
-                      <dt className={`${MONO_LABEL} shrink-0 text-ink-mute`}>{fact.label}</dt>
-                      <dd className="m-0 min-w-0 text-right text-base text-ink">{fact.value}</dd>
+          {content.facts.length > 0 && (
+            <Reveal as="aside" className="lg:col-span-5">
+              <div className={CARD}>
+                <h2 className="m-0 border-b border-rule px-6 py-4 text-xl font-semibold text-ink">Format</h2>
+                <dl className="m-0 divide-y divide-rule">
+                  {content.facts.map((fact) => (
+                    <div key={fact.label} className="flex items-baseline justify-between gap-6 px-6 py-3.5">
+                      <dt className={`${LABEL} shrink-0`}>{fact.label}</dt>
+                      <dd className="m-0 min-w-0 text-right text-base font-semibold text-ink">{fact.value}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
-            </div>
-          </div>
-        </section>
-      )}
+            </Reveal>
+          )}
+        </div>
+      </section>
 
       {/* ── Scoring ── */}
-      {scoringN && (
-        <section className="border-t border-rule shell py-16 lg:py-20">
-          <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
-            <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{scoringN}</div>
-            <div className="min-w-0">
-              <h2 className={`${H2} mb-9 lg:mb-11`}>Bal necə hesablanır.</h2>
-              <div className="grid max-w-170 gap-5">
-                {content.scoring.map((para) => (
-                  <p key={para.slice(0, 40)} className="m-0 text-base leading-[1.65] text-ink-soft">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            </div>
+      {content.scoring.length > 0 && (
+        <section className={`${SECTION} bg-surface-2`}>
+          <div className="shell grid items-start gap-8 lg:grid-cols-12">
+            <Reveal className="lg:col-span-4">
+              <h2 className={H2}>Bal necə hesablanır</h2>
+            </Reveal>
+            <Reveal className={`${CARD} flex flex-col gap-4 p-6 sm:p-8 lg:col-span-8`}>
+              {content.scoring.map((para) => (
+                <p key={para.slice(0, 40)} className="m-0 max-w-[65ch] text-base leading-[1.65] text-ink-soft">
+                  {para}
+                </p>
+              ))}
+            </Reveal>
           </div>
         </section>
       )}
 
-      {/* ── FAQ. Also emitted as FAQPage JSON-LD by the page. ── */}
-      {faqN && (
-        <section className="border-t border-rule bg-surface-2">
-          <div className="shell py-16 lg:py-20">
-            <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
-              <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{faqN}</div>
-              <div className="min-w-0">
-                <h2 className={`${H2} mb-9 lg:mb-11`}>Suallar.</h2>
-                <StaggerContainer className="max-w-170">
-                  {content.faq.map((item, i) => (
-                    <StaggerItem key={item.q}>
-                      <details
-                        className={`group ${i === 0 ? 'border-t border-ink' : 'border-t border-rule'} ${
-                          i === content.faq.length - 1 ? 'border-b border-rule' : ''
-                        }`}
-                      >
-                        <summary className="flex cursor-pointer list-none items-center gap-5 py-5">
-                          <span className="flex-1 text-lg font-normal tracking-[-0.015em] text-ink">
-                            {item.q}
-                          </span>
-                          <span className="font-mono text-base text-ink-mute" aria-hidden>
-                            <span className="group-open:hidden">+</span>
-                            <span className="hidden group-open:inline">−</span>
-                          </span>
-                        </summary>
-                        <p className="m-0 mb-6 max-w-140 text-base leading-[1.65] text-ink-soft">
-                          {item.a}
-                        </p>
-                      </details>
-                    </StaggerItem>
-                  ))}
-                </StaggerContainer>
-              </div>
-            </div>
+      {/* ── FAQ, the homepage's pattern. Also emitted as FAQPage JSON-LD by the page. ── */}
+      {content.faq.length > 0 && (
+        <section className={SECTION}>
+          <div className="shell grid items-start gap-8 lg:grid-cols-12">
+            <Reveal className="lg:col-span-4">
+              <h2 className={H2}>Tez-tez verilən suallar</h2>
+            </Reveal>
+            <Reveal className="border-t border-rule lg:col-span-8">
+              {content.faq.map((item, i) => (
+                <details key={item.q} className="group border-b border-rule" open={i === 0}>
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4">
+                    <span className="text-[17px] font-semibold text-ink">{item.q}</span>
+                    <svg className="h-5 w-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M5 7.5l5 5 5-5" />
+                    </svg>
+                  </summary>
+                  <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
+                </details>
+              ))}
+            </Reveal>
           </div>
         </section>
       )}

@@ -1,6 +1,8 @@
 import HeroActions, { ClosingAction } from './HeroActions';
 import ProgramCard, { type HomeProgram } from './ProgramCard';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
+import { FadeUp, Reveal, StaggerContainer } from '@/components/ui/motion';
+import { H2 } from '@/components/ui/type-styles';
 
 export interface UpcomingProgram {
   type: string;
@@ -13,7 +15,6 @@ interface Props {
   upcoming: UpcomingProgram[];
 }
 
-const H2 = 'm-0 text-[clamp(1.625rem,2.6vw,2.25rem)] leading-[1.22] font-bold tracking-[-0.015em] text-ink';
 
 /*
  * The home page.
@@ -36,7 +37,7 @@ export default function HomeContent({ programs, upcoming }: Props) {
       {/* ── HERO ── */}
       <section className="border-b border-rule">
         <div className="shell grid items-center gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
-          <div className="flex flex-col gap-6 lg:col-span-7">
+          <FadeUp className="flex flex-col gap-6 lg:col-span-7">
             <h1 className="m-0 text-balance text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.1] font-bold tracking-[-0.022em] text-ink">
               Beynəlxalq imtahanlara real formatda hazırlaşın
             </h1>
@@ -45,9 +46,9 @@ export default function HomeContent({ programs, upcoming }: Props) {
               Bütün sınaqlar pulsuzdur, qeydiyyat üçün kart məlumatı tələb olunmur.
             </p>
             <HeroActions />
-          </div>
+          </FadeUp>
 
-          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+          <FadeUp delay={0.1} className="flex justify-center lg:col-span-5 lg:justify-end">
             <svg className="h-auto w-full max-w-115" viewBox="0 0 460 360" fill="none" role="img" aria-label="İmtahan vərəqi, qulaqlıq, saniyəölçən və səviyyə pillələri təsviri">
               <rect x="20" y="20" width="420" height="320" rx="12" fill="#F3F1EA" stroke="#E8E5DC" strokeWidth="1.5" />
               <rect x="136" y="48" width="196" height="244" rx="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
@@ -83,30 +84,30 @@ export default function HomeContent({ programs, upcoming }: Props) {
               <rect x="300" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
               <rect x="380" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
             </svg>
-          </div>
+          </FadeUp>
         </div>
       </section>
 
       {/* ── EXAMS: live cards from the database, then the upcoming list ── */}
       <section id="sinaqlar" className="scroll-mt-20 border-b border-rule py-16 lg:py-20">
         <div className="shell flex flex-col gap-8">
-          <div className="flex max-w-2xl flex-col gap-2">
+          <Reveal className="flex max-w-2xl flex-col gap-2">
             <h2 className={H2}>Hazırkı və gələcək sınaqlar</h2>
             <p className="m-0 text-base text-ink-soft">
               İndi açıq olan imtahanlardan birini seçib dərhal başlaya bilərsiniz. Yeni imtahanlar hazır olduqca bu siyahıya əlavə olunur.
             </p>
-          </div>
+          </Reveal>
 
           {programs.length > 0 && (
-            <div className="grid items-stretch gap-6 lg:grid-cols-2">
+            <StaggerContainer className="grid items-stretch gap-6 lg:grid-cols-2">
               {programs.map((program) => (
                 <ProgramCard key={program.type} program={program} />
               ))}
-            </div>
+            </StaggerContainer>
           )}
 
           {upcoming.length > 0 && (
-            <div className="overflow-hidden rounded-lg border border-rule bg-surface-2">
+            <Reveal className="overflow-hidden rounded-lg border border-rule bg-surface-2">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-6 py-4">
                 <h3 className="m-0 text-xl font-semibold text-ink">Növbəti imtahanlar</h3>
                 <span className="text-sm text-ink-soft">Zamanla yeni imtahanlar əlavə olunacaq</span>
@@ -122,7 +123,7 @@ export default function HomeContent({ programs, upcoming }: Props) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           )}
         </div>
       </section>
@@ -130,7 +131,7 @@ export default function HomeContent({ programs, upcoming }: Props) {
       {/* ── HOW A SESSION WORKS ── */}
       <section className="border-b border-rule bg-surface-2 py-16 lg:py-20">
         <div className="shell grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="flex flex-col gap-6 lg:col-span-5">
+          <Reveal className="flex flex-col gap-6 lg:col-span-5">
             <h2 className={`${H2} text-balance`}>İmtahan mühiti necə işləyir</h2>
             <ul role="list" className="flex flex-col gap-6">
               {[
@@ -149,12 +150,13 @@ export default function HomeContent({ programs, upcoming }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
 
+          <Reveal className="lg:col-span-7">
           <div
             role="img"
             aria-label="İmtahan ekranının nümunəsi: IELTS Academic Reading, sual 14, taymer 42:18, B variantı seçilib"
-            className="overflow-hidden rounded-md border border-ink-mute bg-surface lg:col-span-7"
+            className="overflow-hidden rounded-md border border-ink-mute bg-surface"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-hover px-6 py-4 text-primary-soft">
               <div className="flex items-center gap-4">
@@ -201,20 +203,21 @@ export default function HomeContent({ programs, upcoming }: Props) {
               </div>
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── AFTER SUBMITTING ── */}
       <section className="border-b border-rule py-16 lg:py-20">
         <div className="shell flex flex-col gap-8">
-          <div className="flex max-w-2xl flex-col gap-2">
+          <Reveal className="flex max-w-2xl flex-col gap-2">
             <h2 className={H2}>Bitirdikdən sonra nə əldə edirsiniz</h2>
             <p className="m-0 text-base text-ink-soft">
               Təslim etdiyiniz anda rəsmi çevirmə cədvəlləri əsasında balınız hesablanır. Hər cəhd hesabınızda qalır və zamanla irəliləyişinizi izləyə bilirsiniz.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <StaggerContainer className="grid items-start gap-6 lg:grid-cols-2">
             <div
               role="img"
               aria-label="Nəticə səhifəsinin nümunəsi: IELTS Academic ümumi bal 7.5, bölmələr üzrə bal və sual başına orta vaxt, üç cəhddə 6.0, 6.5 və 7.5"
@@ -316,15 +319,15 @@ export default function HomeContent({ programs, upcoming }: Props) {
                 </p>
               </div>
             </div>
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* ── FAQ: the same array page.tsx marks up as FAQPage ── */}
       <section id="suallar" className="scroll-mt-20 border-b border-rule py-16 lg:py-20">
         <div className="shell grid items-start gap-8 lg:grid-cols-12">
-          <h2 className={`${H2} lg:col-span-4`}>Tez-tez verilən suallar</h2>
-          <div className="border-t border-rule lg:col-span-8">
+          <Reveal className="lg:col-span-4"><h2 className={H2}>Tez-tez verilən suallar</h2></Reveal>
+          <Reveal className="border-t border-rule lg:col-span-8">
             {HOME_FAQ.map((item, i) => (
               <details key={item.q} className="group border-b border-rule" open={i === 0}>
                 <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-4">
@@ -336,13 +339,13 @@ export default function HomeContent({ programs, upcoming }: Props) {
                 <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
               </details>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── CLOSING CTA ── */}
       <section className="bg-primary py-16 text-on-primary lg:py-20">
-        <div className="shell flex flex-wrap items-center justify-between gap-8">
+        <Reveal className="shell flex flex-wrap items-center justify-between gap-8">
           <div className="flex max-w-xl flex-col gap-2">
             <h2 className="m-0 text-balance text-[clamp(1.625rem,2.6vw,2.25rem)] leading-[1.22] font-bold tracking-[-0.015em] text-on-primary">
               İlk sınağınıza indi başlayın
@@ -352,7 +355,7 @@ export default function HomeContent({ programs, upcoming }: Props) {
             </p>
           </div>
           <ClosingAction />
-        </div>
+        </Reveal>
       </section>
     </>
   );

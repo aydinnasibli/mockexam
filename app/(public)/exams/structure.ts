@@ -8,20 +8,16 @@ import { EXAM_TYPES } from '@/lib/domain/exam-types';
  * stays short (SAT reads as R&W / Math / Fasilə rather than four unrelated
  * blocks).
  *
- * Fills are in the order the design assigns them: ink, then the two secondary
- * greys. `figureClass` is the colour of the minute figure printed inside the
- * block — past a point the fill is pale enough that its figure flips to ink.
- *
- * That flip belongs on the THIRD fill, not the fourth. Bone #FAFAF6 on #8A8A82
- * measures 3.32:1, under the 4.5:1 floor for the 10px figure printed in the
- * block; ink on the same fill measures 5.07:1. #55554F is the last fill that
- * carries bone text (6.87:1).
+ * Fills are a navy ramp from the primary colour down, in the order the
+ * design assigns them. `figureClass` is the colour of the minute figure
+ * printed inside the block: white on the two dark fills (16.6:1 and 6.2:1),
+ * ink on the two pale ones (7.9:1 and 12.6:1), all over the 4.5:1 floor.
  */
 const BAND_FILLS = [
-  { fill: 'bg-[#1A1A1A]', figureClass: 'text-bg' },
-  { fill: 'bg-[#55554F]', figureClass: 'text-bg' },
-  { fill: 'bg-[#8A8A82]', figureClass: 'text-ink' },
-  { fill: 'bg-[#C8C5BC]', figureClass: 'text-ink' },
+  { fill: 'bg-primary', figureClass: 'text-on-primary' },
+  { fill: 'bg-[#3D6584]', figureClass: 'text-on-primary' },
+  { fill: 'bg-[#8FB3D1]', figureClass: 'text-ink' },
+  { fill: 'bg-[#C9DCEC]', figureClass: 'text-ink' },
 ];
 
 /** Breaks carry no colour meaning; `--color-line-2`. */
@@ -37,38 +33,6 @@ const MODULE_SUFFIX = /[\s—–-]+(?:modul|module|hissə|part|bölmə|section)?
 export function bandName(name: string): string {
   const trimmed = name.trim().replace(MODULE_SUFFIX, '').trim();
   return trimmed || name.trim();
-}
-
-/**
- * The English module vocabulary this catalog actually stores. A label is
- * treated as English when one of its words appears here — see `upperLabel`.
- */
-const EN_MODULE_WORDS = new Set([
-  'reading', 'writing', 'listening', 'speaking', 'grammar', 'vocabulary',
-  'math', 'maths', 'mathematics', 'module', 'section', 'part', 'paper',
-  'task', 'test', 'practice', 'academic', 'general', 'training',
-  'calculator', 'verbal', 'quantitative', 'analytical', 'integrated',
-  'independent', 'essay',
-]);
-
-/** Letters that only an Azerbaijani label carries — never anglicise those. */
-const AZ_LETTERS = /[əğışöüçİ]/i;
-
-/**
- * Uppercases a module label for the mono micro-labels.
- *
- * The document is `lang="az"`, and Azerbaijani casing maps "i" to the dotted
- * "İ" — which is why the English module names stored on the exams printed as
- * "LİSTENİNG" and "WRİTİNG". Azerbaijani labels genuinely need that mapping
- * ("Dinləmə" → "DİNLƏMƏ"), so the locale is picked per label rather than
- * globally. Casing here rather than leaving it to `text-transform` also makes
- * the result independent of how a browser implements locale-aware casing;
- * the utility class stays on the element and is a no-op over this output.
- */
-export function upperLabel(label: string): string {
-  const words = label.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  const isEnglish = !AZ_LETTERS.test(label) && words.some((w) => EN_MODULE_WORDS.has(w));
-  return isEnglish ? label.toUpperCase() : label.toLocaleUpperCase('az');
 }
 
 export interface StructureBlock {

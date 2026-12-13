@@ -17,6 +17,8 @@ import {
   ArrowLeft, RotateCcw, BarChart2, FileText, Pencil, TriangleAlert,
 } from 'lucide-react';
 import type { PublicExam } from '@/lib/db/exams';
+import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
+import { DASH_H1 } from '../../../../ui';
 import type { QuestionData } from '@/lib/actions/questions';
 import type { ResultDetail } from '@/lib/db/results';
 
@@ -112,7 +114,6 @@ export default function ReviewClient({ exam, questions, result }: Props) {
   }, [items]);
 
   const score = result.score;
-  const scoreColor = score >= 80 ? 'text-ok' : score >= 60 ? 'text-warn' : 'text-error';
   const overall = formatOverallScore(result);
   /*
    * A section still with the writing grader is left OUT of the overall figure
@@ -138,141 +139,120 @@ export default function ReviewClient({ exam, questions, result }: Props) {
     });
   }
 
-  return (
-    <div className="min-h-screen bg-surface-2">
+  const scoreTone = score >= 80 ? 'bg-correct-soft text-correct' : score >= 60 ? 'bg-accent-soft text-accent-deep' : 'bg-error-soft text-error';
 
-      {/* Header */}
-      <div className="bg-ink px-6 py-8 relative overflow-hidden">
-        <div className="relative max-w-4xl mx-auto">
+  return (
+    <div className="flex flex-1 flex-col">
+
+      {/* ── Header: what was sat, when, and the result ── */}
+      <header className="border-b border-rule">
+        <div className="hero-enter shell flex flex-col gap-5 py-8 lg:py-10">
           <Link
             href={`/dashboard/analytics/${exam.id}`}
-            className="inline-flex items-center gap-1.5 text-bg/50 hover:text-bg text-xs font-semibold mb-5 transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start text-[13px] font-semibold text-ink-soft underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
           >
             <ArrowLeft size={14} /> Analitikaya qayıt
           </Link>
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="rounded-btn bg-bg/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-bg/70">
-                  {exam.tag}
-                </span>
-                <span className="text-bg/55 text-xs">·</span>
-                <span className="text-bg/50 text-xs font-semibold">Cəhd #{result.attemptNumber}</span>
+
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-sm bg-primary-soft px-2 py-1 text-[13px] font-semibold text-primary">{exam.tag}</span>
+                <span className="rounded-sm bg-surface-3 px-2 py-1 text-[13px] font-semibold text-ink-soft">Cəhd #{result.attemptNumber}</span>
               </div>
-              <h1 className="font-display text-xl font-bold text-bg">{exam.title}</h1>
-              <p className="text-bg/55 text-sm mt-1.5">
+              <h1 className={DASH_H1}>{exam.title}</h1>
+              <p className="m-0 font-mono text-[13px] text-ink-soft">
                 {formatAzDate(result.completedAt)}
                 {' · '}{Math.floor(result.durationSeconds / 60)}:{String(result.durationSeconds % 60).padStart(2, '0')} dəq
               </p>
             </div>
-            {/*
-              The score card sits on the dark header, where the semantic score
-              colours (a deep green / amber / red tuned for light surfaces) were
-              effectively invisible. It gets its own light panel instead, so the
-              same tokens land on the background they were designed for.
-            */}
-            <div className="bg-bg border border-bg/20 rounded-2xl px-6 py-4 text-center shadow-sm">
-              <p className={`font-display text-3xl font-bold ${scoreColor}`}>
+
+            <div className="flex flex-col items-start gap-1 rounded-lg border border-rule bg-surface px-6 py-4">
+              <span className="text-[13px] font-semibold text-ink-soft">{overallLabel}</span>
+              <span className={`rounded-sm px-2 font-mono text-[28px] leading-[40px] font-semibold tabular-nums ${scoreTone}`}>
                 {overall.value}
                 {overall.unit !== '%'
-                  ? <span className="text-base font-medium text-ink-mute ml-1">{overall.unit}</span>
-                  : <span>%</span>}
-              </p>
-              <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mt-1">{overallLabel}</p>
+                  ? <span className="ml-1.5 text-base">{overall.unit}</span>
+                  : '%'}
+              </span>
             </div>
           </div>
 
-          {/* SAT scaled section scores */}
-          {result.examType === 'sat' && typeof result.rwScaled === 'number' && (
-            <div className="flex flex-wrap gap-2 mt-5">
-              <span className="text-xs font-bold px-3 py-1 rounded-btn border bg-bg/10 text-bg/80 border-bg/20">
-                Reading & Writing: {result.rwScaled}
-              </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-btn border bg-bg/10 text-bg/80 border-bg/20">
-                Math: {result.mathScaled}
-              </span>
-            </div>
-          )}
-
-          {/* Module score pills */}
-          {result.moduleScores.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-5">
+          {/* Section scores */}
+          {(result.moduleScores.length > 0 || (result.examType === 'sat' && typeof result.rwScaled === 'number')) && (
+            <div className="flex flex-wrap gap-2">
+              {result.examType === 'sat' && typeof result.rwScaled === 'number' && (
+                <>
+                  <span className="rounded-sm border border-rule bg-surface px-2.5 py-1 text-[13px] font-semibold text-ink">Reading & Writing: {result.rwScaled}</span>
+                  <span className="rounded-sm border border-rule bg-surface px-2.5 py-1 text-[13px] font-semibold text-ink">Math: {result.mathScaled}</span>
+                </>
+              )}
               {result.moduleScores.map(ms => {
-                // Light pills on the dark header. Tinting the dark score colours
-                // against a dark background produced text that could not be read
-                // at all — these are the same light-surface pairs the attempt
-                // list and analytics page already use.
                 const c = ms.pending
-                  ? 'bg-bg/15 text-bg/70 border-bg/25'
-                  : ms.scorePercent >= 80
-                  ? 'bg-correct/10 text-correct border-correct/25'
-                  : ms.scorePercent >= 60
-                  ? 'bg-warn/10 text-warn border-warn/25'
-                  : 'bg-error/10 text-error border-error/25';
+                  ? 'bg-surface-3 text-ink-soft'
+                  : ms.scorePercent >= 80 ? 'bg-correct-soft text-correct'
+                  : ms.scorePercent >= 60 ? 'bg-accent-soft text-accent-deep'
+                  : 'bg-error-soft text-error';
                 return (
-                  <span key={ms.moduleIndex} className={`text-xs font-bold px-3 py-1 rounded-btn border ${c}`}>
+                  <span key={ms.moduleIndex} className={`rounded-sm px-2.5 py-1 text-[13px] font-semibold ${c}`}>
                     {ms.moduleName}: {formatModuleScore(result.examType, ms)}
                   </span>
                 );
               })}
             </div>
           )}
-        </div>
-      </div>
 
-      <div className="max-w-4xl mx-auto px-6 py-6">
-
-        {/* Action buttons */}
-        <div className="flex gap-3 mb-6">
-          <Link
-            href={`/dashboard/analytics/${exam.id}`}
-            className="flex items-center gap-2 px-4 py-2 bg-surface border border-rule rounded-xl text-sm font-medium text-ink-soft hover:bg-surface-2 transition-colors"
-          >
-            <BarChart2 size={14} /> Analitika
-          </Link>
-          <Link
-            href={`/exam-session/${exam.id}`}
-            className="flex items-center gap-2 px-4 py-2 bg-ink text-bg rounded-xl text-sm font-medium hover:bg-ink/90 transition-colors"
-          >
-            <RotateCcw size={14} /> Yenidən cəhd et
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/exam-session/${exam.id}`} className={BTN_PRIMARY_SM}>
+              <RotateCcw size={15} aria-hidden /> Yenidən cəhd et
+            </Link>
+            <Link href={`/dashboard/analytics/${exam.id}`} className={BTN_SECONDARY_SM}>
+              <BarChart2 size={15} aria-hidden /> Analitika
+            </Link>
+          </div>
         </div>
+      </header>
+
+      <div className="flex-1 bg-surface-2 py-8 lg:py-10">
+      <div className="shell"><div className="max-w-4xl">
 
         {/* Writing still being graded (auto — no manual action for the student) */}
         {hasPendingWriting && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-rule bg-surface-2 px-5 py-4">
-            <RotateCcw size={16} className={`shrink-0 text-ink-soft ${recheckPending ? 'animate-spin' : ''}`} />
+          <div role="status" className="mb-6 flex items-start gap-3 rounded-lg border border-rule bg-surface p-5">
+            <RotateCcw size={18} className={`mt-0.5 shrink-0 text-primary ${recheckPending ? 'animate-spin' : ''}`} />
             <div>
-              <p className="text-sm font-semibold text-ink">Esseniz yoxlanılır</p>
-              <p className="text-sm text-ink-soft">Yazı hissəsi süni intellekt tərəfindən qiymətləndirilir. Ümumi bal hazır olduqda avtomatik yenilənəcək — bu səhifəni bir azdan yeniləyin.</p>
+              <p className="m-0 text-[15px] font-semibold text-ink">Esseniz yoxlanılır</p>
+              <p className="m-0 mt-0.5 text-[15px] text-ink-soft">Yazı hissəsi süni intellekt tərəfindən qiymətləndirilir. Ümumi bal hazır olduqda avtomatik yenilənəcək; bu səhifəni bir azdan yeniləyin.</p>
             </div>
           </div>
         )}
 
         {!hasAnswers ? (
-          <div className="bg-surface rounded-2xl border border-rule p-10 text-center">
-            <p className="font-display text-base font-bold text-ink mb-2">Ətraflı cavab məlumatı yoxdur</p>
+          <div className="rounded-lg border border-rule bg-surface p-8">
+            <p className="m-0 mb-2 text-xl font-semibold text-ink">Ətraflı cavab məlumatı yoxdur</p>
             <p className="text-sm text-ink-soft">Bu cəhd üçün sual-cavab məlumatı saxlanılmayıb (köhnə nəticə).</p>
           </div>
         ) : (
           <>
             {/* Module tabs */}
             {exam.modules.length > 1 && (
-              <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
+              <div role="tablist" aria-label="Modullar" className="mb-5 flex gap-2 overflow-x-auto pb-1">
                 {moduleGroups.map(({ mod, modIdx, moduleScore }) => (
                   <button
                     key={modIdx}
+                    role="tab"
+                    aria-selected={activeModule === modIdx}
                     onClick={() => setActiveModule(modIdx)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                    className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-btn px-4 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${
                       activeModule === modIdx
-                        ? 'bg-ink text-bg'
-                        : 'bg-surface border border-rule text-ink-soft hover:bg-surface-2'
+                        ? 'border border-primary bg-primary text-on-primary'
+                        : 'border border-rule bg-surface text-ink hover:bg-surface-2'
                     }`}
                   >
                     {mod.name}
                     {moduleScore && (
-                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded-btn ${
-                        activeModule === modIdx ? 'bg-bg/20 text-bg' : 'bg-surface-2 text-ink-mute'
+                      <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[13px] tabular-nums ${
+                        activeModule === modIdx ? 'bg-on-primary/15 text-on-primary' : 'bg-surface-2 text-ink-soft'
                       }`}>
                         {moduleScore.pending
                           ? '…'
@@ -305,8 +285,8 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                   : isUnanswered
                   ? 'border-rule'
                   : isCorrect
-                  ? 'border-correct/25'
-                  : 'border-error/25';
+                  ? 'border-correct/40'
+                  : 'border-error/40';
 
                 /*
                   Tints are DERIVED from the semantic tokens rather than picked
@@ -320,23 +300,23 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                   : isUnanswered
                   ? 'bg-surface-2 border-rule'
                   : isCorrect
-                  ? 'bg-correct/8 border-correct/20'
-                  : 'bg-error/8 border-error/20';
+                  ? 'bg-correct-soft border-correct/25'
+                  : 'bg-error-soft border-error/25';
 
                 return (
-                  <div key={q.key} className={`bg-surface rounded-2xl border overflow-hidden ${cardBorder}`}>
+                  <div key={q.key} className={`overflow-hidden rounded-lg border bg-surface ${cardBorder}`}>
                     {/* Question header */}
-                    <div className={`px-5 py-3 flex items-center justify-between border-b ${headerBg}`}>
+                    <div className={`flex min-h-12 flex-wrap items-center justify-between gap-2 border-b px-5 py-2 ${headerBg}`}>
                       <div className="flex items-center gap-3">
                         {isWriting
                           ? <FileText size={16} className="text-ink-soft" />
                           : isUnanswered
                           ? <MinusCircle size={16} className="text-ink-mute" />
                           : isCorrect
-                          ? <CheckCircle2 size={16} className="text-ok" />
+                          ? <CheckCircle2 size={16} className="text-correct" />
                           : <XCircle size={16} className="text-error" />
                         }
-                        <span className="text-xs font-medium text-ink-soft">
+                        <span className="text-[15px] font-semibold text-ink">
                           Sual {questionNo}
                           {q.type === 'open' && ' (Açıq)'}
                           {q.type === 'matching' && ' (Uyğunlaşdırma)'}
@@ -349,21 +329,22 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                           alone would report that as a flat wrong answer.
                         */}
                         {answer.marks > 1 && (
-                          <span className="rounded-btn bg-surface-2 px-2 py-0.5 font-mono text-xs tabular-nums text-ink-soft">
+                          <span className="rounded-sm bg-surface px-2 py-0.5 font-mono text-[13px] tabular-nums text-ink-soft">
                             {answer.earnedMarks} / {answer.marks} bal
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-3">
                         {timeSecs > 0 && (
-                          <span className="flex items-center gap-1 text-xs text-ink-mute font-medium">
+                          <span className="flex items-center gap-1 font-mono text-[13px] text-ink-soft">
                             <Clock size={11} /> {formatTime(timeSecs)}
                           </span>
                         )}
                         {hasPassage && (
                           <button
                             onClick={() => togglePassage(q.key)}
-                            className="flex items-center gap-1 text-xs font-medium text-ink-soft hover:text-ink transition-colors"
+                            aria-expanded={passageExpanded}
+                            className="flex min-h-11 cursor-pointer items-center gap-1 text-[13px] font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
                           >
                             Mətn
                             <ChevronDown size={11} className={`transition-transform ${passageExpanded ? 'rotate-180' : ''}`} />
@@ -384,8 +365,8 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                         the whole breakdown, which is what used to happen.
                       */}
                       {q.unavailable ? (
-                        <div className="flex items-start gap-2.5 rounded-xl border border-warn bg-warn/8 px-4 py-3">
-                          <TriangleAlert size={15} className="mt-0.5 shrink-0 text-warn" />
+                        <div className="flex items-start gap-2.5 rounded-sm border border-accent bg-accent-soft px-4 py-3">
+                          <TriangleAlert size={15} className="mt-0.5 shrink-0 text-accent-deep" />
                           <p className="m-0 text-sm leading-relaxed text-ink">
                             Bu sual imtahan bankından silinib və cəhdiniz onun mətnini
                             saxlamayıb, ona görə burada göstərilə bilmir. Cavabınız və balınız
@@ -396,14 +377,14 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                       <>
                       {/* Passage (collapsible) */}
                       {hasPassage && passageExpanded && (
-                        <div className="passage-body mb-4 p-4 bg-surface-2 rounded-xl border border-rule text-ink-soft max-h-48 overflow-y-auto">
+                        <div className="passage-body mb-4 max-h-64 overflow-y-auto rounded-sm border border-rule bg-surface-2 p-4 text-ink-soft">
                           <PassageText text={questionPassage} />
                         </div>
                       )}
 
                       {/* Stem — `whitespace-pre-line` so authored paragraph
                           breaks survive (renderMath emits no <br>). */}
-                      <div className="text-sm font-medium text-ink leading-relaxed mb-4 whitespace-pre-line">
+                      <div className="mb-4 text-base leading-relaxed font-semibold whitespace-pre-line text-ink">
                         <MathText text={q.stem} className="leading-relaxed" />
                       </div>
 
@@ -421,9 +402,9 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                               own `--color-correct` (7.7:1 against `bg`) fixes
                               outright. Same story for the red at 3.76:1.
                             */
-                            let cls = 'border-rule bg-surface-2 text-ink-soft';
-                            if (isCorrectOption) cls = 'border-correct bg-correct/8 text-ink';
-                            else if (isUserChoice && !isCorrectOption) cls = 'border-error bg-error/8 text-ink';
+                            let cls = 'border border-rule bg-bg text-ink';
+                            if (isCorrectOption) cls = 'border-2 border-correct bg-correct-soft text-ink';
+                            else if (isUserChoice && !isCorrectOption) cls = 'border-2 border-error bg-error-soft text-ink';
 
                             /*
                               The tick, the cross and the colour were the ONLY
@@ -442,17 +423,13 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                               : null;
 
                             return (
-                              <div key={i} className={`flex items-start gap-3 px-4 py-3 rounded-xl border-2 ${cls}`}>
-                                <span className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                                  isCorrectOption
-                                    ? 'bg-correct text-bg'
-                                    : isUserChoice
-                                    ? 'bg-error text-bg'
-                                    : 'bg-surface border border-rule text-ink-mute'
+                              <div key={i} className={`flex min-h-11 items-start gap-3 rounded-sm px-4 py-2.5 ${cls}`}>
+                                <span className={`shrink-0 pt-0.5 font-mono text-[13px] font-semibold ${
+                                  isCorrectOption ? 'text-correct' : isUserChoice ? 'text-error' : 'text-ink-soft'
                                 }`}>
                                   {OPTION_LABELS[i]}
                                 </span>
-                                <div className="text-sm flex-1 pt-0.5">
+                                <div className="flex-1 text-base">
                                   {marker && <span className="sr-only">{marker}. </span>}
                                   <MathText text={opt} className="leading-relaxed" />
                                 </div>
@@ -477,30 +454,26 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                               const correctPick = q.correctMatching[idx] ?? -1;
                               const itemCorrect = userPick === correctPick;
                               const cls = userPick === -1
-                                ? 'border-rule bg-surface-2'
+                                ? 'border border-rule bg-bg'
                                 : itemCorrect
-                                ? 'border-correct bg-correct/8'
-                                : 'border-error bg-error/8';
+                                ? 'border-2 border-correct bg-correct-soft'
+                                : 'border-2 border-error bg-error-soft';
                               return (
-                                <div key={idx} className={`flex items-start gap-3 px-4 py-3 rounded-xl border-2 ${cls}`}>
-                                  <span className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                                    itemCorrect
-                                      ? 'bg-correct text-bg'
-                                      : userPick === -1
-                                      ? 'bg-surface border border-rule text-ink-mute'
-                                      : 'bg-error text-bg'
+                                <div key={idx} className={`flex items-start gap-3 rounded-sm px-4 py-2.5 ${cls}`}>
+                                  <span className={`shrink-0 pt-0.5 font-mono text-[13px] font-semibold ${
+                                    itemCorrect ? 'text-correct' : userPick === -1 ? 'text-ink-soft' : 'text-error'
                                   }`}>
                                     {idx + 1}
                                   </span>
-                                  <div className="flex-1 text-sm">
+                                  <div className="flex-1 text-base">
                                     <p className="font-medium text-ink mb-1"><MathText text={item} className="leading-relaxed" /></p>
                                     {userPick >= 0 && !itemCorrect && (
-                                      <p className="text-error text-sm">Sizin: {OPTION_LABELS[userPick]}. {q.options[userPick]}</p>
+                                      <p className="m-0 text-[15px] text-error">Sizin: {OPTION_LABELS[userPick]}. {q.options[userPick]}</p>
                                     )}
-                                    <p className="text-ok text-sm font-medium">Doğru: {OPTION_LABELS[correctPick]}. {q.options[correctPick]}</p>
+                                    <p className="m-0 text-[15px] font-semibold text-correct">Doğru: {OPTION_LABELS[correctPick]}. {q.options[correctPick]}</p>
                                   </div>
                                   {itemCorrect
-                                    ? <CheckCircle2 size={15} className="text-ok shrink-0 mt-0.5" />
+                                    ? <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-correct" />
                                     : <XCircle size={15} className="text-error shrink-0 mt-0.5" />
                                   }
                                 </div>
@@ -521,12 +494,12 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                         const accepted = q.openAnswers.filter(a => a.trim());
                         return (
                           <div className="space-y-2 mb-4">
-                            <div className={`px-4 py-3 rounded-xl border-2 ${
-                              !typed ? 'border-rule bg-surface-2'
-                                : isCorrect ? 'border-correct bg-correct/8'
-                                : 'border-error bg-error/8'
+                            <div className={`px-4 py-3 rounded-sm ${
+                              !typed ? 'border border-rule bg-bg'
+                                : isCorrect ? 'border-2 border-correct bg-correct-soft'
+                                : 'border-2 border-error bg-error-soft'
                             }`}>
-                              <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-1.5 flex items-center gap-1.5">
+                              <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
                                 <Pencil size={11} /> Sizin cavabınız
                               </p>
                               {typed ? (
@@ -541,9 +514,9 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                             </div>
 
                             {accepted.length > 0 && (
-                              <div className="px-4 py-3 rounded-xl border-2 border-correct bg-correct/8">
-                                <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-1.5 flex items-center gap-1.5">
-                                  <CheckCircle2 size={11} className="text-ok" />
+                              <div className="rounded-sm border-2 border-correct bg-correct-soft px-4 py-3">
+                                <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
+                                  <CheckCircle2 size={11} className="text-correct" />
                                   {accepted.length > 1 ? 'Qəbul edilən cavablar' : 'Doğru cavab'}
                                 </p>
                                 <p className="text-sm font-medium text-ink m-0">
@@ -564,26 +537,26 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                         const criteria = writingAnswer.writingCriteria ?? [];
                         const aiFeedback = writingAnswer.aiFeedback;
                         const bandColor = bandScore !== undefined
-                          ? bandScore >= 7 ? 'text-ok' : bandScore >= 5 ? 'text-warn' : 'text-error'
+                          ? bandScore >= 7 ? 'text-correct' : bandScore >= 5 ? 'text-accent-deep' : 'text-error'
                           : 'text-ink-mute';
                         return (
                           <div className="space-y-3 mb-4">
                             {essay ? (
-                              <div className="p-4 bg-surface-2 border border-rule rounded-xl">
-                                <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-2 flex items-center gap-1.5">
+                              <div className="rounded-sm border border-rule bg-surface-2 p-4">
+                                <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
                                   <FileText size={11} /> Sizin cavabınız {wordCount ? `· ${wordCount} söz` : ''}
                                 </p>
                                 <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap">{essay}</p>
                               </div>
                             ) : (
-                              <div className="p-4 bg-surface-2 border border-rule rounded-xl">
+                              <div className="rounded-sm border border-rule bg-surface-2 p-4">
                                 <p className="text-sm text-ink-mute">Cavab verilməyib.</p>
                               </div>
                             )}
 
                             {/* Essay awaiting grading (auto) */}
                             {essay && writingAnswer.writingPending && (
-                              <div className="p-4 bg-surface-2 border border-rule rounded-xl">
+                              <div className="rounded-sm border border-rule bg-surface-2 p-4">
                                 <div className="flex items-center gap-2">
                                   <RotateCcw size={14} className={`text-ink-soft ${recheckPending ? 'animate-spin' : ''}`} />
                                   <p className="text-sm font-medium text-ink">Esseniz yoxlanılır…</p>
@@ -594,7 +567,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
 
                             {/* AI band score */}
                             {!writingAnswer.writingPending && bandScore !== undefined && (
-                              <div className="p-4 bg-surface-2 border border-rule rounded-xl">
+                              <div className="rounded-sm border border-rule bg-surface-2 p-4">
                                 <div className="flex items-center justify-between mb-3">
                                   {/* One colour only. This carried `text-ink-mute` as well —
                                       inherited from the shared label class string — and rendered
@@ -602,8 +575,8 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                                       in the stylesheet than `text-ink-mute`. Correct by accident
                                       is not correct: reordering the theme would have silently
                                       turned this label grey. */}
-                                  <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-soft">AI Qiymətləndirməsi</p>
-                                  <span className={`font-display text-2xl font-bold ${bandColor}`}>
+                                  <p className="text-[13px] font-semibold text-ink-soft">AI Qiymətləndirməsi</p>
+                                  <span className={`font-mono text-2xl font-semibold tabular-nums ${bandColor}`}>
                                     {bandScore.toFixed(1)} <span className="text-sm font-medium text-ink-mute">/ 9</span>
                                   </span>
                                 </div>
@@ -612,8 +585,8 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                                   <div className="space-y-2 mb-3">
                                     {criteria.map((c, ci) => (
                                       <div key={ci} className="flex items-start gap-2">
-                                        <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-btn ${
-                                          c.score >= 7 ? 'bg-correct/10 text-correct' : c.score >= 5 ? 'bg-warn/10 text-warn' : 'bg-error/10 text-error'
+                                        <span className={`shrink-0 rounded-sm px-2 py-0.5 font-mono text-[13px] font-semibold tabular-nums ${
+                                          c.score >= 7 ? 'bg-correct-soft text-correct' : c.score >= 5 ? 'bg-accent-soft text-accent-deep' : 'bg-error-soft text-error'
                                         }`}>
                                           {c.score}
                                         </span>
@@ -644,19 +617,19 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                             width={0}
                             height={0}
                             sizes="(max-width: 768px) 100vw, 28rem"
-                            className="w-full max-w-md h-auto rounded-xl border border-rule"
+                            className="h-auto w-full max-w-md rounded-sm border border-rule"
                           />
                         </div>
                       )}
 
                       {/* Explanation */}
                       {q.explanation && (
-                        <div className="mt-3 p-3 bg-surface-2 border border-rule rounded-xl">
+                        <div className="mt-3 rounded-sm bg-surface-2 p-4">
                           {/* This one was actually broken: `text-ink-mute` is emitted AFTER
                               `text-ink-soft`, so it won, and the heading rendered grey inside a
                               blue card whose border and body text are both blue. */}
-                          <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-soft mb-1">İzahat</p>
-                          <div className="text-xs text-ink leading-relaxed">
+                          <p className="text-[13px] font-semibold text-ink-soft mb-1">İzahat</p>
+                          <div className="text-[15px] leading-relaxed text-ink">
                             <MathText text={q.explanation} className="leading-relaxed" />
                           </div>
                         </div>
@@ -671,7 +644,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                         explanation does not read as an empty one.
                       */}
                       {q.questionMissing && (
-                        <p className="m-0 mt-3 text-xs leading-relaxed text-ink-mute">
+                        <p className="m-0 mt-3 text-sm leading-relaxed text-ink-soft">
                           Bu sual imtahan bankında dəyişdirilib və ya silinib — izahat və
                           cavab açarı əlçatan deyil. Yuxarıdakı sual mətni və cavabınız
                           cəhdinizdən olduğu kimi saxlanılıb.
@@ -686,6 +659,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
             </div>
           </>
         )}
+      </div></div>
       </div>
     </div>
   );

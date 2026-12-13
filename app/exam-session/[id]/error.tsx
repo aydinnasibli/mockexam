@@ -30,16 +30,16 @@ export default function ExamSessionError({ error, reset }: Props) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-bg px-6">
       <div className="w-full max-w-md text-center">
-        <div className="font-mono text-label font-normal tracking-[0.16em] uppercase mb-5 text-ink-mute">
+        <div className="mb-3 text-[13px] font-semibold text-error">
           Xəta
         </div>
-        <h1 className="font-display m-0 mb-3 text-heading leading-tight font-light tracking-[-0.03em] text-ink">
+        <h1 className="m-0 mb-3 text-2xl leading-tight font-bold text-ink">
           İmtahan oturumu xətası
         </h1>
         <p className="m-0 mb-5 text-sm text-ink-soft">
           İmtahan yüklənərkən problem yarandı.
         </p>
-        <p className="m-0 mb-7 rounded-card border border-warn bg-warn/8 px-4 py-3 text-sm leading-relaxed text-ink">
+        <p className="m-0 mb-7 rounded-sm border border-accent bg-accent-soft px-4 py-3 text-[15px] leading-relaxed text-ink">
           Əgər imtahanı artıq başlamışdınızsa, nəticəniz saxlanılmamış ola bilər.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

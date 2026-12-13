@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from "@/lib/shared/brand";
 
@@ -148,15 +147,10 @@ export default function Navbar() {
       </nav>
 
       {/* ── Phone menu: the rest of the screen, bone, with large links ── */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
+      {mobileOpen && (
+          <div
             id="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-bg md:hidden"
+            className="enter fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-bg [--rise:-8px] [animation-duration:200ms] md:hidden"
           >
             <ul role="list" className="shell pt-6">
               {navLinks.map(({ href, label }) => {
@@ -212,9 +206,8 @@ export default function Navbar() {
                 </Link>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 }

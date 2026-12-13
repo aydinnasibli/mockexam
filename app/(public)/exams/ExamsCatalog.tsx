@@ -3,6 +3,8 @@ import type { PublicExam } from '@/lib/db/exams';
 import { EXAM_TYPES, examTypeLabel, isPublicExamType } from '@/lib/domain/exam-types';
 import { EXAM_CONTENT, examContent, examPath, typePath } from '@/lib/domain/exam-content';
 import { catalogTypes, registerOrder, structureOf } from './structure';
+import { FadeUp, Reveal, StaggerContainer } from '@/components/ui/motion';
+import { CARD, H1, H2, LABEL, LEDE, SECTION, TEXT_LINK } from '@/components/ui/type-styles';
 
 /*
  * The exam picker (canvas variant 4): programme tiles first, then a panel with
@@ -75,94 +77,96 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
 
   return (
     <>
-      <section className="shell pt-8 lg:pt-12">
-        <Headline className="m-0 mb-4 text-[clamp(2.5rem,5vw,4.25rem)] leading-none font-medium tracking-[-0.042em] text-ink">
-          Sınaq imtahanları
-        </Headline>
-        <p className="m-0 mb-9 max-w-[36em] text-lg leading-[1.55] text-ink-soft lg:text-subhead">
-          Əvvəl imtahanı seçin. Hər proqramın sınaqları rəsmi formatdadır və pulsuzdur.
-        </p>
+      {/* ── MASTHEAD + programme tiles ── */}
+      <section className="border-b border-rule">
+        <div className="shell flex flex-col gap-8 py-12 lg:py-16">
+          <FadeUp className="flex flex-col gap-4">
+            <Headline className={H1}>Sınaq imtahanları</Headline>
+            <p className={LEDE}>
+              Əvvəl imtahanı seçin. Hər proqramın sınaqları rəsmi formatdadır və pulsuzdur.
+            </p>
+          </FadeUp>
 
-        {/* Links, not toggles: each tile is the programme's own page.
-            `role="list"`: preflight strips the list style, and Safari then
-            stops exposing the list as one unless the role is stated. */}
-        <nav aria-label="İmtahan proqramları">
-          <ul role="list" className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
-            {tileTypes.map((type) => {
-              const count = exams.filter((e) => e.type === type).length;
-              const isActive = type === activeType;
-              return (
-                <li key={type}>
-                  <Link
-                    href={typePath(type)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex h-full min-h-26 flex-col gap-1 rounded-panel border px-4 py-4 transition-colors duration-150 sm:px-5 ${
-                      isActive
-                        ? 'border-ink bg-ink text-bg'
-                        : 'border-rule-strong bg-surface text-ink hover:border-ink'
-                    }`}
-                  >
-                    <span className="text-lg leading-tight font-medium tracking-[-0.02em]">{tileName(type)}</span>
-                    {TILE_SCALE[type] && (
-                      <span className={`font-mono text-note ${isActive ? 'text-bg/70' : 'text-ink-mute'}`}>
-                        {TILE_SCALE[type]}
-                      </span>
-                    )}
-                    <span
-                      className={`mt-auto pt-2 text-sm ${
-                        isActive ? 'text-bg/70' : count > 0 ? 'text-ok' : 'text-ink-mute'
-                      }`}
-                    >
-                      {count > 0 ? `${count} sınaq açıqdır` : 'Hazırlanır'}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+          {/* Links, not toggles: each tile is the programme's own page.
+              `role="list"`: preflight strips the list style, and Safari then
+              stops exposing the list as one unless the role is stated. */}
+          <FadeUp delay={0.08}>
+            <nav aria-label="İmtahan proqramları">
+              <ul role="list" className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+                {tileTypes.map((type) => {
+                  const count = exams.filter((e) => e.type === type).length;
+                  const isActive = type === activeType;
+                  return (
+                    <li key={type}>
+                      <Link
+                        href={typePath(type)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex h-full min-h-28 flex-col gap-1 rounded-lg p-4 transition-colors duration-150 sm:p-5 ${
+                          isActive
+                            ? 'border-2 border-primary bg-primary-soft'
+                            : 'border border-rule bg-surface hover:border-ink-mute'
+                        }`}
+                      >
+                        <span className="text-[17px] leading-snug font-semibold text-ink">{tileName(type)}</span>
+                        {TILE_SCALE[type] && (
+                          <span className="font-mono text-[13px] text-ink-soft">{TILE_SCALE[type]}</span>
+                        )}
+                        <span className="mt-auto pt-3">
+                          <span
+                            className={`inline-flex rounded-sm px-2 py-1 text-[13px] font-semibold ${
+                              count > 0 ? 'bg-correct-soft text-correct' : 'bg-surface-3 text-ink-soft'
+                            }`}
+                          >
+                            {count > 0 ? `${count} sınaq açıqdır` : 'Tezliklə'}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </FadeUp>
+        </div>
       </section>
 
-      <section className="shell pt-8 pb-20 lg:pb-28">
-        <div className="flex flex-col overflow-hidden rounded-[20px] border border-rule bg-surface lg:flex-row">
-
+      {/* ── PAPERS (and, on a type page, the programme's facts) ── */}
+      <section className={`${SECTION} bg-surface-2`}>
+        <div className="shell grid items-start gap-6 lg:grid-cols-12">
           {/* Programme facts. Only on a type page: `/exams` has no programme
-              to describe, so its panel is the list alone. */}
+              to describe, so its band is the list alone. */}
           {!isAll && (
-            <div className="border-b border-rule bg-surface-2 p-6 lg:w-[34%] lg:shrink-0 lg:border-r lg:border-b-0 lg:p-9">
-              <h2 className="m-0 mb-5 text-heading font-medium tracking-[-0.03em] text-ink">
-                {tileName(activeType)}
-              </h2>
+            <Reveal as="aside" className={`${CARD} flex flex-col gap-5 p-6 lg:col-span-4`}>
+              <h2 className="m-0 text-xl font-semibold text-ink">{tileName(activeType)}</h2>
               {facts.length > 0 && (
-                <dl className="m-0 mb-6">
+                <dl className="m-0 divide-y divide-rule border-y border-rule">
                   {facts.map((fact) => (
-                    <div key={fact.label} className="flex items-baseline justify-between gap-4 border-t border-rule-strong py-3 text-body">
-                      <dt className="shrink-0 text-ink-soft">{fact.label}</dt>
-                      <dd className="m-0 min-w-0 text-right font-medium text-ink">{fact.value}</dd>
+                    <div key={fact.label} className="flex items-baseline justify-between gap-4 py-3">
+                      <dt className={`${LABEL} shrink-0`}>{fact.label}</dt>
+                      <dd className="m-0 min-w-0 text-right text-base font-semibold text-ink">{fact.value}</dd>
                     </div>
                   ))}
                 </dl>
               )}
               {content && (
-                <a
-                  href="#haqqinda"
-                  className="inline-flex min-h-11 items-center text-body font-medium text-ink underline underline-offset-4 hover:no-underline"
-                >
+                <a href="#haqqinda" className={`${TEXT_LINK} inline-flex min-h-11 items-center self-start`}>
                   {tileName(activeType)} haqqında ətraflı
                 </a>
               )}
-            </div>
+            </Reveal>
           )}
 
-          <div className="min-w-0 flex-1 p-5 lg:p-8">
+          <div className={`min-w-0 ${isAll ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
             {listed.length > 0 ? (
               <>
-                {isAll ? (
-                  <h2 className="m-0 mb-1 text-title font-medium tracking-[-0.02em] text-ink">Bütün sınaqlar</h2>
-                ) : null}
-                <p className="m-0 mb-3 text-sm text-ink-mute">{listed.length} sınaq · hamısı pulsuz</p>
+                <Reveal className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className={isAll ? H2 : 'm-0 text-xl font-semibold text-ink'}>
+                    {isAll ? 'Bütün sınaqlar' : 'Sınaqlar'}
+                  </h2>
+                  <span className="text-sm text-ink-soft">{listed.length} sınaq · hamısı pulsuz</span>
+                </Reveal>
 
-                <ul role="list" className="border-t border-ink">
+                <StaggerContainer as="ul" className="flex flex-col gap-4">
                   {listed.map((exam) => {
                     const structure = structureOf(exam);
                     const breakMinutes = exam.modules.reduce((s, m) => s + m.breakAfterMinutes, 0);
@@ -175,37 +179,29 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
                     ].join(' · ');
 
                     return (
-                      <li key={exam.id} className="border-b border-rule">
+                      <li key={exam.id}>
                         <Link
                           href={examPath(exam)}
-                          className="group -mx-3 flex flex-wrap items-center gap-x-7 gap-y-4 px-3 py-5 transition-colors duration-150 hover:bg-bg"
+                          className={`${CARD} group flex flex-wrap items-center gap-x-8 gap-y-5 p-6 transition-colors duration-150 hover:border-ink-mute`}
                         >
                           <div className="min-w-0 flex-[1_1_260px]">
-                            {isAll && (
-                              <span className="mb-1.5 block text-note font-medium text-ink-soft">{tileName(exam.type)}</span>
-                            )}
-                            <h3 className="m-0 mb-1.5 text-title leading-tight font-medium tracking-[-0.02em] text-ink">
-                              {exam.title}
-                            </h3>
-                            <p className="m-0 mb-3 text-sm text-ink-soft">{meta}</p>
+                            {isAll && <span className={`${LABEL} mb-1 block`}>{tileName(exam.type)}</span>}
+                            <h3 className="m-0 mb-1 text-xl leading-snug font-semibold text-ink">{exam.title}</h3>
+                            <p className="m-0 mb-4 font-mono text-[13px] text-ink-soft tabular-nums">{meta}</p>
 
                             {structure.total > 0 && (
                               <>
                                 {/* Decorative: the legend and the meta line
                                     above carry what the bar shows. */}
-                                <div aria-hidden className="flex h-2 max-w-85 gap-0.75">
+                                <div aria-hidden className="flex h-2 max-w-96 gap-0.75 overflow-hidden rounded-sm">
                                   {structure.blocks.map((block, i) => (
-                                    <span
-                                      key={i}
-                                      className={block.fill}
-                                      style={{ flex: `${block.minutes} 1 0` }}
-                                    />
+                                    <span key={i} className={block.fill} style={{ flex: `${block.minutes} 1 0` }} />
                                   ))}
                                 </div>
-                                <ul role="list" className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1 text-note text-ink-soft">
+                                <ul role="list" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
                                   {structure.bands.map((band) => (
                                     <li key={band.label} className="flex items-center gap-1.5">
-                                      <span aria-hidden className={`h-2 w-2 shrink-0 ${band.fill}`} />
+                                      <span aria-hidden className={`h-2 w-2 shrink-0 rounded-[2px] ${band.fill}`} />
                                       {band.label}
                                     </li>
                                   ))}
@@ -214,38 +210,38 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
                             )}
                           </div>
 
-                          <span className="inline-flex min-h-11 items-center rounded-btn border border-ink px-5 text-sm font-medium text-ink transition-colors duration-200 group-hover:bg-ink group-hover:text-bg">
-                            Pulsuz başla <span aria-hidden className="ml-2 transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+                          <span className="inline-flex min-h-11 items-center justify-center rounded-btn bg-primary px-6 text-[15px] font-semibold text-on-primary transition-colors duration-150 group-hover:bg-primary-hover">
+                            Sınağa başla
                           </span>
                         </Link>
                       </li>
                     );
                   })}
-                </ul>
+                </StaggerContainer>
               </>
             ) : (
-              <div className="flex min-h-60 flex-col justify-center py-2">
-                <p className="m-0 mb-2 text-title font-medium tracking-[-0.02em] text-ink">
+              <Reveal className={`${CARD} flex min-h-60 flex-col justify-center gap-3 p-6 sm:p-8`}>
+                <p className="m-0 text-xl font-semibold text-ink">
                   {isAll ? 'Sınaqlar hazırlanır' : `${tileName(activeType)} sınaqları hazırlanır`}
                 </p>
-                <p className="m-0 mb-5 max-w-[44ch] text-base leading-[1.55] text-ink-soft">
+                <p className="m-0 max-w-[48ch] text-base text-ink-soft">
                   Hazır olanda bu siyahıda görünəcək.
                   {openTypes.length > 0 && ' Hələlik açıq olan proqramlardan birini seçə bilərsiniz.'}
                 </p>
                 {openTypes.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {openTypes.map((type) => (
                       <Link
                         key={type}
                         href={typePath(type)}
-                        className="inline-flex min-h-11 items-center rounded-btn border border-ink px-5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-ink hover:text-bg"
+                        className="inline-flex min-h-11 items-center rounded-btn border border-ink-mute bg-surface px-5 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2"
                       >
                         {tileName(type)} sınaqları
                       </Link>
                     ))}
                   </div>
                 )}
-              </div>
+              </Reveal>
             )}
           </div>
         </div>

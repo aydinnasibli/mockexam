@@ -3,11 +3,9 @@
 import 'katex/dist/katex.min.css';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import posthog from 'posthog-js';
-import { motion } from 'framer-motion';
 import { saveExamResult } from '@/lib/actions/results';
 import {
   beginExamSession,
@@ -21,16 +19,12 @@ import {
 } from '@/lib/actions/session';
 import { getModuleQuestionContent } from '@/lib/actions/questions';
 import {
-  Timer,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  Grid3X3,
   BookOpen,
   FileText,
   Highlighter,
-  Sigma,
-  Calculator as CalculatorIcon,
   Trash2,
   FastForward,
 } from 'lucide-react';
@@ -91,6 +85,8 @@ import type {
   SessionQuestionMeta,
 } from '@/lib/actions/questions';
 import Button from '@/components/ui/Button';
+import SessionTopBar from './SessionTopBar';
+import { BTN_PRIMARY_SM } from '@/components/ui/type-styles';
 import SkipLink from '@/components/ui/SkipLink';
 
 interface Props {
@@ -1421,8 +1417,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-bg px-6 text-ink">
         {autoSubmitExhausted ? (
-          <div className="w-full max-w-md rounded-card border border-error bg-[rgba(162,58,46,0.08)] p-5 text-center">
-            <p className="font-display m-0 mb-2 text-lg font-medium text-ink">Nəticə göndərilə bilmədi</p>
+          <div className="w-full max-w-md rounded-lg border border-error bg-error-soft p-5 text-center">
+            <p className="m-0 mb-2 text-lg font-bold text-ink">Nəticə göndərilə bilmədi</p>
             <p className="m-0 mb-5 text-sm leading-relaxed">
               Cavablarınız saxlanılıb, lakin serverə göndərilmədi.
               İnternet bağlantınızı yoxlayıb yenidən cəhd edin.
@@ -1440,9 +1436,9 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
           </div>
         ) : (
           <>
-            <span className="h-11 w-11 animate-spin rounded-full border-[3px] border-rule border-t-ink" />
+            <span className="h-11 w-11 animate-spin rounded-full border-[3px] border-rule border-t-primary" />
             <div className="max-w-md text-center">
-              <p className="font-display mb-2 text-lg font-medium text-ink">Cəhd bağlanır</p>
+              <p className="m-0 mb-2 text-lg font-bold text-ink">Cəhd bağlanır</p>
               <p className="m-0 text-sm leading-relaxed">
                 Bu imtahana 10 dəqiqədən çox ara verildiyi üçün cəhd tamamlanır.
                 Verdiyiniz cavablar saxlanılıb və qiymətləndirilir.
@@ -1514,8 +1510,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
         the header's Bitir button retries by hand.
       */}
       {autoSubmitExhausted && !submitted && (
-        <div className="fixed inset-x-0 top-14 z-60 px-4 md:top-16" role="alert">
-          <div className="mx-auto max-w-2xl rounded-card border border-error bg-[rgba(162,58,46,0.08)] px-4 py-3">
+        <div className="fixed inset-x-0 top-15 z-60 px-4 md:top-17" role="alert">
+          <div className="mx-auto max-w-2xl rounded-lg border border-error bg-error-soft px-4 py-3">
             <p className="m-0 text-sm font-medium text-ink">
               Vaxt bitdi, lakin nəticə göndərilə bilmədi.
             </p>
@@ -1531,9 +1527,9 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
       {submitting && (
         <div className="fixed inset-0 z-100 flex flex-col items-center justify-center gap-5 px-6 bg-bg">
           <span
-            className="w-11 h-11 rounded-full animate-spin border-[3px] border-rule border-t-ink" />
+            className="w-11 h-11 rounded-full animate-spin border-[3px] border-rule border-t-primary" />
           <div className="text-center">
-            <p className="font-display text-lg font-medium text-ink mb-1">İmtahan tamamlandı</p>
+            <p className="m-0 mb-1 text-xl font-bold text-ink">İmtahan tamamlandı</p>
             <p className="text-sm">Nəticələr hazırlanır…</p>
           </div>
         </div>
@@ -1583,147 +1579,33 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
       )}
 
       {/* ── Top bar ── */}
-      <header className="bg-bg/88 backdrop-blur-md fixed top-0 w-full z-50 border-b border-rule">
-        <div className="h-14 md:h-16 flex items-center justify-between px-3 md:px-6">
-          <div className="flex items-center gap-2 md:gap-4 min-w-0">
-            {/*
-              Not a link while the exam is running.
-              
-              One click on the brand mark walked out of a timed sitting. Most of
-              the damage is recoverable — the clock is server-side and the draft
-              is mirrored — but a listening module's audio claim is already
-              spent, so leaving mid-part destroys the recording permanently. The
-              way out is the Bitir button, which asks first.
-            */}
-            {phase === 'running' ? (
-              <span className="flex items-center gap-2 shrink-0">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                <span className="font-display text-lg font-normal text-ink hidden sm:block">
-                  Test<span>centre</span>
-                </span>
-              </span>
-            ) : (
-              <Link href="/dashboard" className="flex items-center gap-2 shrink-0">
-                <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                <span className="font-display text-lg font-normal text-ink hidden sm:block">
-                  Test<span>centre</span>
-                </span>
-              </Link>
-            )}
-            <div className="h-5 w-px shrink-0 hidden sm:block bg-rule"  />
-            <div className="flex flex-col min-w-0">
-              <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute hidden sm:block">İmtahan Rejimi</span>
-              <span className="text-sm font-medium text-ink leading-tight max-w-30 md:max-w-50 truncate">
-                {exam.title}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            {!hasNoQuestions && (
-              <button
-                onClick={() => setShowGrid(g => !g)}
-                aria-expanded={showGrid}
-                aria-label={`Sual siyahısı — ${questions.length} sualdan ${shownIdx + 1}-cidəsiniz, ${answeredCount}-i cavablandırılıb`}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 md:px-3 md:py-2 rounded-xl text-sm font-medium transition-colors ${
-                  showGrid ? 'bg-surface-2' : 'hover:bg-surface-2'
-                }`}
-              >
-                {/*
-                  Shows the CURRENT question, matching the counter in the question
-                  pane. It used to show the answered count against the same total,
-                  so two different numbers sat over the same "/45" and read as a
-                  contradiction. The answered count now lives inside the panel this
-                  button opens, where it is labelled.
-                */}
-                <Grid3X3 size={15} />
-                <span className="font-mono tabular-nums text-xs">{shownIdx + 1}/{questions.length}</span>
-              </button>
-            )}
-            {/*
-              The countdown updates every second, so it must NOT be a live
-              region — that would make a screen reader announce it 60× a minute.
-              It is labelled for on-demand reading; the low-time warning below
-              is what gets announced, once, when it crosses the threshold.
-            */}
-            <div
-              role="timer"
-              aria-label="Qalan vaxt"
-              /* The urgent tint is `rgba(162,58,46,.08)` verbatim, not `bg-error/8`:
-                 --color-error is #8C3A2B (140,58,43), a different red, so a token
-                 swap here would silently restyle the last five minutes of an exam. */
-              className={`flex items-center gap-1.5 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 border rounded-btn transition-colors ${
-                displayRemaining < 300
-                  ? 'animate-pulse border-error bg-[rgba(162,58,46,0.08)]'
-                  : 'border-rule bg-surface'
-              }`}
-            >
-              <Timer
-                size={14}
-                aria-hidden="true"
-                className={displayRemaining < 300 ? 'text-error' : 'text-ink-soft'}
-              />
-              <span className={`font-mono tabular-nums text-xs md:text-sm ${
-                displayRemaining < 300 ? 'text-error' : 'text-ink'
-              }`}>
-                {sessionReady ? formatTime(displayRemaining) : '--:--'}
-              </span>
-            </div>
-            <span role="status" aria-live="assertive" className="sr-only">
-              {sessionReady && displayRemaining > 0 && displayRemaining < 300
-                ? (moduleRemaining !== null
-                    ? 'Diqqət: bu bölmənin bitməsinə 5 dəqiqədən az vaxt qalıb.'
-                    : 'Diqqət: 5 dəqiqədən az vaxt qalıb.')
-                : ''}
-            </span>
-
-            {/*
-              The formula sheet is on screen for the whole Math section of a real
-              Digital SAT, so withholding it here would test memorisation the
-              real exam does not.
-            */}
-            {currentModule?.type === 'math' && (
-              <>
-                <button
-                  onClick={() => setShowCalculator(v => !v)}
-                  aria-label="Kalkulyator"
-                  aria-pressed={showCalculator}
-                  className={`flex items-center gap-1.5 rounded-btn border px-3 py-1.5 text-xs font-medium transition-colors md:px-4 md:py-2 md:text-sm ${
-                    showCalculator ? 'border-ink bg-ink text-bg' : 'border-rule bg-surface text-ink hover:bg-surface-2'
-                  }`}
-                >
-                  <CalculatorIcon size={14} aria-hidden="true" />
-                  <span className="hidden sm:inline">Kalkulyator</span>
-                </button>
-                <button
-                  onClick={() => setShowReference(true)}
-                  aria-label="Düstur vərəqi"
-                  className="flex items-center gap-1.5 rounded-btn border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-2 md:px-4 md:py-2 md:text-sm"
-                >
-                  <Sigma size={14} aria-hidden="true" />
-                  <span className="hidden sm:inline">Düstur</span>
-                </button>
-              </>
-            )}
-            <Button size="none" className="gap-2.5 px-3 py-1.5 text-xs md:px-4 md:py-2 md:text-sm disabled:opacity-60"
-              onClick={() => setShowConfirm(true)}
-              disabled={submitting || !sessionReady}
-            >
-              {submitting ? '...' : 'Bitir'}
-            </Button>
-          </div>
-        </div>
-
-        {!hasNoQuestions && (
-          <div className="h-0.5 w-full bg-rule-soft">
-            <div
-              // A computed percentage cannot be a utility class; the colour can.
-              className="h-full bg-ink transition-[width] duration-500 ease-out"
-              style={{ width: `${(answeredCount / questions.length) * 100}%` }}
-            />
-          </div>
-        )}
-      </header>
+      <SessionTopBar
+        title={exam.title}
+        running={phase === 'running'}
+        grid={hasNoQuestions ? undefined : {
+          open: showGrid,
+          // The CURRENT question, matching the counter in the question pane;
+          // the answered count lives inside the panel this opens.
+          label: `${shownIdx + 1}/${questions.length}`,
+          ariaLabel: `Sual siyahısı — ${questions.length} sualdan ${shownIdx + 1}-cidəsiniz, ${answeredCount}-i cavablandırılıb`,
+          onToggle: () => setShowGrid(g => !g),
+        }}
+        timer={{ text: sessionReady ? formatTime(displayRemaining) : '--:--', low: displayRemaining < 300 }}
+        lowAnnouncement={sessionReady && displayRemaining > 0 && displayRemaining < 300
+          ? (moduleRemaining !== null
+              ? 'Diqqət: bu bölmənin bitməsinə 5 dəqiqədən az vaxt qalıb.'
+              : 'Diqqət: 5 dəqiqədən az vaxt qalıb.')
+          : ''}
+        // The formula sheet is on screen for the whole Math section of a real
+        // Digital SAT, so withholding it here would test memorisation.
+        math={currentModule?.type === 'math' ? {
+          calculatorOpen: showCalculator,
+          onToggleCalculator: () => setShowCalculator(v => !v),
+          onOpenReference: () => setShowReference(true),
+        } : undefined}
+        finish={{ label: submitting ? '...' : 'Bitir', disabled: submitting || !sessionReady, onClick: () => setShowConfirm(true) }}
+        progress={hasNoQuestions ? null : answeredCount / questions.length}
+      />
 
       {showGrid && (
         <QuestionGrid
@@ -1765,10 +1647,10 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
 
       {/* ── No questions state ── */}
       {hasNoQuestions ? (
-        <main id="content" className="pt-14 md:pt-16 min-h-screen flex items-center justify-center">
+        <main id="content" className="pt-15 md:pt-17 min-h-dvh flex items-center justify-center">
           <div className="text-center max-w-sm px-6">
             <BookOpen className="mx-auto mb-4 text-ink-mute"  size={48} />
-            <h2 className="font-display font-medium text-xl leading-tight tracking-tight text-ink mb-2">Suallar hələ əlavə edilməyib</h2>
+            <h2 className="m-0 mb-2 text-xl leading-tight font-bold text-ink">Suallar hələ əlavə edilməyib</h2>
             <p className="text-sm mb-6 leading-relaxed">
               Bu imtahan üçün sual bankı hazırlanır. Tezliklə əlçatan olacaq.
             </p>
@@ -1779,7 +1661,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
         </main>
       ) : (
         // `id="content"` is the SkipLink target every other shell provides.
-        <main id="content" className="pt-14 md:pt-16 h-dvh flex flex-col overflow-hidden">
+        <main id="content" className="pt-15 md:pt-17 h-dvh flex flex-col overflow-hidden">
 
           {/*
             ── Listening audio ──
@@ -1792,9 +1674,9 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
             swap the src and cut off a recording that only plays once.
           */}
           {moduleAudioUrl && (
-            <div className="shrink-0 border-b border-rule bg-surface-2 px-4 py-3 md:px-6">
+            <div className="shrink-0 border-b border-rule bg-primary-soft px-4 py-3 md:px-6">
               <div className="mx-auto flex max-w-3xl flex-col gap-2">
-                <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">
+                <p className="text-[13px] font-semibold text-ink-soft">
                   Audio / Dinləmə
                 </p>
                 <StrictAudioPlayer
@@ -1818,9 +1700,9 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
             className={`border-r border-rule bg-surface ${hasSidePanel ? 'hidden md:flex' : 'hidden'} md:w-[45%] flex-col overflow-hidden`}>
             <div className="px-6 py-3 flex justify-between items-center shrink-0 border-b border-rule bg-surface-2">
               <div className="flex items-center gap-2">
-                <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">{currentModule?.name ?? 'Modul'}</span>
+                <span className="text-[13px] font-semibold text-ink-soft">{currentModule?.name ?? 'Modul'}</span>
                 {exam.modules.length > 1 && current && (
-                  <span className="text-xs font-medium px-1.5 py-0.5 rounded-btn bg-surface-3 text-ink-soft">
+                  <span className="rounded-sm bg-surface-3 px-1.5 py-0.5 font-mono text-[13px] text-ink-soft">
                     {current.moduleIndex + 1}/{exam.modules.length}
                   </span>
                 )}
@@ -1840,7 +1722,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                     )}
                   </span>
                 )}
-                <span className="font-mono text-sm tabular-nums">
+                <span className="font-mono text-[13px] font-semibold text-ink tabular-nums">
                   {shownIdx + 1} / {questions.length}
                 </span>
               </div>
@@ -1857,7 +1739,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   {passageGroup && passageGroup.size > 1 && (
                     <div
                       className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-rule">
-                      <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">Bu mətnə aid {passageGroup.size} sual</span>
+                      <span className="text-[13px] font-semibold text-ink-soft">Bu mətnə aid {passageGroup.size} sual</span>
                       <span className="font-mono tabular-nums text-xs">
                         {passageGroup.position} / {passageGroup.size}
                       </span>
@@ -1865,7 +1747,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   )}
                   {panelImageUrl && (
                     <div className="mb-6">
-                      <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-3">📊 Diaqram / Şəkil</p>
+                      <p className="text-[13px] font-semibold text-ink-soft mb-3">📊 Diaqram / Şəkil</p>
                       {/*
                         Diagrams have no fixed aspect ratio. width/height are
                         required props but are inert here: once `sizes` is set
@@ -1882,7 +1764,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                         width={0}
                         height={0}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="w-full h-auto rounded-xl shadow-sm border border-rule" />
+                        className="h-auto w-full rounded-sm border border-rule" />
                     </div>
                   )}
                   {currentPassage && (
@@ -1900,8 +1782,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 </article>
               ) : (
                 <div>
-                  <div className="rounded-card border border-rule bg-surface mb-6 p-7">
-                    <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-2">Cari Modul</p>
+                  <div className="rounded-lg border border-rule bg-surface mb-6 p-7">
+                    <p className="text-[13px] font-semibold text-ink-soft mb-2">Cari Modul</p>
                     <p className="font-medium text-ink">{currentModule?.name}</p>
                     {currentModule?.instructions && (
                       <p className="text-sm mt-2 leading-relaxed">
@@ -1909,8 +1791,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                       </p>
                     )}
                   </div>
-                  <div className="rounded-card border border-rule bg-surface p-7">
-                    <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-3">Bu Modulun Sualları</p>
+                  <div className="rounded-lg border border-rule bg-surface p-7">
+                    <p className="text-[13px] font-semibold text-ink-soft mb-3">Bu Modulun Sualları</p>
                     <div className="flex flex-wrap gap-2">
                       {questions
                         .filter(q => q.moduleIndex === current?.moduleIndex)
@@ -1923,12 +1805,12 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                             <button
                               key={q.id}
                               onClick={() => goTo(idx)}
-                              className={`w-9 h-9 rounded-lg text-xs font-medium transition-colors ${
-                                isCurrent ? 'ring-2 ring-offset-1' : ''
+                              className={`h-11 w-11 cursor-pointer rounded-sm font-mono text-[13px] font-semibold tabular-nums transition-colors ${
+                                isCurrent ? 'ring-2 ring-primary ring-offset-2' : ''
                               } ${
                                 isAnswered
-                                  ? isFlagged ? 'bg-warn text-bg' : 'bg-ink text-bg'
-                                  : isFlagged ? 'bg-warn/10 text-warn' : 'bg-surface-2 text-ink-soft'
+                                  ? isFlagged ? 'bg-accent text-on-primary' : 'bg-primary text-on-primary'
+                                  : isFlagged ? 'bg-accent-soft text-accent-deep' : 'bg-surface-2 text-ink hover:bg-surface-3'
                               }`}
                             >
                               {idx + 1}
@@ -1955,7 +1837,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
               return (
                 <div className="shrink-0 border-t border-rule bg-surface-2 px-6 py-4">
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">
+                    <span className="text-[13px] font-semibold text-ink-soft">
                       Qeyd
                     </span>
                     <div className="flex items-center gap-1">
@@ -1997,16 +1879,16 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 <div className="flex">
                   <button
                     onClick={() => setShowPassage(false)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium border-b-2 transition-colors ${
-                      !showPassage ? 'border-ink text-ink' : 'border-transparent text-ink-soft'
+                    className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 border-b-2 text-[13px] font-semibold transition-colors ${
+                      !showPassage ? 'border-accent text-ink' : 'border-transparent text-ink-soft'
                     }`}
                   >
                     <CheckCircle2 size={13} /> Sual
                   </button>
                   <button
                     onClick={() => setShowPassage(true)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium border-b-2 transition-colors ${
-                      showPassage ? 'border-ink text-ink' : 'border-transparent text-ink-soft'
+                    className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 border-b-2 text-[13px] font-semibold transition-colors ${
+                      showPassage ? 'border-accent text-ink' : 'border-transparent text-ink-soft'
                     }`}
                   >
                     <FileText size={13} /> Mətn
@@ -2056,22 +1938,19 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 which reads as balanced rather than low. Padding rather than
                 margin, so a long question still scrolls from its own top.
               */}
-              <motion.div
+              <div
                 key={currentScreen
                   ? `${currentScreen.moduleIndex}:${currentScreen.blockId}:${currentScreen.questionIndices[0]}`
                   : shownIdx}
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
-                className={`max-w-2xl ${hasSidePanel ? '' : 'm-auto w-full pb-56'}`}
+                className={`enter [--rise:6px] [animation-duration:220ms] max-w-2xl ${hasSidePanel ? '' : 'm-auto w-full pb-56'}`}
               >
 
                 {/* Mobile: module label */}
                 {currentModule && (
                   <div className="flex items-center gap-2 mb-3 md:hidden">
-                    <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">{currentModule.name}</span>
+                    <span className="text-[13px] font-semibold text-ink-soft">{currentModule.name}</span>
                     {exam.modules.length > 1 && (
-                      <span className="text-xs font-medium px-1.5 py-0.5 rounded-btn bg-surface-2 text-ink-soft">
+                      <span className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[13px] text-ink-soft">
                         {(current?.moduleIndex ?? 0) + 1}/{exam.modules.length}
                       </span>
                     )}
@@ -2086,11 +1965,11 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 */}
                 {currentScreen && currentScreen.questionIndices.length > 1 && (
                   <div className="mb-5 flex items-center justify-between gap-3 border-b border-rule pb-4">
-                    <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">
+                    <span className="text-[13px] font-semibold text-ink-soft">
                       Suallar {currentScreen.questionIndices[0] + 1}–
                       {currentScreen.questionIndices[currentScreen.questionIndices.length - 1] + 1}
                     </span>
-                    <span className="font-mono text-xs tabular-nums text-ink-mute">
+                    <span className="font-mono text-[13px] text-ink-soft tabular-nums">
                       {currentScreen.questionIndices.length} sual
                     </span>
                   </div>
@@ -2100,7 +1979,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 {currentScreen?.questionIndices.length === 1 && passageGroup && passageGroup.size > 1 && (
                   <div className="mb-4">
                     <span
-                      className="shrink-0 font-mono text-xs px-2 py-0.5 rounded-btn bg-surface-2 text-ink-soft"
+                      className="shrink-0 rounded-sm bg-surface-2 px-2 py-0.5 font-mono text-[13px] text-ink-soft"
                       title={`Bu mətnə aid ${passageGroup.size} sualdan ${passageGroup.position}-cisi`}
                     >
                       Mətn {passageGroup.position}/{passageGroup.size}
@@ -2115,8 +1994,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 */}
                 {contentLoading && (
                   <div className="flex flex-col items-center gap-3 py-16" role="status" aria-live="polite">
-                    <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-rule border-t-ink" />
-                    <p className="m-0 text-sm text-ink-mute">Bölmə yüklənir…</p>
+                    <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-rule border-t-primary" />
+                    <p className="m-0 text-[15px] text-ink-soft">Bölmə yüklənir…</p>
                   </div>
                 )}
 
@@ -2143,7 +2022,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                     );
                   })}
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             {/*
@@ -2155,34 +2034,34 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
               clock says so, not when the candidate runs out of screens in the
               module that happens to be open.
             */}
-            <footer className="shrink-0 h-16 px-4 md:px-8 flex items-center justify-between border-t border-rule bg-surface-2">
+            <footer className="flex h-16 shrink-0 items-center justify-between gap-3 border-t border-rule bg-surface px-3 md:px-8">
               <button
                 onClick={() => goToScreen(-1)}
                 disabled={atFirstScreen}
                 aria-label={isBlockScreen ? 'Əvvəlki hissə' : 'Əvvəlki sual'}
-                className="flex items-center gap-1.5 md:gap-2 px-3 py-2 md:px-4 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed text-sm font-medium text-ink">
+                className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-btn border border-ink-mute bg-surface px-3 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 md:px-4">
                 <ChevronLeft size={18} aria-hidden="true" />
                 <span className="hidden sm:inline">Əvvəlki</span>
               </button>
               <div className="flex flex-col items-center gap-0.5">
                 {moduleScreenCount > 1 && (
-                  <span className="font-mono tabular-nums text-xs text-ink">
+                  <span className="font-mono text-[13px] font-semibold text-ink tabular-nums">
                     {isBlockScreen ? 'Hissə' : 'Ekran'} {moduleScreenPos} / {moduleScreenCount}
                   </span>
                 )}
-                <span className="font-mono tabular-nums text-xs text-ink-mute">
+                <span className="font-mono text-[13px] text-ink-soft tabular-nums">
                   {sessionReady ? formatTime(elapsed) : '--:--'} keçdi
                 </span>
               </div>
 
               {atLastScreen && !schedule ? (
-                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
+                <button type="button" className={`${BTN_PRIMARY_SM} px-4 md:px-5`}
                   onClick={() => setShowConfirm(true)}
                   aria-label="İmtahanı bitir"
                 >
                   <span className="hidden sm:inline">Bitir</span>
                   <ChevronRight size={18} aria-hidden="true" />
-                </Button>
+                </button>
               ) : atLastScreen && isFinalModule ? (
                 /*
                   The last section, with time still on its clock. There is no
@@ -2190,7 +2069,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   the header — say that rather than showing a second button
                   competing with it.
                 */
-                <span className="max-w-[45%] text-right text-xs leading-tight text-ink-mute">
+                <span className="max-w-[45%] text-right text-[13px] leading-tight font-semibold text-ink-soft">
                   Son bölmə. Cavablarınızı yoxlayın.
                 </span>
               ) : atLastScreen ? (
@@ -2205,7 +2084,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   exactly the scheduled time. The confirmation spells out that
                   the remaining minutes are forfeited rather than carried over.
                 */
-                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
+                <button type="button" className={`${BTN_PRIMARY_SM} px-4 md:px-5`}
                   onClick={() => setShowFinishModule(true)}
                   aria-label="Bölməni bitir və növbəti bölməyə keç"
                 >
@@ -2220,15 +2099,15 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   */}
                   <span className="whitespace-nowrap">Bölməni bitir</span>
                   <FastForward size={17} aria-hidden="true" />
-                </Button>
+                </button>
               ) : (
-                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
+                <button type="button" className={`${BTN_PRIMARY_SM} px-4 md:px-5`}
                   onClick={() => goToScreen(1)}
                   aria-label={isBlockScreen ? 'Növbəti hissə' : 'Növbəti sual'}
                 >
                   <span className="hidden sm:inline">{isBlockScreen ? 'Növbəti hissə' : 'Növbəti'}</span>
                   <ChevronRight size={18} aria-hidden="true" />
-                </Button>
+                </button>
               )}
             </footer>
           </section>

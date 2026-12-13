@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import type { PublicExam } from '@/lib/db/exams';
 import { CONTENT_TYPES, EXAM_CONTENT, typePath } from '@/lib/domain/exam-content';
-import { MONO_LABEL } from '@/components/ui/type-styles';
-
-const H2 = 'm-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] text-ink md:text-display-sm';
+import { Reveal, StaggerContainer, StaggerItem } from '@/components/ui/motion';
+import { CARD, H2, SECTION } from '@/components/ui/type-styles';
 
 /**
  * Every programme with the description its own hub gives — rendered on `/exams`
@@ -22,47 +21,46 @@ const H2 = 'm-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] te
  */
 export default function ProgramIndex({ exams }: { exams: readonly PublicExam[] }) {
   return (
-    <section className="border-t border-rule bg-surface-2">
-      <div className="shell py-16 lg:py-20">
-        <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
-          {/* The rail the other editorial sections number; this one has no
-              siblings to be numbered against, so it stays empty. */}
-          <div className="hidden lg:block" aria-hidden />
-          <div className="min-w-0">
-            <h2 className={`${H2} mb-6 lg:mb-8`}>İmtahan növləri.</h2>
-            <p className="m-0 mb-10 max-w-170 text-lede leading-[1.55] text-ink-soft lg:mb-12">
-              Hər imtahan növünün öz səhifəsi var: imtahan haqqında məlumat, həmin növün bütün
-              sınaqları və tez-tez verilən suallar orada bir yerdə toplanıb.
-            </p>
+    <section className={SECTION}>
+      <div className="shell flex flex-col gap-8">
+        <Reveal className="flex max-w-2xl flex-col gap-2">
+          <h2 className={H2}>İmtahan növləri</h2>
+          <p className="m-0 text-base text-ink-soft">
+            Hər imtahan növünün öz səhifəsi var: imtahan haqqında məlumat, həmin növün bütün
+            sınaqları və tez-tez verilən suallar orada bir yerdə toplanıb.
+          </p>
+        </Reveal>
 
-            {/* `role="list"`: preflight strips the list style, and Safari then
-                stops exposing the list as one unless the role is stated. */}
-            <ul role="list" className="grid border-t border-ink sm:grid-cols-2 sm:gap-x-10">
-              {CONTENT_TYPES.map((type) => {
-                const content = EXAM_CONTENT[type]!;
-                const count = exams.filter((exam) => exam.type === type).length;
-                return (
-                  <li key={type} className="border-b border-rule py-6">
-                    <h3 className="m-0 mb-2.5 text-title font-normal tracking-[-0.02em] text-ink">
-                      <Link
-                        href={typePath(type)}
-                        className="underline decoration-ink-faint underline-offset-4 transition-colors duration-150 hover:decoration-ink"
-                      >
-                        {content.h1}
-                      </Link>
-                    </h3>
-                    <p className="m-0 mb-3 max-w-140 text-body leading-[1.6] text-ink-soft">
-                      {content.metaDescription}
-                    </p>
-                    <p className={`${MONO_LABEL} m-0 text-ink-mute`}>
-                      {count > 0 ? `${count} sınaq açıqdır` : 'Hazırlanır'}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
+        {/* `role="list"`: preflight strips the list style, and Safari then
+            stops exposing the list as one unless the role is stated. */}
+        <StaggerContainer as="ul" className="grid gap-4 sm:grid-cols-2">
+          {CONTENT_TYPES.map((type) => {
+            const content = EXAM_CONTENT[type]!;
+            const count = exams.filter((exam) => exam.type === type).length;
+            return (
+              <StaggerItem as="li" key={type} className={`${CARD} flex flex-col gap-3 p-6`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="m-0 text-xl leading-snug font-semibold text-ink">
+                    <Link
+                      href={typePath(type)}
+                      className="underline decoration-ink/30 underline-offset-4 transition-colors duration-150 hover:decoration-ink"
+                    >
+                      {content.h1}
+                    </Link>
+                  </h3>
+                  <span
+                    className={`shrink-0 rounded-sm px-2 py-1 text-[13px] font-semibold ${
+                      count > 0 ? 'bg-correct-soft text-correct' : 'bg-surface-3 text-ink-soft'
+                    }`}
+                  >
+                    {count > 0 ? `${count} sınaq açıqdır` : 'Tezliklə'}
+                  </span>
+                </div>
+                <p className="m-0 max-w-[60ch] text-base text-ink-soft">{content.metaDescription}</p>
+              </StaggerItem>
+            );
+          })}
+        </StaggerContainer>
       </div>
     </section>
   );

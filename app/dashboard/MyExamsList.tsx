@@ -2,11 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { StaggerContainer, StaggerItem } from '@/components/ui/StaggerChildren';
-import Button, { ButtonArrow } from '@/components/ui/Button';
-import Tag from '@/components/ui/Tag';
+import { StaggerContainer, StaggerItem } from '@/components/ui/motion';
+import Link from 'next/link';
+import { BTN_PRIMARY_SM } from '@/components/ui/type-styles';
+import { PANEL_LINK, ScoreBadge } from './ui';
 
-/** One purchased exam, flattened by the server so nothing Mongoose-shaped crosses over. */
+/** Search and sort controls: the public form fields' box, at 44px. */
+const FIELD =
+  'block h-11 w-full rounded-btn border border-rule bg-surface text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+
+/** One of the viewer's exams, flattened by the server for the client list. */
 export interface MyExamRow {
   id: string;
   title: string;
@@ -33,18 +38,6 @@ const SORT_LABELS: Record<SortKey, string> = {
   title:     'Ad (A–Z)',
   score:     'Ən aşağı nəticə',
 };
-
-function scoreColor(score: number) {
-  if (score >= 80) return 'text-ok';
-  if (score >= 60) return 'text-warn';
-  return 'text-error';
-}
-
-function scoreBarColor(score: number) {
-  if (score >= 80) return 'bg-ok';
-  if (score >= 60) return 'bg-warn';
-  return 'bg-error';
-}
 
 /**
  * Ranking behind the default "Tövsiyə olunan" order.
@@ -119,12 +112,12 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
   return (
     <>
       {showControls && (
-        <div className="mb-4 space-y-3">
+        <div className="flex flex-col gap-3 border-b border-rule p-5 sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search
-                size={14}
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-mute"
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-soft"
                 aria-hidden="true"
               />
               <input
@@ -133,26 +126,24 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Sınaq axtar…"
                 aria-label="Sınaqlarım arasında axtar"
-                /* The asymmetric padding leaves room for the search icon on the
-                   left and the clear button on the right. */
-                className="w-full rounded-btn border border-rule bg-surface bg-none font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-ink placeholder:text-ink-mute focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-1 py-2.5 pr-9 pl-9.5"
+                className={`${FIELD} pr-11 pl-10`}
               />
               {query && (
                 <button
                   onClick={() => setQuery('')}
                   aria-label="Axtarışı təmizlə"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 p-1 text-ink-mute transition-colors hover:text-ink"
+                  className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center text-ink-soft transition-colors hover:text-ink"
                 >
-                  <X size={13} />
+                  <X size={16} />
                 </button>
               )}
             </div>
-            <label className="flex shrink-0 items-center gap-2">
+            <label className="shrink-0">
               <span className="sr-only">Sıralama</span>
               <select
                 value={sort}
                 onChange={e => setSort(e.target.value as SortKey)}
-                className="w-full rounded-btn border border-rule bg-surface bg-none font-sans text-ink outline-none transition-[border-color] duration-200 focus:border-ink placeholder:text-ink-mute focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-1 px-4 py-2.5 text-sm"
+                className={`${FIELD} pr-10 pl-4 text-[15px]`}
               >
                 {(Object.keys(SORT_LABELS) as SortKey[]).map(k => (
                   <option key={k} value={k}>{SORT_LABELS[k]}</option>
@@ -162,7 +153,7 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
           </div>
 
           {types.length > 1 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {[{ value: 'all', label: 'Hamısı' }, ...types].map(t => {
                 const active = type === t.value;
                 return (
@@ -170,14 +161,14 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
                     key={t.value}
                     onClick={() => setType(t.value)}
                     aria-pressed={active}
-                    className={`cursor-pointer rounded-btn border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    className={`min-h-11 cursor-pointer rounded-btn px-4 text-[15px] font-semibold transition-colors duration-150 ${
                       active
-                        ? 'border-ink bg-ink text-bg'
-                        : 'border-rule bg-surface text-ink-soft hover:border-ink-faint hover:text-ink'
+                        ? 'border border-primary bg-primary text-on-primary'
+                        : 'border border-rule bg-surface text-ink hover:bg-surface-2'
                     }`}
                   >
                     {t.label}
-                    <span className="ml-1.5 font-mono tabular-nums opacity-55">
+                    <span className="ml-1.5 font-mono text-[13px] tabular-nums opacity-70">
                       {t.value === 'all' ? exams.length : exams.filter(e => e.type === t.value).length}
                     </span>
                   </button>
@@ -189,68 +180,48 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
       )}
 
       {visible.length === 0 ? (
-        <div className="rounded-panel border border-rule bg-surface px-8 py-10 text-center">
-          <p className="m-0 text-sm text-ink-soft">
+        <div className="flex flex-col items-start gap-3 p-6">
+          <p className="m-0 text-base text-ink-soft">
             &ldquo;{query}&rdquo; üçün sınaq tapılmadı.
           </p>
           <button
             onClick={() => { setQuery(''); setType('all'); }}
-            className="mt-3 cursor-pointer text-note font-medium text-ink-soft transition-colors hover:text-ink"
+            className="min-h-11 cursor-pointer text-[15px] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
           >
             Filtrləri sıfırla
           </button>
         </div>
       ) : (
-        <StaggerContainer className="space-y-3" delay={0.12}>
+        <StaggerContainer as="ul" className="m-0 divide-y divide-rule p-0">
           {visible.map(exam => (
-            <StaggerItem className="rounded-panel border border-rule bg-surface px-5 py-4.5" key={exam.id}>
-              <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                <Tag tone="accent">{exam.tag}</Tag>
-                {exam.attemptCount > 0
-                  ? <Tag>{exam.attemptCount} cəhd</Tag>
-                  : <Tag tone="warn">Başlanmayıb</Tag>
-                }
-              </div>
-              <h3 className="m-0 text-base leading-snug font-medium tracking-[-0.01em] text-ink">{exam.title}</h3>
-              <div className="font-mono text-caption font-normal tracking-[0.14em] uppercase text-ink-mute mt-2 flex items-center gap-3.5">
-                <span>{exam.minutes} dəq</span>
-                <span>{exam.totalQuestions} sual</span>
+            <StaggerItem as="li" key={exam.id} className="flex flex-col gap-4 p-5 sm:px-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <span className="rounded-sm bg-primary-soft px-2 py-1 text-[13px] font-semibold text-primary">{exam.tag}</span>
+                    {exam.attemptCount > 0
+                      ? <span className="rounded-sm bg-surface-3 px-2 py-1 text-[13px] font-semibold text-ink-soft">{exam.attemptCount} cəhd</span>
+                      : <span className="rounded-sm bg-accent-soft px-2 py-1 text-[13px] font-semibold text-accent-deep">Başlanmayıb</span>}
+                  </div>
+                  <h3 className="m-0 text-[17px] leading-snug font-semibold text-ink">{exam.title}</h3>
+                  <p className="m-0 mt-1 font-mono text-[13px] text-ink-soft">{exam.minutes} dəq · {exam.totalQuestions} sual</p>
+                </div>
+                {exam.lastScore != null && exam.lastScoreLabel && (
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-[13px] font-semibold text-ink-soft">Son nəticə</span>
+                    <ScoreBadge score={exam.lastScore}>{exam.lastScoreLabel}</ScoreBadge>
+                  </div>
+                )}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3.5 border-t border-rule-soft pt-4">
-                {exam.lastScore != null ? (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link href={`/exam-session/${exam.id}`} className={BTN_PRIMARY_SM}>
+                  {exam.lastScore != null ? 'Yenidən cəhd et' : 'Sınağa başla'}
+                </Link>
+                {exam.lastScore != null && (
                   <>
-                    <div className="min-w-45 flex-1">
-                      <div className="mb-2 flex items-baseline justify-between gap-3">
-                        <span className="font-mono text-caption font-normal tracking-[0.14em] uppercase text-ink-mute">Son nəticə</span>
-                        <span className={`font-mono text-note tabular-nums ${scoreColor(exam.lastScore)}`}>
-                          {exam.lastScoreLabel}
-                        </span>
-                      </div>
-                      {/* Square track, like every bar in the analysis figure on
-                          the home page. */}
-                      <div className="meter h-1.5">
-                        <span className={scoreBarColor(exam.lastScore)} style={{ width: `${exam.lastScore}%` }} />
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                      <Button variant="ghost" size="xs" href={`/dashboard/analytics/${exam.id}/${exam.lastAttemptNumber}/review`}>
-                        İcmal
-                      </Button>
-                      <Button variant="ghost" size="xs" href={`/dashboard/analytics/${exam.id}`}>
-                        Analiz
-                      </Button>
-                      <Button size="xs" href={`/exam-session/${exam.id}`}>
-                        Yenidən <ButtonArrow />
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="m-0 flex-1 text-sm text-ink-soft">İlk cəhdinizi başladın!</p>
-                    <Button size="xs" className="shrink-0" href={`/exam-session/${exam.id}`}>
-                      Başla <ButtonArrow />
-                    </Button>
+                    <Link href={`/dashboard/analytics/${exam.id}/${exam.lastAttemptNumber}/review`} className={PANEL_LINK}>İcmal</Link>
+                    <Link href={`/dashboard/analytics/${exam.id}`} className={PANEL_LINK}>Analiz</Link>
                   </>
                 )}
               </div>

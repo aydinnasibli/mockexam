@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckCircle2 } from 'lucide-react';
-import Button from '@/components/ui/Button';
+import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
 
 /**
  * The last thing between a student and an irreversible submit.
@@ -20,43 +20,40 @@ export default function SubmitConfirmDialog({
 }) {
   const unanswered = totalQuestions - answeredCount;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="submit-confirm-title"
-        className="rounded-2xl p-6 md:p-8 max-w-sm w-full text-center bg-surface shadow-lg"
+        className="enter w-full max-w-md rounded-lg border border-rule bg-surface p-6 text-left shadow-lg md:p-7"
       >
-        <div className="w-12 h-12 rounded-full mx-auto mb-4 flex items-center justify-center bg-accent-soft">
-          <CheckCircle2 className="text-ink" size={24} />
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-btn bg-primary-soft">
+          <CheckCircle2 className="text-primary" size={22} aria-hidden />
         </div>
-        <h3 id="submit-confirm-title" className="font-display font-medium text-xl leading-tight tracking-tight text-ink mb-3">
+        <h3 id="submit-confirm-title" className="m-0 mb-3 text-xl leading-snug font-bold text-ink">
           İmtahanı bitirirsiniz?
         </h3>
-        <div className="text-sm mb-2">
-          <p>
-            <span className="font-medium text-ink">{answeredCount}</span> / {totalQuestions} sual cavablandı.
+        <div className="mb-3 rounded-sm bg-surface-2 p-3 text-[15px] text-ink-soft">
+          <p className="m-0">
+            <span className="font-mono font-semibold text-ink">{answeredCount}</span> / {totalQuestions} sual cavablandı.
           </p>
           {unanswered > 0 && (
-            <p className="mt-1 font-medium text-warn">{unanswered} sual cavabsız qalır.</p>
+            <p className="m-0 mt-1 font-semibold text-accent-deep">{unanswered} sual cavabsız qalır.</p>
           )}
         </div>
-        <p className="text-sm mb-6 text-ink-mute">Bu əməliyyat geri qaytarıla bilməz.</p>
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            className="flex-1 py-3 rounded-xl text-sm font-medium transition-colors border border-rule text-ink-soft"
-          >
+        <p className="m-0 mb-6 text-[15px] text-ink-soft">Bu əməliyyat geri qaytarıla bilməz.</p>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row">
+          <button type="button" onClick={onCancel} className={`${BTN_SECONDARY_SM} flex-1`}>
             Davam et
           </button>
-          <Button
-            size="none"
-            className="flex-1 gap-2.5 rounded-xl px-5.5 py-3 text-sm disabled:opacity-60"
+          <button
+            type="button"
+            className={`${BTN_PRIMARY_SM} flex-1 disabled:opacity-60`}
             onClick={onConfirm}
             disabled={submitting}
           >
             {submitting ? 'Göndərilir...' : 'Bitir'}
-          </Button>
+          </button>
         </div>
       </div>
     </div>

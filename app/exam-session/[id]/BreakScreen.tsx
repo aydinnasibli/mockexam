@@ -1,8 +1,7 @@
 'use client';
 
 import { Coffee, ArrowRight } from 'lucide-react';
-import { MONO_SECTION } from '@/components/ui/type-styles';
-import Button from '@/components/ui/Button';
+import { BTN_PRIMARY, CARD, LABEL } from '@/components/ui/type-styles';
 import ModuleIcon from './ModuleIcon';
 
 /**
@@ -65,61 +64,60 @@ export default function BreakScreen({
       aria-modal="true"
       aria-label="Fasilə"
     >
-      <div className="w-full max-w-lg text-center">
-        <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-bg">
+      <div className="enter w-full max-w-lg text-center">
+        <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-on-primary">
           <Coffee size={22} />
         </span>
 
-        <p className={`${MONO_SECTION} text-ink-mute mb-3`}>Fasilə</p>
-        <h2 className="font-display m-0 mb-2 text-2xl leading-tight font-normal tracking-tight text-ink md:text-3xl">
+        <p className={`${LABEL} m-0 mb-2`}>Fasilə</p>
+        <h2 className="m-0 mb-2 text-balance text-[clamp(1.5rem,3vw,2rem)] leading-tight font-bold text-ink">
           {finishedModuleName} bölməsi bitdi
         </h2>
-        <p className="m-0 mb-7 text-sm">
+        <p className="m-0 mb-7 text-base text-ink-soft">
           İndi fasilə vaxtıdır. Bu vaxt imtahan vaxtınızdan çıxılmır.
         </p>
 
         <div
-          className="mb-7 rounded-2xl border border-rule bg-surface-2 px-6 py-7"
+          className={`${CARD} mb-6 px-6 py-6`}
           role="timer"
           aria-live="off"
         >
-          <div className={`${MONO_SECTION} text-ink-mute mb-2`}>Fasilənin bitməsinə</div>
-          <div className="font-mono text-5xl tabular-nums text-ink">{formatClock(remaining)}</div>
+          <div className={`${LABEL} mb-1`}>Fasilənin bitməsinə</div>
+          <div className="font-mono text-5xl font-semibold text-primary tabular-nums">{formatClock(remaining)}</div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-rule bg-surface p-4 text-left">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-3 text-ink">
+        <div className={`${CARD} flex items-center gap-3 p-4 text-left`}>
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-btn bg-primary-soft text-primary">
             <ModuleIcon type={nextModuleType} size={18} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className={`${MONO_SECTION} text-ink-mute m-0 mb-1`}>Növbəti bölmə</p>
-            <p className="m-0 truncate text-sm font-medium text-ink">{nextModuleName}</p>
-            <p className="m-0 mt-0.5 text-sm text-ink-mute">
+            <p className={`${LABEL} m-0 mb-0.5`}>Növbəti bölmə</p>
+            <p className="m-0 truncate text-base font-semibold text-ink">{nextModuleName}</p>
+            <p className="m-0 mt-0.5 font-mono text-[13px] text-ink-soft">
               {nextModuleQuestionCount > 0 ? `${nextModuleQuestionCount} sual` : 'Açıq tapşırıq'}
               {nextModuleMinutes > 0 && ` · ${nextModuleMinutes} dəq`}
             </p>
           </div>
-          <ArrowRight size={17} className="shrink-0 text-ink-mute" aria-hidden="true" />
+          <ArrowRight size={18} className="shrink-0 text-ink-soft" aria-hidden="true" />
         </div>
 
         {onSkip ? (
           <>
-            <Button
-              size="none"
-              className="mt-6 w-full gap-2 rounded-xl px-5 py-3 text-sm disabled:opacity-60"
+            <button
+              type="button"
+              className={`${BTN_PRIMARY} mt-6 w-full disabled:opacity-60`}
               onClick={onSkip}
               disabled={skipping}
             >
               {skipping ? 'Başladılır...' : `«${nextModuleName}» bölməsinə keç`}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Button>
-            <p className="mt-3 m-0 text-sm text-ink-mute">
+            </button>
+            <p className="m-0 mt-3 text-sm text-ink-soft">
               Qalan fasilə vaxtı itiriləcək — növbəti bölməyə əlavə olunmur.
               Gözləsəniz, bölmə fasilə bitən kimi avtomatik başlayacaq.
             </p>
           </>
         ) : (
-          <p className="mt-5 m-0 text-sm text-ink-mute">
+          <p className="m-0 mt-5 text-sm text-ink-soft">
             Növbəti bölmə fasilə bitən kimi avtomatik başlayacaq.
           </p>
         )}

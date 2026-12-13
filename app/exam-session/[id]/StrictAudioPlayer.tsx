@@ -159,7 +159,7 @@ export default function StrictAudioPlayer(
 
       {/* Checking state */}
       {status === 'checking' && (
-        <div className="w-full py-3 rounded-xl flex items-center justify-center gap-2 text-sm border border-rule bg-surface-2 text-ink-soft">
+        <div className="w-full py-3 rounded-btn flex items-center justify-center gap-2 text-sm border border-rule bg-surface-2 text-ink-soft">
           <span className="w-4 h-4 border-2 border-t-ink rounded-full animate-spin border-rule border-t-ink"  />
           Yüklənir...
         </div>
@@ -168,13 +168,13 @@ export default function StrictAudioPlayer(
       {/* Ready state */}
       {status === 'ready' && (
         <>
-          <Button size="none" className="w-full justify-center gap-2.5 px-5.5 py-3 text-sm disabled:opacity-60"
+          <Button size="none" className="min-h-11 w-full justify-center gap-2.5 px-5.5 text-[15px] font-semibold disabled:opacity-60"
             onClick={handlePlay}
             disabled={claiming}
           >
             <Play size={18} /> {claiming ? 'Başladılır…' : 'Səsi Başlat (Yalnız 1 dəfə)'}
           </Button>
-          <p className="text-sm text-center px-2 leading-tight font-medium text-warn">
+          <p className="px-2 text-center text-sm leading-tight font-semibold text-accent-deep">
             ⚠️ Diqqət: Audio yalnız 1 dəfə dinlənilə bilər. Başlatdıqdan sonra dayandırmaq olmaz.
           </p>
           {wontFit && (
@@ -188,7 +188,7 @@ export default function StrictAudioPlayer(
 
       {/* Playing state */}
       {status === 'playing' && (
-        <div className="w-full rounded-2xl px-4 py-3 space-y-2.5 border border-rule bg-surface-2">
+        <div className="w-full rounded-lg px-4 py-3 space-y-2.5 border border-rule bg-surface-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-medium text-ink">
               <Volume2 size={16} className="animate-pulse shrink-0" />
@@ -196,12 +196,12 @@ export default function StrictAudioPlayer(
             </div>
             <div className="flex items-center gap-1.5">
               <span className="font-mono tabular-nums text-base">{fmtTime(remaining)}</span>
-              <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">qaldı</span>
+              <span className="text-[13px] font-semibold text-ink-soft">qaldı</span>
             </div>
           </div>
           <div className="relative h-1 w-full overflow-hidden rounded-full bg-rule-soft">
             <div
-              className="absolute left-0 top-0 h-full rounded-full bg-ink transition-[width] duration-300 ease-linear"
+              className="absolute top-0 left-0 h-full rounded-full bg-primary transition-[width] duration-300 ease-linear"
               // A computed percentage cannot be a utility class; the colour can.
               style={{ width: `${progress}%` }}
             />
@@ -215,16 +215,16 @@ export default function StrictAudioPlayer(
 
       {/* Finished state */}
       {status === 'finished' && (
-        <div className="w-full rounded-2xl px-4 py-3 space-y-2 border border-rule bg-surface-2">
+        <div className="w-full rounded-lg px-4 py-3 space-y-2 border border-rule bg-surface-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-medium">
-              <CheckCircle2 size={16} className="shrink-0 text-ok"  />
+              <CheckCircle2 size={16} className="shrink-0 text-correct" />
               <span>Audio bitdi</span>
             </div>
             {duration > 0 && <span className="font-mono text-sm">{fmtTime(duration)}</span>}
           </div>
           <div className="relative h-1 w-full overflow-hidden rounded-full bg-rule-soft">
-            <div className="absolute inset-0 rounded-full bg-ok/30"  />
+            <div className="absolute inset-0 rounded-full bg-correct/30" />
           </div>
         </div>
       )}

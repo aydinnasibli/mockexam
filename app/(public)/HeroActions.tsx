@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useAuth, SignUpButton } from '@clerk/nextjs';
+import { BTN_ON_NAVY as ON_NAVY, BTN_PRIMARY as PRIMARY, BTN_SECONDARY as SECONDARY } from '@/components/ui/type-styles';
 
 /*
  * The home page's session-dependent calls to action.
@@ -12,13 +13,6 @@ import { useAuth, SignUpButton } from '@clerk/nextjs';
  * offer; a signed-in visitor gets the dashboard link once Clerk resolves. Both
  * versions keep the same size, so the swap moves nothing.
  */
-
-const PRIMARY =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-btn bg-primary px-8 text-[15px] font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover';
-const SECONDARY =
-  'inline-flex min-h-12 items-center justify-center rounded-btn border border-ink-mute bg-surface px-8 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2';
-const ON_NAVY =
-  'inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center rounded-btn bg-bg px-8 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2';
 
 /** Hero: sign up (or open the dashboard) plus a jump to the exam list. */
 export default function HeroActions() {

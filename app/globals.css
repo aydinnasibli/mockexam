@@ -108,11 +108,9 @@
   --radius-card:  16px;
 
   /* ── Motion ──────────────────────────────────────────────
-     `--ease-out-soft` is the only easing curve in the design; every entrance
-     animation uses it. Hovers use plain `ease` at --duration-hover. */
-  --ease-out-soft:     cubic-bezier(.2, .7, .2, 1);
+     Entrances use --ease-out (see "Motion" below). Hovers use plain `ease`
+     at --duration-hover. */
   --duration-hover:    150ms;
-  --duration-entrance: 700ms;
 
   /* ── Shadows ─────────────────────────────────────────── */
   --shadow-sm: 0 1px 2px rgba(26,26,26,0.04);
@@ -138,13 +136,6 @@
   @media (width >= 64rem) { padding-inline: --spacing(10); }
 }
 
-/* Narrower reading column for the legal pages. */
-@utility shell-prose {
-  width: 100%;
-  max-width: --spacing(215);
-  margin-inline: auto;
-  padding-inline: --spacing(8);
-}
 
 /* Header links. A terracotta bar wipes in from the left on hover and slides
    out to the right on leave (the origin flips between the two states); the
@@ -293,92 +284,6 @@
     color: var(--color-accent-deep);
   }
 
-  /* Entrance animations. `wipe` fills a bar from its left edge, `grow` raises
-     a column from its baseline — both used by the home page figures. All three
-     are disabled by the reduced-motion block at the end of this file. */
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes wipe {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-  }
-  @keyframes grow {
-    from { transform: scaleY(0); }
-    to   { transform: scaleY(1); }
-  }
-  /* `both` is non-optional: without it a delayed element flashes at full
-     opacity before starting, and under reduced motion the bars would render
-     at zero width instead of their final size. */
-  /* Route change: the incoming page lifts into place. Only `main` moves — the
-     nav and footer hold still across a navigation, which is what separates an
-     app from a page reload.
-     It never starts from zero opacity: a 0 → 1 ramp leaves the new page
-     invisible for half the animation and reads as a blink. Starting at 0.6
-     keeps the content legible the whole way through, so what you see is the
-     arrival, not a flash. */
-  @keyframes route-in {
-    from { opacity: 0.6; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .route-settle main {
-    animation: route-in 340ms var(--ease-out-soft) both;
-  }
-
-  /* The header answers the navigation without re-staging itself: the bar
-     settles from a fraction under full opacity. Deliberately far quieter than the content —
-     chrome that re-animates in full is what makes a navigation feel like a
-     page reload. */
-  @keyframes nav-settle {
-    from { opacity: 0.82; }
-    to   { opacity: 1; }
-  }
-  .route-settle header nav {
-    animation: nav-settle 300ms var(--ease-out-soft) both;
-  }
-
-  /* ── Navigation progress bar ──────────────────────────────────────────
-     Hidden until `data-nav-pending` lands on <html>, which the component
-     delays by 180ms — so a fast navigation never shows one. The fill creeps
-     toward 92% and only completes when the page actually arrives, because a
-     bar that reaches 100% before the content does is a lie. */
-  .nav-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    z-index: 60;
-    pointer-events: none;
-    opacity: 0;
-  }
-  .nav-progress__bar {
-    height: 100%;
-    background: var(--color-primary);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  html[data-nav-pending] .nav-progress { opacity: 1; }
-  html[data-nav-pending] .nav-progress__bar {
-    animation: nav-progress-creep 12s cubic-bezier(.1, .8, .2, 1) forwards;
-  }
-  html[data-nav-done] .nav-progress {
-    opacity: 0;
-    transition: opacity 200ms ease 120ms;
-  }
-  html[data-nav-done] .nav-progress__bar {
-    animation: none;
-    transform: scaleX(1);
-    transition: transform 140ms ease-out;
-  }
-  @keyframes nav-progress-creep {
-    0%   { transform: scaleX(0); }
-    30%  { transform: scaleX(0.5); }
-    60%  { transform: scaleX(0.75); }
-    100% { transform: scaleX(0.92); }
-  }
-
   /* Loading UI that waits its turn: invisible for 350ms, so a response that
      arrives before then never flashes a skeleton at the visitor. See
      components/ui/Skeleton.tsx. */
@@ -389,15 +294,6 @@
   .skeleton-delayed {
     animation: skeleton-appear 260ms ease 350ms both;
   }
-
-  .anim-rise { animation: rise var(--duration-entrance) var(--ease-out-soft) both; }
-  .anim-wipe { animation: wipe 900ms var(--ease-out-soft) both; transform-origin: left; }
-  .anim-grow { animation: grow 700ms var(--ease-out-soft) both; transform-origin: bottom; }
-
-  /* Legacy alias kept for the pages that predate the redesign (legal/*). */
-  .rise   { animation: rise 0.6s var(--ease-out-soft) both; }
-  .rise-1 { animation-delay: 0.05s; }
-  .rise-2 { animation-delay: 0.10s; }
 
   /* Type is expressed with stock Tailwind utilities at the call site
      (font-display / text-3xl md:text-4xl / leading-tight / tracking-tight).
@@ -491,13 +387,93 @@
     background: var(--color-ink);
   }
 
-  /* Track for a score/progress bar. Square, like every bar in the analysis
-     figure — the rounded pill version reads as a different design system. */
-  .meter {
-    background: var(--color-rule-soft);
-    overflow: hidden;
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   All movement is CSS; components/ui/motion.tsx has the markup and
+   lib/shared/reveal.ts the one script. Motion is quiet and happens once:
+   - Navigation has no transition. The new page's reveals are its entrance,
+     and the jump to the top is instant.
+   - FadeUp (above the fold) rises 12px over 0.5s from the first paint.
+     Reveal (a block) and StaggerContainer (a grid or list, 60ms apart) rise
+     as they scroll into view, once.
+   - UI that mounts on interaction (menus, banners) uses `.enter`.
+   - Reduced motion: scroll reveals are skipped (the script never hides
+     anything) and entrances keep a plain fade. */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--rise, 12px)); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes scale-x-in { from { transform: scaleX(0); } }
+
+/* In the components layer, so a utility on the same element
+   ([--rise:-8px], [animation-duration:180ms]) can still adjust them. */
+@layer components {
+  .hero-enter { animation: rise-in 0.5s var(--ease-out) both; }
+  .enter { --rise: 8px; animation: rise-in 0.3s var(--ease-out) both; }
+}
+
+/* Scroll reveals. Blocks are hidden only once REVEAL_BOOT has set
+   data-reveal, and each plays once, when the script marks it data-shown. */
+html[data-reveal] [data-animate="rise"]:not([data-shown]),
+html[data-reveal] [data-animate="stagger"]:not([data-shown]) > * {
+  opacity: 0;
+  transform: translateY(12px);
+}
+[data-animate="rise"][data-shown] { animation: rise-in 0.5s var(--ease-out) both; }
+[data-animate="stagger"][data-shown] > * {
+  --rise: 10px;
+  animation: rise-in 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--stagger-delay, 50ms) + var(--i, 0) * var(--stagger, 60ms));
+}
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(2) { --i: 1; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(3) { --i: 2; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(4) { --i: 3; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(5) { --i: 4; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(6) { --i: 5; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(7) { --i: 6; }
+:is([data-animate="stagger"], [data-animate="draw-row"]) > :nth-child(n + 8) { --i: 7; }
+
+/* Bars: a chart bar fills from its left edge (FillBar); a timing row draws
+   block by block (StructureBar). */
+[data-animate="fill"], [data-animate="draw-row"] > * { transform-origin: left; }
+html[data-reveal] [data-animate="fill"]:not([data-shown]),
+html[data-reveal] [data-animate="draw-row"]:not([data-shown]) > * { transform: scaleX(0); }
+[data-animate="fill"][data-shown] { animation: scale-x-in 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both; }
+[data-animate="draw-row"][data-shown] > * {
+  animation: scale-x-in 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@media print {
+  html[data-reveal] [data-animate],
+  html[data-reveal] :is([data-animate="stagger"], [data-animate="draw-row"]) > * {
+    opacity: 1 !important;
+    transform: none !important;
   }
-  .meter > * { display: block; height: 100%; }
+}
+
+/* Slow-navigation line (components/ui/NavProgress.tsx). Only switched on
+   when a click has waited 400ms; it creeps toward the right until the page
+   lands, then goes away. */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+html[data-nav-slow] .nav-progress {
+  opacity: 1;
+  animation: nav-creep 8s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+}
+@keyframes nav-creep {
+  from { transform: scaleX(0.05); }
+  to   { transform: scaleX(0.9); }
 }
 
 /* ── Accessibility ──────────────────────────────────────────────────────────
@@ -515,7 +491,8 @@
 /* An ink ring is invisible on an ink band, so anything focusable inside one
    switches to bone. Keyed off the background utility itself, which is the only
    thing that marks those sections. */
-.bg-ink :focus-visible {
+.bg-ink :focus-visible,
+.bg-primary :focus-visible {
   outline-color: var(--color-bg);
 }
 
@@ -526,9 +503,9 @@
 }
 
 /*
-  Honour the OS "reduce motion" setting (WCAG 2.3.3). Framer Motion reads
-  this via useReducedMotion for its JS-driven animations; this block covers
-  CSS transitions/animations, including .animate-spin and .animate-pulse.
+  Honour the OS "reduce motion" setting (WCAG 2.3.3). All motion is CSS, so
+  this block covers it all, including .animate-spin and .animate-pulse. The
+  scroll reveals never hide anything under it (lib/shared/reveal.ts).
 */
 @media (prefers-reduced-motion: reduce) {
   *,

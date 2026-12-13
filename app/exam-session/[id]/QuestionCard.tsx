@@ -66,20 +66,20 @@ function QuestionCard({
     >
       <div className="mb-4 flex items-center justify-between gap-2 md:mb-5">
         <div className="flex min-w-0 items-center gap-2 md:gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink text-xs font-medium text-bg md:h-8 md:w-8 md:text-sm">
+          <span className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-sm bg-primary px-1.5 font-mono text-[13px] font-semibold text-on-primary tabular-nums">
             {number}
           </span>
-          <span className="truncate text-xs md:text-sm">{typeLabel(q.type)}</span>
+          <span className="truncate text-[13px] font-semibold text-ink-soft">{typeLabel(q.type)}</span>
         </div>
         <button
           onClick={() => onToggleFlag(q.id)}
           aria-pressed={flagged}
           aria-label={`${number}-ci sualı sonra baxmaq üçün işarələ`}
-          className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-            flagged ? 'border-warn bg-warn/10 text-warn' : 'border-transparent bg-transparent text-ink-soft'
+          className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-btn border px-3 text-[13px] font-semibold transition-colors duration-150 ${
+            flagged ? 'border-accent bg-accent-soft text-accent-deep' : 'border-transparent text-ink-soft hover:bg-surface-2 hover:text-ink'
           }`}
         >
-          <Flag size={12} /> {flagged ? 'İşarəli' : 'İşarələ'}
+          <Flag size={14} /> {flagged ? 'İşarəli' : 'İşarələ'}
         </button>
       </div>
 
@@ -89,7 +89,7 @@ function QuestionCard({
         collapse — running trailing notes ("NB There are more headings than
         paragraphs…") straight on from the instruction they qualify.
       */}
-      <div className="mb-5 text-sm leading-relaxed whitespace-pre-line text-ink md:mb-7 md:text-base">
+      <div className="mb-5 text-base leading-relaxed font-semibold whitespace-pre-line text-ink md:mb-6 md:text-[17px]">
         <MathText text={q.stem} block />
       </div>
 
@@ -101,21 +101,18 @@ function QuestionCard({
               <button
                 key={i}
                 onClick={() => onSelect(q.id, i)}
-                className={`flex w-full items-start gap-3 rounded-xl border-[1.5px] p-3 text-left transition-colors md:gap-4 md:p-4 ${
-                  selected ? 'border-ink bg-ink/4' : 'border-rule bg-surface'
+                aria-pressed={selected}
+                className={`flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-sm px-4 py-3 text-left transition-colors duration-150 ${
+                  selected ? 'border-2 border-primary bg-primary-soft' : 'border border-rule bg-bg hover:border-ink-mute'
                 }`}
               >
-                <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-colors md:h-7 md:w-7 ${
-                    selected ? 'bg-ink text-bg' : 'bg-surface-2 text-ink-soft'
-                  }`}
-                >
+                <span className={`shrink-0 pt-0.5 font-mono text-[13px] font-semibold ${selected ? 'text-primary' : 'text-ink-soft'}`}>
                   {OPTION_LABELS[i]}
                 </span>
-                <div className="flex-1 pt-0.5 text-sm leading-relaxed text-ink">
+                <div className="flex-1 text-base leading-relaxed text-ink">
                   <MathText text={opt} />
                 </div>
-                {selected && <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-ink" />}
+                {selected && <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-primary" />}
               </button>
             );
           })}
@@ -134,14 +131,14 @@ function QuestionCard({
             maxLength={MAX_ANSWER_TEXT_CHARS}
             placeholder="Cavabınızı burada yazın..."
             aria-label={`${number}-ci sualın cavabı`}
-            className="w-full resize-none rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-1"
+            className="w-full resize-none rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary"
           />
         </div>
       )}
 
       {q.type === 'matching' && q.matchItems && q.matchItems.length > 0 && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 rounded-xl border border-rule bg-surface-2 p-3">
+          <div className="flex items-center gap-2 rounded-sm bg-surface-2 p-3">
             <Grid3X3 size={13} className="shrink-0" />
             <p className="text-sm leading-relaxed">Hər element üçün uyğun cavabı seçin.</p>
           </div>
@@ -149,19 +146,19 @@ function QuestionCard({
             {q.matchItems.map((item, itemIdx) => {
               const selectedValue = matchingAnswer?.[itemIdx] ?? -1;
               return (
-                <div key={itemIdx} className="flex items-start gap-3 rounded-xl border border-rule bg-surface-2 p-3">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-medium text-ink-soft">
+                <div key={itemIdx} className="flex items-start gap-3 rounded-sm border border-rule bg-bg p-3">
+                  <span className="shrink-0 pt-0.5 font-mono text-[13px] font-semibold text-ink-soft">
                     {itemIdx + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="mb-2 text-sm leading-relaxed text-ink">
+                    <p className="mb-2 text-base leading-relaxed text-ink">
                       <MathText text={item} />
                     </p>
                     <select
                       value={selectedValue}
                       onChange={e => onMatchingChange(q.id, itemIdx, parseInt(e.target.value))}
-                      className={`w-full rounded-btn border bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-1 ${
-                        selectedValue >= 0 ? 'border-ink' : 'border-rule'
+                      className={`w-full rounded-btn border bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-primary focus:ring-1 focus:ring-primary ${
+                        selectedValue >= 0 ? 'border-primary' : 'border-rule'
                       }`}
                     >
                       <option value={-1}>— Seçin —</option>
@@ -185,7 +182,7 @@ function QuestionCard({
         const aboveMax = maxW > 0 && words > maxW;
         return (
           <div className="space-y-3">
-            <div className="flex items-start gap-2 rounded-xl border border-rule bg-surface-2 p-3">
+            <div className="flex items-start gap-2 rounded-sm bg-surface-2 p-3">
               <Pencil size={13} className="mt-0.5 shrink-0" />
               <p className="text-sm leading-relaxed">
                 Bu yazı tapşırığıdır. Cavabınız tamamlandıqdan sonra AI tərəfindən qiymətləndiriləcəkdir.
@@ -194,8 +191,8 @@ function QuestionCard({
               </p>
             </div>
             {q.rubric && (
-              <div className="rounded-xl border border-rule bg-surface-2 p-3">
-                <p className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute mb-1">
+              <div className="rounded-sm bg-surface-2 p-3">
+                <p className="text-[13px] font-semibold text-ink-soft mb-1">
                   Qiymətləndirmə meyarları
                 </p>
                 <p className="text-sm leading-relaxed">{q.rubric}</p>
@@ -208,11 +205,11 @@ function QuestionCard({
               maxLength={MAX_ANSWER_TEXT_CHARS}
               placeholder="Cavabınızı burada yazın..."
               aria-label={`${number}-ci tapşırığın cavabı`}
-              className="w-full resize-y rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base leading-relaxed text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-1"
+              className="w-full resize-y rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base leading-relaxed text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary"
             />
             <div
               className={`flex items-center justify-between px-1 text-xs font-medium ${
-                belowMin ? 'text-warn' : aboveMax ? 'text-error' : 'text-ink-mute'
+                belowMin ? 'text-accent-deep' : aboveMax ? 'text-error' : 'text-ink-soft'
               }`}
             >
               <span>
@@ -238,7 +235,7 @@ function QuestionCard({
             width={0}
             height={0}
             sizes="100vw"
-            className="h-auto w-full rounded-xl border border-rule shadow-sm"
+            className="h-auto w-full rounded-sm border border-rule"
           />
         </div>
       )}

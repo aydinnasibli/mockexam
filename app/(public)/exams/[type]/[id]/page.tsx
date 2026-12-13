@@ -13,12 +13,12 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import { examTypeLabel } from '@/lib/domain/exam-types';
 import { examContent, examPath, typeForSlug, typePath, typeSlug } from '@/lib/domain/exam-content';
 import { renderMath } from '@/lib/shared/render-math';
-import FadeUp from '@/components/ui/FadeUp';
+import { FadeUp, Reveal } from '@/components/ui/motion';
 import StructureBar from '@/components/ui/StructureBar';
-import { SCORE_SCALE, examCodes, missingSections, pad2, shortTypeLabel, structureOf, upperLabel } from '../../structure';
+import { SCORE_SCALE, examCodes, missingSections, pad2, shortTypeLabel, structureOf } from '../../structure';
 import StartCard from './StartCard';
 import { hubTopics, paperAbout, siblingPapers, storedDescription } from './paper-copy';
-import { MONO_LABEL } from '@/components/ui/type-styles';
+import { CARD, H1, LABEL, LEDE, TEXT_LINK } from '@/components/ui/type-styles';
 
 /**
  * Prerender every active paper under its own type.
@@ -333,341 +333,286 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
         dangerouslySetInnerHTML={{ __html: jsonLd(courseSchema) }}
       />
 
-        <Breadcrumb trail={trail} />
+      <Breadcrumb trail={trail} />
 
-        <div className="shell pt-10 pb-24 lg:pt-16 lg:pb-28">
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_360px] lg:gap-18">
+      {/* ── HEAD: code, title, the paper's own description, key figures ── */}
+      <section className="border-b border-rule">
+        <FadeUp className="shell flex flex-col gap-5 py-12 lg:py-16">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-[13px] font-semibold text-ink-soft">{code}</span>
+            <span className="rounded-sm bg-correct-soft px-2 py-1 text-[13px] font-semibold text-correct">Açıqdır</span>
+          </div>
 
-            {/* ── Left: the specification ── */}
-            <div className="min-w-0">
-              <div className="mb-6 flex items-center gap-3">
-                <span className={`${MONO_LABEL} text-label tracking-[0.16em] text-ink`}>{code}</span>
-                <span className="h-1.25 w-1.25 rounded-full bg-correct" aria-hidden />
-                <span className={`${MONO_LABEL} text-label text-ink-mute`}>açıq</span>
+          <h1 className={H1}>{exam.title}</h1>
+
+          {/* The paper's own description, as its author wrote it. Omitted
+              rather than generated when there is none: "Sınaq haqqında" below
+              already says everything that can be derived. */}
+          {lede && <p className={LEDE}>{lede}</p>}
+
+          {/* Key figures: a description list, each numeral the value of the
+              label beneath it. `dt` must precede its `dd`, so each cell stacks
+              in reverse to keep the numeral on top. */}
+          <dl className={`${CARD} m-0 mt-3 grid max-w-3xl grid-cols-2 sm:grid-cols-4`}>
+            {figures.map((figure, i) => (
+              <div
+                key={figure.label}
+                className={[
+                  'flex flex-col-reverse justify-end gap-1 p-5',
+                  i % 2 === 0 ? 'border-r border-rule' : '',
+                  i < 2 ? 'border-b border-rule sm:border-b-0' : '',
+                  i === 1 ? 'sm:border-r' : '',
+                  i === 2 ? 'sm:border-r' : '',
+                ].filter(Boolean).join(' ')}
+              >
+                <dt className={LABEL}>{figure.label}</dt>
+                <dd className="m-0 font-mono text-[28px] leading-[34px] font-semibold text-primary tabular-nums">
+                  {figure.value}
+                </dd>
               </div>
+            ))}
+          </dl>
+        </FadeUp>
+      </section>
 
-              <h1 className="m-0 max-w-155 text-4xl leading-[0.98] font-light tracking-[-0.042em] text-ink md:text-5xl lg:text-6xl">
-                {exam.title}
-              </h1>
+      <section className="border-b border-rule bg-surface-2 py-12 lg:py-16">
+        <div className="shell grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* ── Left: the specification, card by card ── */}
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
+            {/* ── Timeline ── */}
+            {structure.total > 0 && (
+              <Reveal as="section" className={`${CARD} p-6`}>
+                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 className="m-0 text-xl font-semibold text-ink">Vaxt xətti</h2>
+                  {totalBreak > 0 && (
+                    <span className="min-w-0 font-mono text-[13px] text-ink-soft">
+                      fasilə daxil {exam.durationMinutes} dəq
+                    </span>
+                  )}
+                </div>
 
-              {/* The paper's own description, as its author wrote it. It used
-                  to reach only the meta tag, where no candidate saw it and
-                  nothing reading the page did either. Omitted rather than
-                  generated when there is none: "Sınaq haqqında" below already
-                  says everything that can be derived. */}
-              {lede && (
-                <p className="m-0 mt-6 max-w-155 text-lede leading-[1.55] text-ink-soft lg:mt-8">
-                  {lede}
+                <StructureBar
+                  blocks={structure.blocks}
+                  total={structure.total}
+                  heightClass="h-11 lg:h-12"
+                  gapClass="gap-0.75"
+                  labelBreaks
+                  figureClass="px-3 font-mono text-[13px] font-semibold"
+                />
+
+                {/* Labels track the same flex ratios, so each sits under its
+                    own block. */}
+                <div className="mt-2 flex gap-0.75">
+                  {structure.blocks.map((block, i) => (
+                    <div key={i} className="min-w-1 overflow-hidden" style={{ flex: block.minutes }}>
+                      <span className="block truncate text-[13px] font-semibold text-ink-soft">{block.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </Reveal>
+            )}
+
+            {/* ── Module table ── */}
+            {exam.modules.length > 0 && (
+              <Reveal as="section" className={`${CARD} p-6`}>
+                <h2 className="m-0 mb-4 text-xl font-semibold text-ink">Modullar</h2>
+                {/*
+                  A real table, so a screen reader reads each module's figures
+                  against their column. `table-fixed` takes the column widths
+                  from the header row. The two optional columns are
+                  `display: none` below `sm`, so a break row repeats the same
+                  five cells rather than spanning.
+                */}
+                <table className="w-full table-fixed">
+                  <caption className="sr-only">Modullar üzrə sual sayı və vaxt bölgüsü</caption>
+                  <thead className={LABEL}>
+                    <tr className="border-b border-rule">
+                      <th scope="col" className="w-12 py-2 pr-4 text-left font-semibold sm:w-14">№</th>
+                      <th scope="col" className="py-2 text-left font-semibold">Modul</th>
+                      <th scope="col" className="hidden w-24 py-2 pl-4 text-right font-semibold sm:table-cell">Sual</th>
+                      <th scope="col" className="w-20 py-2 pl-4 text-right font-semibold sm:w-24">Vaxt</th>
+                      <th scope="col" className="hidden w-28 py-2 pl-4 text-right font-semibold sm:table-cell">Sual/dəq</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {exam.modules.map((mod, i) => (
+                      <Fragment key={i}>
+                        <tr className="border-b border-rule last:border-b-0">
+                          <td className="py-3.5 pr-4 font-mono text-[13px] text-ink-soft">{pad2(i + 1)}</td>
+                          <th scope="row" className="py-3.5 text-left text-base font-semibold wrap-break-word text-ink">
+                            {mod.name}
+                          </th>
+                          <td className="hidden py-3.5 pl-4 text-right font-mono text-[15px] text-ink sm:table-cell">
+                            {mod.questions > 0 ? mod.questions : '—'}
+                          </td>
+                          <td className="py-3.5 pl-4 text-right font-mono text-[15px] text-ink">{mod.durationMinutes} dəq</td>
+                          <td className="hidden py-3.5 pl-4 text-right font-mono text-[13px] text-ink-soft sm:table-cell">
+                            {pace(mod.durationMinutes, mod.questions)}
+                          </td>
+                        </tr>
+                        {mod.breakAfterMinutes > 0 && (
+                          <tr className="border-b border-rule bg-surface-2">
+                            <td />
+                            <td className="py-2.5 text-[13px] font-semibold text-ink-soft">
+                              {mod.breakAfterMinutes} dəq fasilə
+                            </td>
+                            <td className="hidden sm:table-cell" />
+                            <td />
+                            <td className="hidden sm:table-cell" />
+                          </tr>
+                        )}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+
+                {/*
+                  Stated before starting, not discovered during the exam: a
+                  section we do not offer is a real difference from the exam
+                  being simulated.
+                */}
+                {absentSections.length > 0 && (
+                  <p className="m-0 mt-4 rounded-sm bg-surface-2 p-4 text-base text-ink-soft">
+                    <span className="mr-2 font-semibold text-ink">Qeyd:</span>
+                    Bu sınaqda {absentSections.join(', ')} bölməsi yoxdur.
+                    Qalan bölmələr tam formatda verilir və bal yalnız həmin bölmələr üzrə hesablanır.
+                  </p>
+                )}
+              </Reveal>
+            )}
+
+            {/* ── About: the paper in prose ── */}
+            <Reveal as="section" className={`${CARD} flex flex-col gap-4 p-6`}>
+              <h2 className="m-0 text-xl font-semibold text-ink">Sınaq haqqında</h2>
+              <p className="m-0 max-w-[65ch] text-base leading-[1.65] text-ink-soft">{aboutContents}</p>
+              <p className="m-0 max-w-[65ch] text-base leading-[1.65] text-ink-soft">{aboutAfterwards}</p>
+              {hub && (
+                <p className="m-0 max-w-[65ch] text-base leading-[1.65] text-ink-soft">
+                  Bu imtahan növü üzrə {hubTopics(hub)}{' '}
+                  <Link href={typePath(exam.type)} className={TEXT_LINK}>{hub.h1}</Link>{' '}
+                  səhifəsindədir.
                 </p>
               )}
+            </Reveal>
 
-              {/* Key figures — a description list, each numeral the value of
-                  the label beneath it. `dt` must precede its `dd`, so each cell
-                  stacks in reverse to keep the numeral on top; `justify-end` is
-                  the top of a reversed column. */}
-              <dl className="m-0 mt-10 grid grid-cols-2 border-t border-ink sm:grid-cols-4 lg:mt-12">
-                {figures.map((figure, i) => (
-                  <div
-                    key={figure.label}
-                    className={[
-                      'flex flex-col-reverse justify-end py-4.5',
-                      i === 0 ? 'pr-4.5' : 'px-4.5',
-                      i < figures.length - 1 ? 'border-r border-rule' : '',
-                      i < 2 ? 'border-b border-rule sm:border-b-0' : '',
-                      i === 1 ? 'sm:border-r' : '',
-                      i === 3 ? 'border-r-0 pr-0' : '',
-                    ].filter(Boolean).join(' ')}
-                  >
-                    <dt className={`${MONO_LABEL} mt-1.5 text-ink-mute`}>{figure.label}</dt>
-                    <dd className="m-0 font-mono text-heading font-light tracking-[-0.03em] tabular-nums text-ink lg:text-heading-lg">
-                      {figure.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              {/* ── Timeline ── */}
-              {structure.total > 0 && (
-                <section className="mt-14 lg:mt-18">
-                  <FadeUp>
-                    {/* Same wrap rule as the Nümunə heading below — this label is
-                        short today, but it is built from exam data too. */}
-                    <div className="mb-7 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h2 className="m-0 text-2xl font-light tracking-[-0.03em] text-ink lg:text-heading-lg">
-                        Vaxt xətti
-                      </h2>
-                      {totalBreak > 0 && (
-                        <span className={`${MONO_LABEL} min-w-0 text-ink-mute`}>
-                          fasilə daxil {exam.durationMinutes}′
-                        </span>
-                      )}
-                    </div>
-
-                    <StructureBar
-                      blocks={structure.blocks}
-                      total={structure.total}
-                      heightClass="h-11 lg:h-14"
-                      gapClass="gap-0.75"
-                      labelBreaks
-                      figureClass="px-3.5 font-mono text-label"
-                    />
-
-                    {/* Labels track the same flex ratios, so each sits under its
-                        own block. */}
-                    <div className="mt-2.5 flex gap-0.75">
-                      {structure.blocks.map((block, i) => (
-                        <div key={i} className="min-w-1 overflow-hidden" style={{ flex: block.minutes }}>
-                          <span className={`${MONO_LABEL} block truncate text-ink-mute`}>{upperLabel(block.label)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </FadeUp>
-                </section>
-              )}
-
-              {/* ── Module table ── */}
-              {exam.modules.length > 0 && (
-                <div className="mt-14 lg:mt-18">
-                  {/*
-                    A real table. It was a grid of spans that only LOOKED like
-                    one, so a screen reader read a module's figures as loose
-                    numbers with no column to say which was the question count
-                    and which the time — and a search engine saw no table at all.
-
-                    `table-fixed` takes the column widths from the header row,
-                    padding included, which reproduces the grid's tracks and
-                    gaps. The two optional columns are `display: none` below
-                    `sm`, so they create no column there. That is why a break row
-                    repeats the same five cells rather than spanning: a colspan
-                    sized for five columns would mint phantom columns on a phone.
-
-                    Revealed as one block rather than row by row — a staggered
-                    wrapper cannot sit between a `tbody` and its rows.
-                  */}
-                  <FadeUp>
-                    <table className="w-full table-fixed">
-                      <caption className="sr-only">Modullar üzrə sual sayı və vaxt bölgüsü</caption>
-                      <thead className={`${MONO_LABEL} text-ink-mute`}>
-                        <tr className="border-t border-ink">
-                          <th scope="col" className="w-12 py-2.75 pr-4 text-left font-normal sm:w-16 sm:pr-5">№</th>
-                          <th scope="col" className="py-2.75 text-left font-normal">Modul</th>
-                          <th scope="col" className="hidden w-28 py-2.75 pl-5 text-right font-normal sm:table-cell">Sual</th>
-                          <th scope="col" className="w-20 py-2.75 pl-4 text-right font-normal sm:w-24 sm:pl-5">Vaxt</th>
-                          <th scope="col" className="hidden w-32.5 py-2.75 pl-5 text-right font-normal sm:table-cell">Sual/dəq</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {exam.modules.map((mod, i) => (
-                          <Fragment key={i}>
-                            <tr className="border-b border-rule">
-                              <td className="py-4 pr-4 font-mono text-xs text-ink-mute sm:pr-5">{pad2(i + 1)}</td>
-                              <th scope="row" className="py-4 text-left text-body font-medium wrap-break-word text-ink sm:text-base">
-                                {mod.name}
-                              </th>
-                              <td className="hidden py-4 pl-5 text-right font-mono text-sm text-ink-soft sm:table-cell">
-                                {mod.questions > 0 ? mod.questions : '—'}
-                              </td>
-                              <td className="py-4 pl-4 text-right font-mono text-sm text-ink sm:pl-5">{mod.durationMinutes}′</td>
-                              <td className="hidden py-4 pl-5 text-right font-mono text-sm text-ink-mute sm:table-cell">
-                                {pace(mod.durationMinutes, mod.questions)}
-                              </td>
-                            </tr>
-                            {mod.breakAfterMinutes > 0 && (
-                              <tr className="border-b border-rule bg-surface-2">
-                                <td />
-                                <td className={`${MONO_LABEL} py-2.75 text-ink-mute`}>
-                                  {mod.breakAfterMinutes}′ fasilə
-                                </td>
-                                <td className="hidden sm:table-cell" />
-                                <td />
-                                <td className="hidden sm:table-cell" />
-                              </tr>
-                            )}
-                          </Fragment>
-                        ))}
-                      </tbody>
-                    </table>
-                  </FadeUp>
-
-                  {/*
-                    Stated before purchase, not discovered during the exam. A
-                    section we do not offer is a real difference from the exam
-                    being simulated, and burying it would be the kind of thing a
-                    candidate finds out at the worst possible moment.
-                  */}
-                  {absentSections.length > 0 && (
-                    <p className="mt-5 text-body text-ink-soft">
-                      <span className={`${MONO_LABEL} mr-2 text-ink-mute`}>Qeyd</span>
-                      Bu sınaqda {absentSections.join(', ')} bölməsi yoxdur.
-                      Qalan bölmələr tam formatda verilir və bal yalnız həmin bölmələr üzrə hesablanır.
-                    </p>
-                  )}
+            {/* ── Sample question ──
+                A real question from this exam's own bank: the first scorable
+                MCQ in module order. Omitted when the bank holds nothing
+                suitable. */}
+            {sample && (
+              <Reveal as="section" className={`${CARD} overflow-hidden`}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule px-6 py-4">
+                  <h2 className="m-0 text-xl font-semibold text-ink">Nümunə sual</h2>
+                  <span className="min-w-0 text-[13px] font-semibold text-ink-soft">
+                    {sampleModule ? `${sampleModule} · ` : ''}
+                    {exam.totalQuestions} sualdan biri
+                  </span>
                 </div>
-              )}
 
-              {/* ── About ──
-                  The paper in prose: what it contains, how the result is given,
-                  and where its programme is explained. Not revealed on scroll —
-                  it is text for reading, and it should be there without JS. */}
-              <section className="mt-14 lg:mt-18">
-                <h2 className="m-0 mb-6 text-2xl font-light tracking-[-0.03em] text-ink lg:text-heading-lg">
-                  Sınaq haqqında
-                </h2>
-                <div className="grid max-w-155 gap-4">
-                  <p className="m-0 text-base leading-[1.65] text-ink-soft">{aboutContents}</p>
-                  <p className="m-0 text-base leading-[1.65] text-ink-soft">{aboutAfterwards}</p>
-                  {hub && (
-                    <p className="m-0 text-base leading-[1.65] text-ink-soft">
-                      Bu imtahan növü üzrə {hubTopics(hub)}{' '}
-                      <Link
-                        href={typePath(exam.type)}
-                        className="text-ink underline decoration-ink-faint underline-offset-4 transition-colors duration-150 hover:decoration-ink"
-                      >
-                        {hub.h1}
-                      </Link>{' '}
-                      səhifəsindədir.
-                    </p>
+                <div className="flex flex-col gap-5 p-6">
+                  {/* The panel is a specimen, not a reading task, so it carries
+                      the opening of the passage only. */}
+                  {sample.passage && (
+                    <div className="border-l-2 border-rule pl-4">
+                      <div className={`${LABEL} mb-1 block`}>Mətn</div>
+                      <p
+                        className="m-0 text-base leading-[1.6] text-ink-soft"
+                        dangerouslySetInnerHTML={{ __html: renderMath(passageExcerpt(sample.passage)) }}
+                      />
+                    </div>
                   )}
-                </div>
-              </section>
 
-              {/* ── Sample question ──
-                  A real question from this exam's own bank — the first scorable
-                  MCQ in module order — so an IELTS page shows an IELTS question.
-                  The panel is omitted rather than filled with an illustration
-                  when the bank holds nothing suitable. */}
-              {sample && (
-                <section className="mt-14 lg:mt-18">
-                  <FadeUp>
-                    {/* `flex-wrap` + a shrinkable label, not `shrink-0`: the module
-                        name is exam data, and a long one ("READING & WRITING —
-                        MODULE 1") measured 340px against the 327px mobile content
-                        column, pushing the whole document 92px wide at 390px. It
-                        still sits on the headline's baseline wherever it fits. */}
-                    <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <h2 className="m-0 text-2xl font-light tracking-[-0.03em] text-ink lg:text-heading-lg">Nümunə</h2>
-                      <span className={`${MONO_LABEL} min-w-0 text-ink-mute`}>
-                        {sampleModule ? `${upperLabel(sampleModule)} · ` : ''}
-                        {exam.totalQuestions} sualdan biri
-                      </span>
-                    </div>
+                  <p
+                    className="m-0 text-lg leading-[1.45] font-semibold text-ink"
+                    dangerouslySetInnerHTML={{ __html: renderMath(sample.stem) }}
+                  />
 
-                    <div className={`grid overflow-hidden rounded-panel border border-rule bg-surface ${
-                      sample.explanation ? 'lg:grid-cols-[1fr_260px]' : ''
-                    }`}>
-                      <div className="border-b border-rule px-5 py-6 lg:border-r lg:border-b-0 lg:px-6">
-                        {/* Passage-based questions are unreadable without their
-                            text, but the panel is a specimen, not a reading task —
-                            so it carries the opening of the passage only. */}
-                        {sample.passage && (
-                          <div className="mb-5 border-l-2 border-rule pl-4">
-                            <div className={`${MONO_LABEL} mb-2 text-ink-mute`}>Mətn</div>
-                            <p
-                              className="m-0 text-body leading-[1.6] text-ink-soft"
-                              dangerouslySetInnerHTML={{ __html: renderMath(passageExcerpt(sample.passage)) }}
-                            />
-                          </div>
-                        )}
-
-                        <p
-                          className="m-0 mb-5 text-lg leading-[1.45] text-ink"
-                          dangerouslySetInnerHTML={{ __html: renderMath(sample.stem) }}
-                        />
-
-                        {/* The options in order, A onwards. The correct one is
-                            announced as well as filled: its colour used to be
-                            the only thing that said which it was.
-                            `role="list"`: preflight strips the list style, and
-                            Safari drops an unstyled list's semantics without it. */}
-                        <ol role="list" className="grid gap-1.75 sm:grid-cols-2">
-                          {sample.options.map((option, i) => {
-                            const correct = i === sample.correctIndex;
-                            return (
-                              <li
-                                key={i}
-                                className={`flex items-baseline gap-3 rounded-btn border px-3.5 py-2.75 ${
-                                  correct ? 'border-correct bg-correct' : 'border-rule'
-                                }`}
-                              >
-                                <span className={`font-mono text-label ${correct ? 'text-bg/60' : 'text-ink-mute'}`}>
-                                  {OPTION_KEYS[i] ?? i + 1}
-                                </span>
-                                <span
-                                  className={`min-w-0 text-body ${correct ? 'text-bg' : 'text-ink'}`}
-                                  dangerouslySetInnerHTML={{ __html: renderMath(option) }}
-                                />
-                                {correct && <span className="sr-only">(düzgün cavab)</span>}
-                              </li>
-                            );
-                          })}
-                        </ol>
-                      </div>
-
-                      {sample.explanation && (
-                        <div className="bg-surface-2 px-5 py-6 lg:px-5.5">
-                          <div className={`${MONO_LABEL} mb-3.5 text-ink-mute`}>İzahat</div>
-                          <p
-                            className="m-0 text-sm leading-[1.65] text-ink"
-                            dangerouslySetInnerHTML={{ __html: renderMath(sample.explanation) }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </FadeUp>
-                </section>
-              )}
-
-              {/* ── Other papers in this programme ──
-                  See `siblingPapers`: the links that tie one level to the next,
-                  and the next thing a candidate comparing papers wants. Only
-                  when there are siblings — a programme's single paper gets no
-                  empty heading. */}
-              {siblings.shown.length > 0 && (
-                <section className="mt-14 lg:mt-18">
-                  <h2 className="m-0 mb-6 text-2xl font-light tracking-[-0.03em] text-ink lg:text-heading-lg">
-                    Digər {typeLabel} sınaqları
-                  </h2>
-                  <ul role="list" className="border-t border-ink">
-                    {siblings.shown.map((paper) => {
-                      const paperMinutes = paper.durationMinutes -
-                        paper.modules.reduce((s, m) => s + m.breakAfterMinutes, 0);
+                  {/* The correct option is announced as well as coloured.
+                      `role="list"`: preflight strips the list style, and
+                      Safari drops an unstyled list's semantics without it. */}
+                  <ol role="list" className="m-0 grid gap-2 p-0 sm:grid-cols-2">
+                    {sample.options.map((option, i) => {
+                      const correct = i === sample.correctIndex;
                       return (
-                        <li key={paper.id} className="border-b border-rule">
-                          <Link
-                            href={examPath(paper)}
-                            className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
-                          >
-                            <span className="min-w-0 text-base font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors duration-150 group-hover:decoration-ink">
-                              {paper.title}
-                            </span>
-                            {/* The same three figures, in the same units, as the
-                                paper's row in the catalog. */}
-                            <span className={`${MONO_LABEL} shrink-0 text-ink-mute`}>
-                              {paper.totalQuestions} sual · {paperMinutes} dəq · Pulsuz
-                            </span>
-                          </Link>
+                        <li
+                          key={i}
+                          className={`flex min-h-11 items-baseline gap-3 rounded-sm px-4 py-2.5 ${
+                            correct ? 'border-2 border-correct bg-correct-soft' : 'border border-rule bg-bg'
+                          }`}
+                        >
+                          <span className={`font-mono text-[13px] font-semibold ${correct ? 'text-correct' : 'text-ink-soft'}`}>
+                            {OPTION_KEYS[i] ?? i + 1}
+                          </span>
+                          <span
+                            className="min-w-0 text-base text-ink"
+                            dangerouslySetInnerHTML={{ __html: renderMath(option) }}
+                          />
+                          {correct && <span className="sr-only">(düzgün cavab)</span>}
                         </li>
                       );
                     })}
-                  </ul>
-                  {siblings.more && (
-                    <Link
-                      href={typePath(exam.type)}
-                      className={`${MONO_LABEL} mt-4 inline-block py-1 text-ink transition-colors duration-150 hover:text-accent-deep`}
-                    >
-                      Bütün {typeLabel} sınaqları <span aria-hidden>→</span>
-                    </Link>
-                  )}
-                </section>
-              )}
-            </div>
+                  </ol>
 
-            {/* ── Right: start rail ── */}
-            <div className="min-w-0 lg:sticky lg:top-22">
-              <StartCard examId={exam.id} features={exam.features} />
-            </div>
+                  {sample.explanation && (
+                    <div className="rounded-sm bg-surface-2 p-4">
+                      <div className="mb-1 text-[13px] font-semibold text-ink">İzahat</div>
+                      <p
+                        className="m-0 text-base leading-[1.6] text-ink-soft"
+                        dangerouslySetInnerHTML={{ __html: renderMath(sample.explanation) }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </Reveal>
+            )}
+
+            {/* ── Other papers in this programme ── */}
+            {siblings.shown.length > 0 && (
+              <Reveal as="section" className={`${CARD} overflow-hidden`}>
+                <h2 className="m-0 border-b border-rule px-6 py-4 text-xl font-semibold text-ink">
+                  Digər {typeLabel} sınaqları
+                </h2>
+                <ul role="list" className="m-0 divide-y divide-rule p-0">
+                  {siblings.shown.map((paper) => {
+                    const paperMinutes = paper.durationMinutes -
+                      paper.modules.reduce((s, m) => s + m.breakAfterMinutes, 0);
+                    return (
+                      <li key={paper.id}>
+                        <Link
+                          href={examPath(paper)}
+                          className="group flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-1 px-6 py-3 transition-colors duration-150 hover:bg-surface-2"
+                        >
+                          <span className="min-w-0 text-base font-semibold text-ink underline decoration-transparent underline-offset-4 transition-colors duration-150 group-hover:decoration-ink">
+                            {paper.title}
+                          </span>
+                          {/* The same figures, in the same units, as the
+                              paper's row in the catalog. */}
+                          <span className="shrink-0 font-mono text-[13px] text-ink-soft">
+                            {paper.totalQuestions} sual · {paperMinutes} dəq · Pulsuz
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {siblings.more && (
+                  <div className="border-t border-rule px-6 py-3">
+                    <Link href={typePath(exam.type)} className={`${TEXT_LINK} inline-flex min-h-11 items-center`}>
+                      Bütün {typeLabel} sınaqları
+                    </Link>
+                  </div>
+                )}
+              </Reveal>
+            )}
+          </div>
+
+          {/* ── Right: start rail. First on a phone, so the start button is
+              not below every card. ── */}
+          <div className="order-first min-w-0 lg:sticky lg:top-22 lg:order-none lg:col-span-4">
+            <StartCard examId={exam.id} features={exam.features} />
           </div>
         </div>
+      </section>
     </>
   );
 }

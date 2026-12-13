@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import MathText from '@/components/ui/MathText';
-import { MONO_SECTION } from '@/components/ui/type-styles';
+import { LABEL } from '@/components/ui/type-styles';
 
 /**
  * The Digital SAT reference sheet.
@@ -49,20 +49,20 @@ export default function ReferenceSheet({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-card border border-rule bg-surface p-6 md:p-8"
+        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-rule bg-surface p-6 md:p-8"
         onClick={e => e.stopPropagation()}
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <p className={`${MONO_SECTION} text-ink-mute mb-1`}>Reference</p>
-            <h2 className="font-display m-0 text-xl leading-tight font-normal tracking-tight text-ink">
+            <p className={`${LABEL} m-0 mb-1`}>Reference</p>
+            <h2 className="m-0 text-xl leading-tight font-bold text-ink">
               Düstur vərəqi
             </h2>
           </div>
           <button
             onClick={onClose}
             aria-label="Bağla"
-            className="shrink-0 rounded-xl p-2 text-ink-soft transition-colors hover:bg-surface-2"
+            className="shrink-0 rounded-btn p-2 text-ink-soft transition-colors hover:bg-surface-2"
           >
             <X size={18} />
           </button>
@@ -77,7 +77,7 @@ export default function ReferenceSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <p className={`${MONO_SECTION} text-ink-mute mt-7 mb-3`}>Xüsusi düzbucaqlı üçbucaqlar</p>
+        <p className={`${LABEL} m-0 mt-7 mb-3`}>Xüsusi düzbucaqlı üçbucaqlar</p>
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {SPECIAL_TRIANGLES.map(t => (
             <div key={t.label} className="flex items-baseline justify-between gap-3 border-b border-rule-soft pb-3">
@@ -87,7 +87,7 @@ export default function ReferenceSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <p className={`${MONO_SECTION} text-ink-mute mt-7 mb-3`}>Faktlar</p>
+        <p className={`${LABEL} m-0 mt-7 mb-3`}>Faktlar</p>
         <ul className="m-0 list-none space-y-1.5 p-0">
           {FACTS.map(f => (
             <li key={f} className="text-sm leading-relaxed text-ink-soft">{f}</li>

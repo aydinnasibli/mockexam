@@ -1,6 +1,7 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import Button, { ButtonArrow } from '@/components/ui/Button';
+import Link from 'next/link';
+import { BTN_PRIMARY, BTN_SECONDARY, H1, LEDE } from '@/components/ui/type-styles';
 
 export const metadata = {
   title: 'Səhifə tapılmadı',
@@ -16,26 +17,14 @@ export default function NotFound() {
         wastes the crawl and strands the visitor.
       */}
       <Navbar />
-      <main className="min-h-screen bg-bg flex items-center justify-center px-6 py-24">
-        <div className="text-center max-w-md">
-          <p
-            className="font-display font-normal text-ink-faint text-8xl md:text-9xl leading-none tracking-tighter select-none"
-          >
-            404
-          </p>
-          <h1 className="font-display font-normal text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tight text-ink mt-4 mb-3">
-            Səhifə tapılmadı
-          </h1>
-          <p className="text-base text-ink-soft mb-8 leading-relaxed">
-            Axtardığınız səhifə mövcud deyil və ya köçürülüb.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Button href="/exams">
-              Sınaqlara bax <ButtonArrow />
-            </Button>
-            <Button variant="ghost" href="/">
-              Ana səhifə
-            </Button>
+      <main id="content" tabIndex={-1} className="border-b border-rule bg-bg">
+        <div className="hero-enter shell flex min-h-[60svh] flex-col items-start justify-center gap-5 py-20">
+          <span className="font-mono text-[15px] font-semibold text-accent-deep">404</span>
+          <h1 className={H1}>Səhifə tapılmadı</h1>
+          <p className={LEDE}>Axtardığınız səhifə mövcud deyil və ya köçürülüb.</p>
+          <div className="flex flex-wrap gap-4 pt-1">
+            <Link href="/exams" className={BTN_PRIMARY}>Sınaqlara baxın</Link>
+            <Link href="/" className={BTN_SECONDARY}>Ana səhifə</Link>
           </div>
         </div>
       </main>

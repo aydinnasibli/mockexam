@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import LegalPage, { LegalSection } from '@/components/layout/LegalPage';
 import { pageMetadata } from '@/lib/shared/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 type Kind = 'necessary' | 'analytics' | 'none';
 
 const BADGE: Record<Kind, { label: string; className: string }> = {
-  necessary: { label: 'Zəruri', className: 'bg-accent-soft text-ink' },
+  necessary: { label: 'Zəruri', className: 'bg-primary-soft text-primary' },
   analytics: { label: 'Analitika', className: 'bg-surface-3 text-ink' },
   none: { label: 'Yoxdur', className: 'bg-surface-3 text-ink-soft' },
 };
@@ -81,60 +81,45 @@ const LOCAL_STORAGE: { name: string; description: string; duration: string }[] =
   },
 ];
 
-function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <div className="border-t border-rule pt-10">
-      <div className="flex items-baseline gap-5 mb-4">
-        <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase min-w-8 tabular-nums text-ink-mute">
-          {String(n).padStart(2, '0')}
-        </span>
-        <h2 className="font-display font-medium text-xl leading-tight tracking-tight text-ink">{title}</h2>
-      </div>
-      <div className="pl-13">{children}</div>
-    </div>
-  );
-}
+
+const TOC = [
+  { id: 'bolme-1', title: 'Cookie və lokal yaddaş nədir?' },
+  { id: 'bolme-2', title: 'İstifadə etdiyimiz cookie-lər' },
+  { id: 'bolme-3', title: 'Lokal yaddaş (localStorage)' },
+  { id: 'bolme-4', title: 'Seçimləriniz' },
+  { id: 'bolme-5', title: 'Üçüncü tərəf cookie-ləri' },
+  { id: 'bolme-6', title: 'Əlaqə' },
+];
 
 export default function CookiesPage() {
   return (
-    <>
-        <div className="shell-prose py-24">
+    <LegalPage
+      title="Cookie Siyasəti"
+      updated="15 sentyabr 2026"
+      intro="Bu siyasət platformanın cookie fayllarından və brauzerin lokal yaddaşından necə istifadə etdiyini, nə saxlandığını və nə qədər müddətə saxlandığını izah edir."
+      toc={TOC}
+    >
 
-          <div className="flex items-center gap-3 mb-8 rise">
-            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">Hüquqi</span>
-          </div>
-          <h1 className="font-display font-normal text-4xl md:text-6xl lg:text-7xl leading-none tracking-tight text-ink mb-4 rise rise-1">Cookie Siyasəti</h1>
-          <p className="font-display font-normal text-xl md:text-2xl leading-normal text-ink-soft mb-4 rise rise-2">
-            Son yenilənmə: 15 sentyabr 2026
-          </p>
-          <p className="mb-16 max-w-160 text-base leading-[1.7] text-ink-soft rise rise-2">
-            Bu siyasət platformanın cookie fayllarından və brauzerin lokal yaddaşından necə istifadə etdiyini,
-            nə saxlandığını və nə qədər müddətə saxlandığını izah edir.
-          </p>
-
-          <div className="flex flex-col gap-12">
-
-            <Section n={1} title="Cookie və lokal yaddaş nədir?">
+            <LegalSection id="bolme-1" n={1} title="Cookie və lokal yaddaş nədir?">
               <p className="text-base leading-[1.75]">
                 Cookie — brauzerin cihazınızda saxladığı kiçik mətn faylıdır. Lokal yaddaş (localStorage) isə
                 brauzerin sayt üçün ayırdığı oxşar saxlama sahəsidir. Hər ikisi hesabınıza daxil olmuş vəziyyətinizi
                 qorumağa, işinizi itirməməyə və platformanın necə işlədiyini anlamağımıza kömək edir.
               </p>
-            </Section>
+            </LegalSection>
 
-            <Section n={2} title="İstifadə etdiyimiz cookie-lər">
+            <LegalSection id="bolme-2" n={2} title="İstifadə etdiyimiz cookie-lər">
               <div className="flex flex-col gap-6">
                 {COOKIES.map(entry => (
                   <div
                     key={entry.title}
-                    className={`rounded-card border border-rule bg-surface p-7 ${entry.kind === 'none' ? 'opacity-60' : ''}`}
+                    className={`rounded-md border border-rule bg-bg p-5 ${entry.kind === 'none' ? 'opacity-70' : ''}`}
                   >
                     <div className="flex flex-wrap items-center gap-3 mb-3">
-                      <span className={`rounded px-2 py-0.5 text-xs font-semibold tracking-wide uppercase ${BADGE[entry.kind].className}`}>
+                      <span className={`rounded-sm px-2 py-1 text-[13px] font-semibold ${BADGE[entry.kind].className}`}>
                         {BADGE[entry.kind].label}
                       </span>
-                      <span className="text-sm font-medium text-ink">{entry.title}</span>
+                      <span className="text-base font-semibold text-ink">{entry.title}</span>
                     </div>
                     {entry.names && (
                       <p className="mb-3 font-mono text-xs break-all text-ink-soft">{entry.names}</p>
@@ -148,9 +133,9 @@ export default function CookiesPage() {
                   </div>
                 ))}
               </div>
-            </Section>
+            </LegalSection>
 
-            <Section n={3} title="Lokal yaddaş (localStorage)">
+            <LegalSection id="bolme-3" n={3} title="Lokal yaddaş (localStorage)">
               <div className="flex flex-col gap-5">
                 {LOCAL_STORAGE.map(item => (
                   <div key={item.name}>
@@ -160,9 +145,9 @@ export default function CookiesPage() {
                   </div>
                 ))}
               </div>
-            </Section>
+            </LegalSection>
 
-            <Section n={4} title="Seçimləriniz">
+            <LegalSection id="bolme-4" n={4} title="Seçimləriniz">
               <p className="text-base leading-[1.75] mb-4">
                 Brauzerin parametrlərindən cookie-ləri bloklaya və ya sayt məlumatlarını silə bilərsiniz. Zəruri
                 cookie-lər bloklandıqda hesabınıza daxil olmaq mümkün olmayacaq. Əksər brauzerlərdə bunun üçün{' '}
@@ -175,23 +160,21 @@ export default function CookiesPage() {
               <p className="text-base leading-[1.75]">
                 Artıq toplanmış analitik məlumatların silinməsini info@testcentre.az ünvanına yazaraq tələb edə bilərsiniz.
               </p>
-            </Section>
+            </LegalSection>
 
-            <Section n={5} title="Üçüncü tərəf cookie-ləri">
+            <LegalSection id="bolme-5" n={5} title="Üçüncü tərəf cookie-ləri">
               <p className="text-base leading-[1.75]">
                 Ödəniş prosesi zamanı Epoint-in təhlükəsiz ödəniş səhifəsi 3D Secure autentifikasiyası üçün öz texniki cookie-lərini yerləşdirə bilər.
                 Bu cookie-lər Epoint-in məxfilik siyasəti çərçivəsindədir və bizim nəzarətimizdən kənardır.
               </p>
-            </Section>
+            </LegalSection>
 
-            <Section n={6} title="Əlaqə">
+            <LegalSection id="bolme-6" n={6} title="Əlaqə">
               <p className="text-base leading-[1.75]">
                 Cookie qaydaları ilə bağlı suallarınız üçün: info@testcentre.az
               </p>
-            </Section>
+            </LegalSection>
 
-          </div>
-        </div>
-    </>
+    </LegalPage>
   );
 }

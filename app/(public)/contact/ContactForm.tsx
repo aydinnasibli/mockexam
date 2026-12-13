@@ -3,7 +3,11 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { sendContactMessage } from '@/lib/actions/contact';
-import { MONO_LABEL } from '@/components/ui/type-styles';
+import { BTN_PRIMARY } from '@/components/ui/type-styles';
+
+const FIELD_LABEL = 'mb-2 block text-[13px] font-semibold text-ink';
+const FIELD =
+  'block w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
 
 /** Replaces the old <select>: the subject is chosen from pills, and the choice
  *  is submitted through a hidden field so the server action sees the same
@@ -51,124 +55,103 @@ export default function ContactForm() {
     }
   }
 
-  return (
-    submitted ? (
-        <div className="py-6 sm:py-10">
-          <div className="mb-6 flex items-center gap-2.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-correct" aria-hidden />
-            <span className={`${MONO_LABEL} text-ink-mute`}>Qəbul edildi</span>
-          </div>
-          <p className="m-0 mb-3 text-heading-lg font-light leading-[1.05] tracking-[-0.035em] text-ink">
-            Təşəkkür edirik.
-          </p>
-          <p className="m-0 mb-8 max-w-120 text-lede leading-[1.6] text-ink-soft">
-            Mesajınız bizə çatdı. Növbəti 24 saat ərzində
-            yazdığınız e-poçt ünvanına cavab yazacağıq.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSubmitted(false)}
-            className="cursor-pointer text-sm font-medium text-ink underline underline-offset-4 hover:text-accent-deep"
-          >
-            Yeni mesaj göndər
-          </button>
+  return submitted ? (
+    <div role="status" className="enter flex flex-col items-start gap-4 rounded-btn bg-correct-soft p-6">
+      <span className="text-[13px] font-semibold text-correct">Qəbul edildi</span>
+      <p className="m-0 text-2xl font-bold text-ink">Təşəkkür edirik</p>
+      <p className="m-0 max-w-[60ch] text-base text-ink-soft">
+        Mesajınız bizə çatdı. Növbəti 24 saat ərzində yazdığınız e-poçt
+        ünvanına cavab yazacağıq.
+      </p>
+      <button
+        type="button"
+        onClick={() => setSubmitted(false)}
+        className="min-h-11 cursor-pointer text-[15px] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+      >
+        Yeni mesaj göndər
+      </button>
+    </div>
+  ) : (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-name" className={FIELD_LABEL}>Ad Soyad</label>
+          <input
+            id="contact-name"
+            name="name"
+            maxLength={100}
+            required
+            autoComplete="name"
+            placeholder="Aysel Məmmədova"
+            className={`${FIELD} h-12`}
+          />
         </div>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <div className="grid gap-x-9 sm:grid-cols-2">
-            <div className="border-b border-rule pb-3.5 transition-colors focus-within:border-ink">
-              <label htmlFor="contact-name" className={`${MONO_LABEL} mb-3 flex items-baseline gap-2 text-ink-mute`}>
-                <span className="text-ink-faint" aria-hidden>01</span> Ad Soyad
-              </label>
-              <input
-                id="contact-name"
-                name="name"
-                maxLength={100}
-                required
-                autoComplete="name"
-                placeholder="Aysel Məmmədova"
-                className="w-full border-none bg-transparent p-0 text-lede text-ink placeholder:text-ink-mute focus:ring-0 focus:outline-none"
-              />
-            </div>
+        <div>
+          <label htmlFor="contact-email" className={FIELD_LABEL}>E-poçt</label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            maxLength={200}
+            required
+            autoComplete="email"
+            placeholder="ad@nümunə.az"
+            className={`${FIELD} h-12`}
+          />
+        </div>
+      </div>
 
-            <div className="mt-7 border-b border-rule pb-3.5 transition-colors focus-within:border-ink sm:mt-0">
-              <label htmlFor="contact-email" className={`${MONO_LABEL} mb-3 flex items-baseline gap-2 text-ink-mute`}>
-                <span className="text-ink-faint" aria-hidden>02</span> E-poçt
-              </label>
-              <input
-                id="contact-email"
-                name="email"
-                type="email"
-                maxLength={200}
-                required
-                autoComplete="email"
-                placeholder="ad@nümunə.az"
-                className="w-full border-none bg-transparent p-0 text-lede text-ink placeholder:text-ink-mute focus:ring-0 focus:outline-none"
-              />
-            </div>
+      <fieldset className="m-0 border-0 p-0">
+        <legend className={FIELD_LABEL}>Mövzu</legend>
+        <input type="hidden" name="subject" value={subject} />
+        <div className="flex flex-wrap gap-2">
+          {SUBJECTS.map((option) => {
+            const active = option === subject;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setSubject(option)}
+                aria-pressed={active}
+                className={`min-h-11 cursor-pointer rounded-btn px-4 text-[15px] font-semibold transition-colors duration-150 ${
+                  active
+                    ? 'border border-primary bg-primary text-on-primary'
+                    : 'border border-rule bg-surface text-ink hover:bg-surface-2'
+                }`}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div>
+        <label htmlFor="contact-message" className={FIELD_LABEL}>Mesaj</label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={6}
+          maxLength={MESSAGE_MAX}
+          required
+          onChange={(e) => setMessageLength(e.currentTarget.value.length)}
+          placeholder="Nə baş verdi? Hansı imtahan?"
+          className={`${FIELD} resize-y py-3 leading-[1.6]`}
+        />
+        {/* Only worth a line once the limit is actually in reach. */}
+        {messageLength > MESSAGE_MAX - 500 && (
+          <div className="mt-2 text-right font-mono text-[13px] text-ink-soft tabular-nums">
+            {messageLength} / {MESSAGE_MAX}
           </div>
+        )}
+      </div>
 
-          {/* Subject — pills, not a dropdown. */}
-          <fieldset className="mt-7 border-b border-rule pb-4">
-            <legend className={`${MONO_LABEL} mb-3.5 flex items-baseline gap-2 text-ink-mute`}>
-              <span className="text-ink-faint" aria-hidden>03</span> Mövzu
-            </legend>
-            <input type="hidden" name="subject" value={subject} />
-            <div className="flex flex-wrap gap-1.75">
-              {SUBJECTS.map((option) => {
-                const active = option === subject;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setSubject(option)}
-                    aria-pressed={active}
-                    className={`cursor-pointer rounded-btn px-4 py-2.25 text-note transition-colors duration-150 ${
-                      active
-                        ? "bg-ink font-medium text-bg"
-                        : "border border-rule-strong text-ink-soft hover:border-ink hover:text-ink"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="mt-7 border-b border-rule pb-3.5 transition-colors focus-within:border-ink">
-            <label htmlFor="contact-message" className={`${MONO_LABEL} mb-3 flex items-baseline gap-2 text-ink-mute`}>
-              <span className="text-ink-faint" aria-hidden>04</span> Mesaj
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              rows={6}
-              maxLength={MESSAGE_MAX}
-              required
-              onChange={(e) => setMessageLength(e.currentTarget.value.length)}
-              placeholder="Nə baş verdi? Hansı imtahan?"
-              className="w-full resize-y border-none bg-transparent p-0 text-lede leading-[1.6] text-ink placeholder:text-ink-mute focus:ring-0 focus:outline-none"
-            />
-            {/* Only worth a line once the limit is actually in reach. */}
-            {messageLength > MESSAGE_MAX - 500 && (
-              <div className={`${MONO_LABEL} mt-2 text-right tabular-nums text-ink-mute`}>
-                {messageLength} / {MESSAGE_MAX}
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-8">
-            <button
-              type="submit"
-              disabled={sending}
-              className="group inline-flex cursor-pointer items-center gap-2.5 rounded-btn bg-ink px-6.5 py-3.75 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px disabled:opacity-60"
-            >
-              {sending ? 'Göndərilir…' : (<>Göndər <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span></>)}
-            </button>
-            <span className={`${MONO_LABEL} text-ink-mute`}>Məlumat paylaşılmır</span>
-          </div>
-        </form>
-      )
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="submit" disabled={sending} className={`${BTN_PRIMARY} disabled:cursor-wait disabled:opacity-60`}>
+          {sending ? 'Göndərilir…' : 'Göndər'}
+        </button>
+        <span className="text-sm text-ink-soft">Məlumatınız üçüncü tərəflə paylaşılmır.</span>
+      </div>
+    </form>
   );
 }

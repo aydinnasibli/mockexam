@@ -3,9 +3,9 @@ import { Archivo, Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import { ClerkProvider } from '@clerk/nextjs'
 import { PostHogProvider, PostHogPageView } from '@posthog/next';
 import { Toaster } from 'sonner';
-import MotionProvider from "@/components/ui/MotionProvider";
-import RouteTransition from "@/components/ui/RouteTransition";
+import BootScript from "@/components/ui/BootScript";
 import NavProgress from "@/components/ui/NavProgress";
+import { REVEAL_BOOT } from "@/lib/shared/reveal";
 import PostHogIdentify from "@/components/PostHogIdentify";
 import CookieNotice from "@/components/ui/CookieNotice";
 import {
@@ -206,7 +206,7 @@ export default function RootLayout({
   return (
     <ClerkProvider telemetry={false}>
       {/* Next 16 only overrides scroll-behavior on navigation when this attribute is set. */}
-      <html lang="az" data-scroll-behavior="smooth" className={`${archivo.variable} ${sans.variable} ${mono.variable}`}>
+      <html lang="az" data-scroll-behavior="smooth" suppressHydrationWarning className={`${archivo.variable} ${sans.variable} ${mono.variable}`}>
         <head>
           {/*
             Kept in <head> rather than as a child of <body>: Clerk and PostHog
@@ -219,26 +219,13 @@ export default function RootLayout({
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema) }}
           />
+          {/* Arms the scroll reveals before first paint (lib/shared/reveal.ts);
+              without it nothing is ever hidden. In <head> for the same reason
+              as above, and suppressHydrationWarning on <html> because it sets
+              data-reveal there before React hydrates. */}
+          <BootScript script={REVEAL_BOOT} />
         </head>
         <body className="antialiased">
-          {/*
-            ── Reveal fallback for a page without JS ──
-
-            Every scroll-reveal wrapper (`FadeUp`, `StaggerItem`, `StructureBar`)
-            sets a Framer `initial`, and Framer serialises that into the SSR
-            HTML as `style="opacity:0;transform:translateY(18px)"` — 17 elements
-            on the homepage alone. The markup is all there, but if the bundle
-            fails to load, or JS is blocked, it is painted invisible and the
-            page reads as blank.
-
-            `<noscript>` covers the blocked-JS case at zero cost and with no
-            effect on the animation when JS does run. It cannot cover a bundle
-            that fails after parsing, which is why the wrappers are also tagged
-            with a class rather than relying on element selectors.
-          */}
-          <noscript>
-            <style>{`.js-reveal{opacity:1!important;transform:none!important}`}</style>
-          </noscript>
           {/*
             posthog-js is initialised in instrumentation-client.ts; this provider
             only supplies the React context for usePostHog(). PostHogPageView
@@ -249,13 +236,11 @@ export default function RootLayout({
           <PostHogProvider>
             <PostHogPageView />
             <PostHogIdentify />
-            <MotionProvider>
-              <NavProgress />
-              {/* Route crossfade. `children` is passed through as a prop, so the
-                  page tree below stays server-rendered. */}
-              <RouteTransition>{children}</RouteTransition>
-              <CookieNotice />
-            </MotionProvider>
+            {/* No page transition: navigation cuts, and each page's own reveals
+                are its entrance. NavProgress only shows on a slow navigation. */}
+            <NavProgress />
+            {children}
+            <CookieNotice />
           </PostHogProvider>
           <Toaster richColors position="top-right" />
         </body>

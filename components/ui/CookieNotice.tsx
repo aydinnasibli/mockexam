@@ -3,7 +3,6 @@
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import posthog from 'posthog-js';
 import Button from '@/components/ui/Button';
@@ -90,18 +89,13 @@ export default function CookieNotice() {
   }
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+    visible && (
+        <div
           // role="region" + aria-label rather than a dialog: this is a notice,
           // not a decision, so it must not trap focus or block the page.
           role="region"
           aria-label="Cookie bildirişi"
-          className="fixed z-90 bottom-4 right-4 left-4 sm:left-auto sm:max-w-sm"
+          className="enter fixed z-90 bottom-4 right-4 left-4 [--rise:16px] sm:left-auto sm:max-w-sm"
         >
           <div className="relative rounded-2xl border border-rule bg-surface p-4 pr-10 shadow-lg">
             <button
@@ -130,8 +124,7 @@ export default function CookieNotice() {
               Anladım
             </Button>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+    )
   );
 }

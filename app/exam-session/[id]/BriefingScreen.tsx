@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, TriangleAlert } from 'lucide-react';
-import Button from '@/components/ui/Button';
-import Tag from '@/components/ui/Tag';
-import { MONO_SECTION } from '@/components/ui/type-styles';
+import { TriangleAlert } from 'lucide-react';
+import Wordmark from '@/components/layout/Wordmark';
+import { BTN_PRIMARY, BTN_SECONDARY, CARD, LABEL } from '@/components/ui/type-styles';
 import type { PublicExam } from '@/lib/db/exams';
 import type { SessionQuestion } from '@/lib/actions/questions';
 import { moduleIcon } from './module-icon';
@@ -43,138 +42,126 @@ export default function BriefingScreen({
   exam, questions, questionsByModule, loading, starting, hasNoQuestions, onStart,
 }: Props) {
   return (
-    <div className="min-h-dvh flex flex-col bg-bg text-ink">
-      <header className="h-14 md:h-16 px-4 md:px-8 flex items-center shrink-0 border-b border-rule">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-          <span className="font-display text-lg font-normal text-ink">Test<span>centre</span></span>
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      <header className="flex h-16 shrink-0 items-center border-b border-rule px-4 md:px-8">
+        <Link href="/dashboard" className="flex min-h-11 items-center" aria-label="Kabinet">
+          <Wordmark />
         </Link>
       </header>
 
       {loading ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4">
-          <span className="w-9 h-9 rounded-full animate-spin border-[3px] border-rule border-t-ink" />
-          <p className="text-sm">Hazırlanır…</p>
+        <div role="status" className="flex flex-1 flex-col items-center justify-center gap-4">
+          <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-rule border-t-primary" />
+          <p className="m-0 text-[15px] text-ink-soft">Hazırlanır…</p>
         </div>
       ) : (
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-3xl mx-auto px-5 py-10 md:py-14">
+          <section className="border-b border-rule">
+            <div className="hero-enter mx-auto flex max-w-3xl flex-col gap-4 px-5 py-10 md:py-12">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-sm bg-primary-soft px-2 py-1 text-[13px] font-semibold text-primary">{exam.tag}</span>
+                <span className={LABEL}>İmtahan brifinqi</span>
+              </div>
+              <h1 className="m-0 text-balance text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.15] font-bold tracking-[-0.02em] text-ink">
+                {exam.title}
+              </h1>
+              <p className="m-0 max-w-[60ch] text-lg leading-[1.55] text-ink-soft">
+                Başlamazdan əvvəl imtahanın quruluşunu nəzərdən keçirin. Vaxt yalnız
+                aşağıdakı düyməyə basdıqdan sonra işləməyə başlayacaq.
+              </p>
 
-            <div className="flex items-center gap-2 mb-4">
-              <Tag tone="accent">{exam.tag}</Tag>
-              <span className={`${MONO_SECTION} text-ink-mute`}>İmtahan brifinqi</span>
+              {/* Headline numbers */}
+              <dl className={`${CARD} m-0 mt-2 grid grid-cols-3 divide-x divide-rule`}>
+                {[
+                  { label: 'Müddət', value: exam.durationMinutes, unit: 'dəq' },
+                  { label: 'Sual', value: questions.length },
+                  { label: 'Bölmə', value: exam.modules.length },
+                ].map((f) => (
+                  <div key={f.label} className="flex flex-col-reverse gap-1 p-4 sm:p-5">
+                    <dt className={LABEL}>{f.label}</dt>
+                    <dd className="m-0 font-mono text-[28px] leading-[34px] font-semibold text-primary tabular-nums">
+                      {f.value}{f.unit && <span className="ml-1 text-base text-ink-soft">{f.unit}</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+          </section>
 
-            <h1 className="font-display font-normal text-ink text-3xl md:text-4xl leading-tight tracking-tight m-0 mb-3">
-              {exam.title}
-            </h1>
-            <p className="text-base leading-[1.6] m-0 mb-8">
-              Başlamazdan əvvəl imtahanın quruluşunu nəzərdən keçirin. Vaxt yalnız
-              aşağıdakı düyməyə basdıqdan sonra işləməyə başlayacaq.
-            </p>
-
-            {/* Headline numbers */}
-            <div className="grid grid-cols-3 gap-4 border-y py-6 mb-8 border-rule">
-              <div>
-                <div className={`${MONO_SECTION} text-ink-mute mb-2`}>Müddət</div>
-                <div className="font-display tabular-nums lining-nums text-ink text-2xl md:text-3xl leading-none">
-                  {exam.durationMinutes}<span className="text-sm ml-1 text-ink-mute">dəq</span>
-                </div>
-              </div>
-              <div className="border-l pl-5 border-rule">
-                <div className={`${MONO_SECTION} text-ink-mute mb-2`}>Sual</div>
-                <div className="font-display tabular-nums lining-nums text-ink text-2xl md:text-3xl leading-none">
-                  {questions.length}
-                </div>
-              </div>
-              <div className="border-l pl-5 border-rule">
-                <div className={`${MONO_SECTION} text-ink-mute mb-2`}>Bölmə</div>
-                <div className="font-display tabular-nums lining-nums text-ink text-2xl md:text-3xl leading-none">
-                  {exam.modules.length}
-                </div>
-              </div>
-            </div>
-
-            {/* Module breakdown */}
-            <p className={`${MONO_SECTION} text-ink-mute mb-3`}>İmtahanın quruluşu</p>
-            <ol className="list-none p-0 m-0 space-y-2 mb-8">
-              {questionsByModule.map(({ mod, modIdx, qs }) => {
-                const Icon = moduleIcon(mod.type);
-                return (
-                  <li key={modIdx} className="flex items-start gap-4 p-4 rounded-2xl border border-rule bg-surface">
-                    <span className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center bg-surface-2 text-ink-soft">
-                      <Icon size={16} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline gap-2 flex-wrap">
-                        <span className="font-mono text-xs text-ink-mute">
-                          {String(modIdx + 1).padStart(2, '0')}
+          <div className="bg-surface-2">
+            <div className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8 md:py-10">
+              {/* Module breakdown */}
+              <section className={`${CARD} overflow-hidden`}>
+                <h2 className="m-0 border-b border-rule px-5 py-4 text-[17px] font-semibold text-ink">İmtahanın quruluşu</h2>
+                <ol role="list" className="m-0 divide-y divide-rule p-0">
+                  {questionsByModule.map(({ mod, modIdx, qs }) => {
+                    const Icon = moduleIcon(mod.type);
+                    return (
+                      <li key={modIdx} className="flex items-start gap-4 p-5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-btn bg-primary-soft text-primary">
+                          <Icon size={18} />
                         </span>
-                        <span className="text-sm font-medium text-ink">{mod.name}</span>
-                      </div>
-                      <p className="text-sm mt-1 m-0 text-ink-mute">
-                        {qs.length > 0 ? `${qs.length} sual` : 'Açıq tapşırıq'}
-                        {mod.durationMinutes > 0 && ` · təxminən ${mod.durationMinutes} dəq`}
-                      </p>
-                      {mod.instructions && (
-                        <p className="text-sm mt-2 mb-0 leading-relaxed">{mod.instructions}</p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="font-mono text-[13px] text-ink-soft">{String(modIdx + 1).padStart(2, '0')}</span>
+                            <span className="text-base font-semibold text-ink">{mod.name}</span>
+                          </div>
+                          <p className="m-0 mt-0.5 font-mono text-[13px] text-ink-soft">
+                            {qs.length > 0 ? `${qs.length} sual` : 'Açıq tapşırıq'}
+                            {mod.durationMinutes > 0 && ` · təxminən ${mod.durationMinutes} dəq`}
+                          </p>
+                          {mod.instructions && (
+                            <p className="m-0 mt-2 text-[15px] leading-relaxed text-ink-soft">{mod.instructions}</p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
 
-            {/* Rules */}
-            <div className="rounded-2xl p-5 mb-8 border border-rule bg-surface-2">
-              <div className="flex items-center gap-2 mb-3">
-                <TriangleAlert size={14} className="text-warn" />
-                <span className={`${MONO_SECTION} text-ink-mute`}>Başlamazdan əvvəl</span>
-              </div>
-              <ul className="list-none p-0 m-0 space-y-2 text-xs leading-relaxed">
-                {/*
-                  Section timing leads, because it is the rule that most changes
-                  how a candidate should pace themselves — and the one they will
-                  otherwise discover only when a module closes on them.
-                */}
+              {/* Rules */}
+              <section className={`${CARD} border-l-4 border-l-accent p-5`}>
+                <h2 className="m-0 mb-3 flex items-center gap-2 text-[17px] font-semibold text-ink">
+                  <TriangleAlert size={17} className="text-accent-deep" aria-hidden /> Başlamazdan əvvəl
+                </h2>
+                <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed text-ink-soft marker:text-accent">
                 {exam.modules.length > 1 && (
-                  <li>· <span className="font-medium text-ink">Hər bölmənin öz vaxtı var.</span> Bölmənin vaxtı bitdikdə suallar bağlanır, növbəti bölmə avtomatik açılır və geri qayıtmaq mümkün olmur.</li>
+                  <li><span className="font-medium text-ink">Hər bölmənin öz vaxtı var.</span> Bölmənin vaxtı bitdikdə suallar bağlanır, növbəti bölmə avtomatik açılır və geri qayıtmaq mümkün olmur.</li>
                 )}
-                <li>· Bölməni erkən bitirmək olmaz — qalan vaxtı cavablarınızı yoxlamaq üçün istifadə edin. İstifadə olunmayan vaxt növbəti bölməyə keçmir.</li>
+                <li>Bölməni erkən bitirmək olmaz — qalan vaxtı cavablarınızı yoxlamaq üçün istifadə edin. İstifadə olunmayan vaxt növbəti bölməyə keçmir.</li>
                 {exam.modules.some(m => m.breakAfterMinutes > 0) && (
-                  <li>· Fasilə vaxtı imtahan vaxtından çıxılmır.</li>
+                  <li>Fasilə vaxtı imtahan vaxtından çıxılmır.</li>
                 )}
-                <li>· Vaxt serverdə saxlanılır — səhifəni yeniləmək və ya bağlamaq sayğacı dayandırmır.</li>
-                <li>· Vaxt bitdikdə imtahan avtomatik təhvil verilir.</li>
-                <li>· Cavablarınız avtomatik yadda saxlanılır; qayıdanda qaldığınız yerdən davam edirsiniz.</li>
+                <li>Vaxt serverdə saxlanılır — səhifəni yeniləmək və ya bağlamaq sayğacı dayandırmır.</li>
+                <li>Vaxt bitdikdə imtahan avtomatik təhvil verilir.</li>
+                <li>Cavablarınız avtomatik yadda saxlanılır; qayıdanda qaldığınız yerdən davam edirsiniz.</li>
                 {exam.modules.some(m => m.layout === 'block') && (
-                  <li>· Bəzi bölmələrdə bir hissənin bütün sualları eyni ekranda göstərilir — səs başlamazdan əvvəl hamısını oxuyun.</li>
+                  <li>Bəzi bölmələrdə bir hissənin bütün sualları eyni ekranda göstərilir — səs başlamazdan əvvəl hamısını oxuyun.</li>
                 )}
                 {questions.some(q => q.hasAudio) && (
-                  <li>· Dinləmə audioları <span className="font-medium text-ink">yalnız bir dəfə</span> oxunur — dayandırmaq və geri sarmaq mümkün deyil.</li>
+                  <li>Dinləmə audioları <span className="font-medium text-ink">yalnız bir dəfə</span> oxunur — dayandırmaq və geri sarmaq mümkün deyil.</li>
                 )}
-              </ul>
-            </div>
+                </ul>
+              </section>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <Button
-                size="none"
-                className="justify-center gap-2.5 px-8 py-3.5 text-base disabled:opacity-60"
-                onClick={onStart}
-                disabled={starting || hasNoQuestions}
-              >
-                {starting ? 'Başladılır…' : 'Başla'}
-                {!starting && <ArrowRight size={17} />}
-              </Button>
-              <Button variant="ghost" size="none" className="justify-center gap-2.5 px-6 py-3.5 text-base" href="/dashboard">
-                Panelə qayıt
-              </Button>
+              <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  className={`${BTN_PRIMARY} disabled:cursor-not-allowed disabled:opacity-60`}
+                  onClick={onStart}
+                  disabled={starting || hasNoQuestions}
+                >
+                  {starting ? 'Başladılır…' : 'İmtahana başla'}
+                </button>
+                <Link href="/dashboard" className={BTN_SECONDARY}>Panelə qayıt</Link>
+              </div>
+              {hasNoQuestions && (
+                <p className="m-0 text-[15px] font-semibold text-accent-deep">
+                  Bu imtahan üçün sual bankı hələ hazırlanır.
+                </p>
+              )}
             </div>
-            {hasNoQuestions && (
-              <p className="text-sm mt-3 m-0 text-warn">
-                Bu imtahan üçün sual bankı hələ hazırlanır.
-              </p>
-            )}
           </div>
         </main>
       )}

@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { X, GripHorizontal, Delete } from 'lucide-react';
 import { evaluate, evaluateAt, formatResult, CalcError, type AngleMode } from '@/lib/domain/calculator';
-import { MONO_SECTION } from '@/components/ui/type-styles';
+import { LABEL } from '@/components/ui/type-styles';
 
 /**
  * The on-screen calculator for Math modules.
@@ -112,7 +112,7 @@ export default function Calculator({ onClose }: Props) {
 
   return (
     <div
-      className="fixed bottom-20 right-4 z-95 w-[300px] rounded-card border border-rule bg-surface shadow-lg"
+      className="fixed bottom-20 right-4 z-95 w-[300px] rounded-lg border border-rule bg-surface shadow-lg"
       style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
       role="dialog"
       aria-label="Kalkulyator"
@@ -130,7 +130,7 @@ export default function Calculator({ onClose }: Props) {
               key={t}
               onClick={() => setTab(t)}
               className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                tab === t ? 'bg-ink text-bg' : 'text-ink-soft hover:bg-surface-2'
+                tab === t ? 'bg-primary text-on-primary' : 'text-ink-soft hover:bg-surface-2'
               }`}
             >
               {t === 'calc' ? 'Hesab' : 'Qrafik'}
@@ -151,7 +151,7 @@ export default function Calculator({ onClose }: Props) {
 
       {tab === 'calc' ? (
         <div className="p-3">
-          <div className="mb-2 rounded-xl border border-rule bg-surface-2 px-3 py-2">
+          <div className="mb-2 rounded-btn border border-rule bg-surface-2 px-3 py-2">
             <input
               value={expr}
               onChange={e => { setExpr(e.target.value); setError(''); }}
@@ -187,7 +187,7 @@ export default function Calculator({ onClose }: Props) {
                 onClick={() => press(k)}
                 className={`rounded-lg py-2 font-mono text-sm transition-colors ${
                   k.action === 'equals'
-                    ? 'bg-ink text-bg'
+                    ? 'bg-primary text-on-primary'
                     : k.action === 'clear'
                     ? 'border border-rule bg-surface-2 text-error'
                     : 'border border-rule bg-surface-2 text-ink hover:bg-surface-3'
@@ -207,7 +207,7 @@ export default function Calculator({ onClose }: Props) {
         </div>
       ) : (
         <div className="p-3">
-          <label className="mb-2 flex items-center gap-2 rounded-xl border border-rule bg-surface-2 px-3 py-2">
+          <label className="mb-2 flex items-center gap-2 rounded-btn border border-rule bg-surface-2 px-3 py-2">
             <span className="font-mono text-sm text-ink-mute">y =</span>
             <input
               value={fn}
@@ -220,7 +220,7 @@ export default function Calculator({ onClose }: Props) {
 
           <svg
             viewBox="0 0 100 100"
-            className="mb-2 w-full rounded-xl border border-rule bg-surface-2"
+            className="mb-2 w-full rounded-btn border border-rule bg-surface-2"
             role="img"
             aria-label={`y = ${fn} qrafiki`}
           >
@@ -238,7 +238,7 @@ export default function Calculator({ onClose }: Props) {
           </svg>
 
           <div className="flex items-center justify-between gap-2">
-            <span className={`${MONO_SECTION} text-ink-mute`}>Aralıq ±{span}</span>
+            <span className={LABEL}>Aralıq ±{span}</span>
             <input
               type="range"
               min={1}

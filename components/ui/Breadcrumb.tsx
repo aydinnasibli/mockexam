@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { MONO_LABEL } from '@/components/ui/type-styles';
 import type { Crumb } from '@/lib/shared/seo';
 
 /**
@@ -37,7 +36,7 @@ export default function Breadcrumb({ trail }: { trail: readonly Crumb[] }) {
 
           `role="list"`: Tailwind's preflight strips the list style, and Safari
           stops exposing an unstyled list as a list unless the role is stated. */}
-      <ol role="list" className={`${MONO_LABEL} shell flex items-center gap-2.5 py-3.25 text-ink-mute`}>
+      <ol role="list" className="shell flex flex-wrap items-center gap-2.5 py-3 text-[13px] font-semibold text-ink-soft">
         {trail.map((crumb, i) => {
           const isCurrent = i === trail.length - 1;
           return (

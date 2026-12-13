@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { MONO_LABEL } from '@/components/ui/type-styles';
 
 export default function CopyEmailButton({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
@@ -21,12 +20,9 @@ export default function CopyEmailButton({ email }: { email: string }) {
     <button
       type="button"
       onClick={copyEmail}
-      /* mt-2 + py-1.5 reproduces the old 14px gap while lifting the
-         hit box from 15px to 27px (WCAG 2.5.8); -mb-1.5 keeps the
-         space below unchanged. */
-      className={`${MONO_LABEL} mt-2 -mb-1.5 cursor-pointer py-1.5 text-ink-mute transition-colors duration-150 hover:text-ink`}
+      className="inline-flex min-h-11 cursor-pointer items-center self-start rounded-btn border border-rule px-4 text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2"
     >
-      {copied ? '✓ Kopyalandı' : 'Ünvanı kopyala'}
+      {copied ? 'Kopyalandı' : 'Ünvanı kopyala'}
     </button>
   );
 }

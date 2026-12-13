@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import { usePostHog } from '@posthog/react';
-import Button from '@/components/ui/Button';
+import Link from 'next/link';
+import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
 
 interface Props {
   error: Error & { digest?: string };
@@ -22,24 +23,16 @@ export default function GlobalError({ error, reset }: Props) {
   }, [error, posthog]);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-bg px-6">
-      <div className="max-w-md text-center">
-        <div className="font-mono text-label font-normal tracking-[0.16em] uppercase mb-5 text-ink-mute">
-          Xəta
-        </div>
-        <h1 className="font-display m-0 mb-3 text-heading leading-tight font-light tracking-[-0.03em] text-ink">
-          Xəta baş verdi
-        </h1>
-        <p className="m-0 mb-7 text-sm text-ink-soft">
+    <main className="flex min-h-dvh items-center bg-bg">
+      <div className="hero-enter shell flex flex-col items-start gap-4 py-20">
+        <span className="font-mono text-[15px] font-semibold text-error">Xəta</span>
+        <h1 className="m-0 text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.1] font-bold tracking-[-0.022em] text-ink">Xəta baş verdi</h1>
+        <p className="m-0 max-w-[60ch] text-lg text-ink-soft">
           Gözlənilməz bir problem yarandı. Zəhmət olmasa yenidən cəhd edin.
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button size="sm" onClick={reset}>
-            Yenidən cəhd et
-          </Button>
-          <Button variant="ghost" size="sm" href="/">
-            Ana səhifə
-          </Button>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" onClick={reset} className={BTN_PRIMARY_SM}>Yenidən cəhd et</button>
+          <Link href="/" className={BTN_SECONDARY_SM}>Ana səhifə</Link>
         </div>
       </div>
     </main>
