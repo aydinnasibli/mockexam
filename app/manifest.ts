@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Testcentre — Onlayn sınaq imtahanları',
     short_name: 'Testcentre',
     description:
-      'Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına real formatda hazırlaşın.',
+      'Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanlarına real formatda hazırlaşın.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

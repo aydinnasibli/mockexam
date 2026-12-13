@@ -46,13 +46,16 @@ interface Props {
   exams: PublicExam[];
   activeType?: string;
   /**
-   * On a type page with editorial copy, `TypeContent` supplies the h1, so the
-   * masthead heading steps down to a `<p>` at the same size.
+   * The page's h1. A type page passes its programme heading ("SAT sınaq
+   * imtahanları"), so the largest text on the page is also the h1 and names
+   * the programme. It used to print the generic register title here and set
+   * the real h1 two sections down at h2 size, which left every hub looking
+   * the same above the fold and its visual and document outlines disagreeing.
    */
-  demoteHeadline?: boolean;
+  headline?: string;
 }
 
-export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline = false }: Props) {
+export default function ExamsCatalog({ exams, activeType = 'all', headline = 'Sınaq imtahanları' }: Props) {
   const present = new Set(exams.map((e) => e.type));
 
   /*
@@ -73,15 +76,13 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
   const content = isAll ? undefined : examContent(activeType);
   const facts = content?.facts.slice(0, PANEL_FACTS) ?? [];
 
-  const Headline = demoteHeadline ? 'p' : 'h1';
-
   return (
     <>
       {/* ── MASTHEAD + programme tiles ── */}
       <section className="border-b border-rule">
         <div className="shell flex flex-col gap-8 py-12 lg:py-16">
           <FadeUp className="flex flex-col gap-4">
-            <Headline className={H1}>Sınaq imtahanları</Headline>
+            <h1 className={H1}>{headline}</h1>
             <p className={LEDE}>
               Əvvəl imtahanı seçin. Hər proqramın sınaqları rəsmi formatdadır və pulsuzdur.
             </p>

@@ -61,7 +61,7 @@ describe('sitemap lastmod', () => {
     expect(entry && Object.hasOwn(entry, 'lastModified')).toBe(false);
   });
 
-  it.each(['/about', '/contact', '/legal/terms', '/legal/privacy', '/legal/cookies', '/legal/refund'])(
+  it.each(['/about', '/contact', '/legal/terms', '/legal/privacy', '/legal/cookies'])(
     'makes no date claim for the static page %s',
     async (path) => {
       const entry = await entryFor(path);

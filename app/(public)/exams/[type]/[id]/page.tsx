@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { getActiveExamsForPrerender, getExamById, type PublicExam } from '@/lib/db/exams';
 import { getSampleQuestion } from '@/lib/db/questions';
 import {
-  BASE_URL, EXAM_TRAIL_ROOT, ORGANIZATION_REF, SITE_NAME, absoluteUrl, breadcrumbSchema,
+  EXAM_TRAIL_ROOT, ORGANIZATION_REF, SITE_NAME, absoluteUrl, breadcrumbSchema,
   clampDescription, entitySchema, jsonLd, pageMetadata, type Crumb,
 } from '@/lib/shared/seo';
 import Breadcrumb from '@/components/ui/Breadcrumb';
@@ -91,7 +91,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!exam || examPath(exam) !== `/exams/${type}/${id}`) return {};
 
   return pageMetadata({
-    title: exam.title,
+    // Paper titles are stored in English ("IELTS Academic — Practice Test 1");
+    // the suffix puts the Azerbaijani words people actually search for into
+    // the <title>, which is the strongest on-page signal a paper page has.
+    title: `${exam.title}: pulsuz onlayn sınaq`,
     description: examDescription(exam),
     path: examPath(exam),
     socialTitle: `${exam.title} — ${SITE_NAME}`,
@@ -227,55 +230,11 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
   const pageUrl = absoluteUrl(url);
 
   /*
-   * These pages sell a named product at a fixed price with instant delivery,
-   * which is exactly what Product/Offer describes — previously the only
-   * structured data here was a breadcrumb, so none of that was machine-readable.
-   * `priceValidUntil` is deliberately omitted: we have no scheduled price
-   * change, and a stale date reads as an expired offer.
-   *
-   * The seller is the organisation NODE, by `@id`, not a second anonymous
-   * organisation that happens to share its name. See `ORGANIZATION_REF`.
-   */
-  const productSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${pageUrl}#product`,
-    name: exam.title,
-    description,
-    category: `${examTypeLabel(exam.type)} sınaq imtahanı`,
-    brand: { '@type': 'Brand', name: SITE_NAME },
-    url: pageUrl,
-    /*
-     * The SITE card, not this paper's own.
-     *
-     * The per-paper card is a metadata-file route, and because this page sits
-     * in a route group its URL carries a hash suffix Next derives at build
-     * time (`getMetadataRouteSuffix`). Page code cannot know that suffix, and
-     * the obvious `${url}/opengraph-image` is a 404 — which is what this line
-     * used to emit. Reproducing Next's hashing here would be worse: it would
-     * work until the day the route moved, then break silently again. The
-     * site-wide card is a real 1200×630 image at a stable path, so Product
-     * keeps a resolvable `image` and the per-paper card still reaches every
-     * social platform through the `og:image` Next writes for us.
-     */
-    image: `${BASE_URL}/opengraph-image`,
-    sku: exam.id,
-    offers: {
-      '@type': 'Offer',
-      // Every paper is free for a signed-in account; see lib/shared/payments.ts.
-      price: 0,
-      priceCurrency: 'AZN',
-      availability: 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      url: pageUrl,
-      seller: ORGANIZATION_REF,
-    },
-  };
-
-  /*
-   * `Product` says this is a thing for sale; `Course` says what it actually is.
-   * Both belong on the page — an answer engine asked "IELTS sınaq imtahanı
-   * hardan tapa bilərəm" matches an educational program, not a SKU.
+   * A paper is marked up as a Course, and only as a Course. It used to carry a
+   * Product too, from when papers were sold; a free practice test is not a
+   * product, and Product markup without reviews or ratings only earns Search
+   * Console warnings. An answer engine asked "IELTS sınaq imtahanı hardan tapa
+   * bilərəm" matches an educational program, not a SKU.
    *
    * Not for a rich result: Google retired Course Info in 2025. The markup stays
    * because it is still the most exact machine-readable statement of what the
@@ -323,10 +282,6 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema(trail)) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }}
       />
       <script
         type="application/ld+json"

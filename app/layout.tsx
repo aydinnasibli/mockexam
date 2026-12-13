@@ -91,7 +91,7 @@ export const metadata: Metadata = {
     template: '%s — Testcentre',
     default: 'Testcentre — Azərbaycanın onlayn sınaq imtahanı platforması',
   },
-  description: 'IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
+  description: 'IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
   // NOTE: deliberately no `alternates.canonical` here. Metadata is inherited by
   // every segment that doesn't override it, so a canonical on the root layout
   // silently points new pages at the homepage and folds them out of the index.
@@ -102,12 +102,12 @@ export const metadata: Metadata = {
     url: BASE_URL,
     siteName: 'Testcentre',
     title: 'Testcentre — Azərbaycanın onlayn sınaq imtahanı platforması',
-    description: 'IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
+    description: 'IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Testcentre — Azərbaycanın onlayn sınaq imtahanı platforması',
-    description: 'IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
+    description: 'IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
   },
   robots: {
     index: true,
@@ -170,7 +170,7 @@ const organizationSchema = {
   },
   image: `${BASE_URL}/opengraph-image`,
   description:
-    'Azərbaycanın onlayn sınaq imtahanı platforması: IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanları üçün real formatda pulsuz sınaqlar.',
+    'Azərbaycanın onlayn sınaq imtahanı platforması: IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanları üçün real formatda pulsuz sınaqlar.',
   email: 'info@testcentre.az',
   sameAs: SAME_AS,
   knowsAbout: CONTENT_TYPES.map((type) => entitySchema(EXAM_CONTENT[type]!.entity)),

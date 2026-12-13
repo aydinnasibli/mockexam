@@ -3,6 +3,16 @@
 @plugin "@tailwindcss/forms";
 
 @theme {
+  /* ── Page width ─────────────────────────────────────────
+     content: the column every page centres on (see `shell`). 90rem fills a
+       1366 laptop edge to edge; it widens to 100rem on 1920+ monitors (below)
+       so large screens do not show a narrow strip between empty margins.
+     measure: the reading width for running text, whatever the column does.
+     gutter: side padding, growing with the viewport instead of in one step. */
+  --container-content: 90rem;
+  --container-measure: 44rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
+
   /* ── New design system (user-facing pages) ──────────── */
   /* Surfaces */
   --color-bg:        #FAFAF6;
@@ -125,15 +135,16 @@
    Applied at the inner element, never on <main>: full-bleed sections carry the
    background and rules, and the shell centres the content inside them. */
 
-/* The 80rem column every public page centres on. Was `mx-auto w-full max-w-320
-   px-6 lg:px-10` repeated at 25 call sites; max-w-320 resolved to the same
-   80rem as the stock max-w-7xl. */
+/* The column every page centres on, sized by the tokens at the top of
+   @theme. Was `mx-auto w-full max-w-320 px-6 lg:px-10` repeated at 25 call
+   sites, then the stock 80rem max-w-7xl, which left 1920 and 2560 screens with
+   content in a strip between wide empty margins. */
 @utility shell {
   width: 100%;
-  max-width: var(--container-7xl);
+  max-width: var(--container-content);
   margin-inline: auto;
-  padding-inline: --spacing(6);
-  @media (width >= 64rem) { padding-inline: --spacing(10); }
+  padding-inline: var(--spacing-gutter);
+  @media (width >= 120rem) { max-width: 100rem; }
 }
 
 

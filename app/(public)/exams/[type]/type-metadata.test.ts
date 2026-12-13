@@ -20,6 +20,16 @@ vi.mock('@/lib/db/exams', () => ({
   getActiveExamsForPrerender: vi.fn(),
   getExamById: vi.fn(async () => null),
 }));
+/*
+ * GRE is the fixture for "a public type with papers and no copy". It is hidden
+ * from the public site for now, which would 404 it before the branch under
+ * test is reached, so it is treated as public here. Every type that is public
+ * today has copy, and the guard below is for the next one that will not.
+ */
+vi.mock('@/lib/domain/exam-types', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/domain/exam-types')>();
+  return { ...actual, isPublicExamType: (type: string) => type === 'gre' || actual.isPublicExamType(type) };
+});
 // Rendering is not under test here, and both pull in client components.
 vi.mock('../ExamsCatalog', () => ({ default: () => null }));
 vi.mock('./TypeContent', () => ({ default: () => null }));

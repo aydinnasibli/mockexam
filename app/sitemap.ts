@@ -103,6 +103,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/legal/terms'),
     entry('/legal/privacy'),
     entry('/legal/cookies'),
-    entry('/legal/refund'),
   ];
 }

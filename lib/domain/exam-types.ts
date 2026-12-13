@@ -48,7 +48,7 @@ export function isExamType(value: unknown): value is ExamType {
  * Exam types the public site does not offer right now.
  *
  * Test Centre currently focuses on language exams (IELTS, TOEFL, General
- * English) and global tests (SAT, GRE). Papers of these types stay in the
+ * English) and global tests (SAT). GRE is paused too. Papers of these types stay in the
  * database and in the admin panel, but every public surface hides them:
  * catalog, home page, footer, sitemap, llms.txt, type hubs and paper pages.
  * Students can no longer start them, except a paper they bought before.
@@ -56,7 +56,7 @@ export function isExamType(value: unknown): value is ExamType {
  * Remove a type from this list to bring it back; its editorial copy in
  * `exam-content.ts` is kept.
  */
-export const HIDDEN_EXAM_TYPES: readonly ExamType[] = ['dim', 'masters', 'driving'];
+export const HIDDEN_EXAM_TYPES: readonly ExamType[] = ['dim', 'masters', 'driving', 'gre'];
 
 /** True when the public site offers this type. */
 export function isPublicExamType(type: string): boolean {

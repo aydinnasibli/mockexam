@@ -19,11 +19,11 @@ Bu Məxfilik Siyasəti 11 may 2010-cu il tarixli "Fərdi məlumatlar haqqında" 
   {
     id: 'data-collected',
     title: 'Toplanan fərdi məlumatlar',
-    content: `Hesab məlumatları: ad, soyad, e-poçt ünvanı, profil şəkli. Bu məlumatlar qeydiyyat zamanı Clerk autentifikasiya xidməti vasitəsilə toplanır; hesabın idarə edilməsi və ödənişlərlə bağlı dəstək üçün onların surəti bizim verilənlər bazamızda da saxlanılır. Qeydiyyatdan üçüncü tərəf hesabı (məsələn, Google) ilə keçdikdə bu məlumatlar həmin xidmətdən alınır.
+    content: `Hesab məlumatları: ad, soyad, e-poçt ünvanı, profil şəkli. Bu məlumatlar qeydiyyat zamanı Clerk autentifikasiya xidməti vasitəsilə toplanır; hesabın idarə edilməsi və dəstək üçün onların surəti bizim verilənlər bazamızda da saxlanılır. Qeydiyyatdan üçüncü tərəf hesabı (məsələn, Google) ilə keçdikdə bu məlumatlar həmin xidmətdən alınır.
 
 İstifadə məlumatları: hansı sınaqları keçdiyiniz, cavablarınız (o cümlədən yazı tapşırıqlarının mətni), hər suala sərf olunan vaxt, bölmələr üzrə nəticələriniz, həmçinin parametrlərdə qeyd etdiyiniz hədəf imtahan və tarix.
 
-Ödəniş məlumatları: məbləğ, ödəniş statusu, tarix və əməliyyat nömrəsi. Kart rekvizitləri bizdə saxlanılmır — ödənişlər Epoint ödəniş sistemi vasitəsilə, 3D Secure protokolu ilə təhlükəsiz şəkildə emal edilir.
+Ödəniş məlumatları: platforma hazırda ödəniş qəbul etmir. Əvvəllər ödəniş etmiş istifadəçilər üçün həmin ödənişlərin məbləği, statusu, tarixi və əməliyyat nömrəsi saxlanılır. Kart rekvizitləri heç vaxt bizdə saxlanılmayıb.
 
 İmtahan sessiyası məlumatları: sessiyanın başlanğıc vaxtı, cavabların qaralaması və dinlənilmiş audio yazılarının qeydi.
 
@@ -40,7 +40,6 @@ Xidmət məktubları: qeydiyyatdan sonra xoş gəldiniz məktubu və hər sına�
 
 — Xidmətin göstərilməsi: hesabın idarə olunması, sınaqların keçirilməsi, nəticələrin saxlanması və proqresin izlənməsi.
 — Yazı tapşırıqlarının qiymətləndirilməsi: esse mətninin süni intellekt vasitəsilə yoxlanılması.
-— Ödənişlərin emalı: satın alma əməliyyatlarının tamamlanması və ödənişlə bağlı müraciətlərin araşdırılması.
 — Təhlükəsizlik: sui-istifadənin, bot fəaliyyətinin və icazəsiz girişin qarşısının alınması.
 — Texniki dəstək və inkişaf: xətaların aşkar edilməsi və platformadan istifadə statistikası.
 — Kommunikasiya: hesabınız və müraciətlərinizlə bağlı cavablar və vacib bildirişlər.
@@ -52,9 +51,9 @@ Fərdi məlumatlarınız satılmır və reklam məqsədi ilə üçüncü şəxsl
     title: 'Emalın hüquqi əsası',
     content: `"Fərdi məlumatlar haqqında" Qanunun 9-cu maddəsinə uyğun olaraq fərdi məlumatlarınız aşağıdakı hüquqi əsaslarla emal edilir:
 
-— Müqavilənin icrası: hesabın yaradılması, sınaqların keçirilməsi, yazı tapşırıqlarının qiymətləndirilməsi, nəticələrin saxlanması və ödəniş əməliyyatları Sizinlə bağlanan xidmət müqaviləsinin icrasına əsaslanır.
+— Müqavilənin icrası: hesabın yaradılması, sınaqların keçirilməsi, yazı tapşırıqlarının qiymətləndirilməsi, nəticələrin saxlanması Sizinlə bağlanan xidmət müqaviləsinin icrasına əsaslanır.
 — Qanuni maraq: platformanın təhlükəsizliyi, sui-istifadənin qarşısının alınması, texniki xətaların izlənməsi və psevdonim istifadə statistikası (PostHog) qanuni maraqlar əsasında həyata keçirilir.
-— Hüquqi öhdəlik: ödəniş qeydlərinin vergi və mühasibat qanunvericiliyinə uyğun saxlanılması.
+— Hüquqi öhdəlik: əvvəllər edilmiş ödənişlərin qeydlərinin vergi və mühasibat qanunvericiliyinə uyğun saxlanılması.
 — Razılıq: marketinq bildirişləri yalnız ayrıca razılığınız olduqda göndərilir.`,
   },
   {
@@ -64,7 +63,6 @@ Fərdi məlumatlarınız satılmır və reklam məqsədi ilə üçüncü şəxsl
 
 Clerk, Inc. — istifadəçi autentifikasiyası və hesab idarəsi.
 Cloudflare, Inc. — qeydiyyat və giriş zamanı bot fəaliyyətinə qarşı yoxlama (Clerk vasitəsilə).
-Epoint ("Global Innovations" MMC) — kart ödənişlərinin qəbulu və emalı.
 Neon, LLC (Databricks) — verilənlər bazasının yerləşdirilməsi. Verilənlər bazası Avropa İttifaqında (Almaniya, Frankfurt) yerləşir.
 Vercel, Inc. — tətbiqin yerləşdirilməsi, məzmun çatdırılması şəbəkəsi (CDN) və sınaq materiallarının (audio, şəkil) saxlanması.
 OpenAI, L.L.C. — yazı (writing) tapşırıqlarının süni intellekt əsaslı qiymətləndirilməsi. OpenAI-yə yalnız tapşırığın mətni, qiymətləndirmə meyarları və yazdığınız cavab göndərilir — adınız, e-poçt ünvanınız və ya hesab identifikatorunuz göndərilmir. Bu mətn OpenAI tərəfindən model təliminə istifadə edilmir.
@@ -79,8 +77,6 @@ Hər bir alt-emalçı öz fəaliyyəti çərçivəsində fərdi məlumatların m
     title: 'Beynəlxalq məlumat ötürülməsi',
     content: `Alt-emalçılarımız Azərbaycan Respublikasının hüdudlarından kənarda yerləşir. Verilənlər bazası (Neon) və PostHog məlumatları Avropa İttifaqında (Almaniya) saxlayır. Clerk, Cloudflare, Vercel, OpenAI, Upstash və Resend ABŞ şirkətləridir və məlumatları ABŞ-da və ya digər ölkələrdəki serverlərdə emal edə bilər. Fərdi məlumatlarınız həmin şirkətlərin serverlərinə ötürülür və orada saxlanılır.
 
-Ödəniş əməliyyatları isə Azərbaycan Respublikası ərazisində fəaliyyət göstərən Epoint vasitəsilə yerli olaraq emal olunur və sərhədaşırı ötürülməyə məruz qalmır.
-
 Ötürülmə zamanı hər bir alt-emalçının öz məxfilik siyasəti və müştəri məlumatlarının mühafizəsinə dair müqavilə öhdəlikləri tətbiq edilir.
 
 Beynəlxalq ötürülmə ilə bağlı suallarınız üçün: info@testcentre.az`,
@@ -91,7 +87,7 @@ Beynəlxalq ötürülmə ilə bağlı suallarınız üçün: info@testcentre.az`
     content: `Hesab və təhsil məlumatları (profil, sınaq nəticələri, cavablar, parametrlər): hesab aktiv olduğu müddətdə.
 İmtahan sessiyası məlumatları: 7 (yeddi) gün — müddətin sonunda avtomatik silinir.
 Dinlənilmiş audio qeydləri: 24 (iyirmi dörd) saat — müddətin sonunda avtomatik silinir.
-Ödəniş qeydləri: vergi və mühasibat qanunvericiliyinə uyğun olaraq 5 (beş) il saxlanılır.
+Əvvəllər edilmiş ödənişlərin qeydləri: vergi və mühasibat qanunvericiliyinə uyğun olaraq 5 (beş) il saxlanılır.
 Sorğu tezliyi sayğacları: bir neçə dəqiqə.
 Əlaqə formu mesajları: müraciətin cavablandırılması və sonrakı yazışma üçün lazım olan müddətdə.
 
@@ -107,7 +103,6 @@ Hesabınızı silmək üçün info@testcentre.az ünvanına müraciət edin.`,
 — Bütün məlumat ötürülmələri TLS/HTTPS protokolu vasitəsilə şifrələnir.
 — Verilənlər bazası Neon infrastrukturunda saxlanılır və disk səviyyəsində şifrələnir.
 — İstifadəçi autentifikasiyası Clerk tərəfindən idarə edilir; istifadəçi şifrələri bizim sistemlərimizdə saxlanılmır.
-— Kart rekvizitləri yalnız Epoint tərəfindən emal edilir və bizim sistemlərimizə daxil olmur.
 — Analitika hadisələrinə və xəta hesabatlarına e-poçt ünvanı göndərilmir; sessiya təkrarlarında daxil etdiyiniz bütün məlumatlar və imtahan məzmunu gizlədilir.
 — Daxili sistemlərə giriş hüququ "minimum imtiyaz" prinsipinə uyğun məhdudlaşdırılır.
 
@@ -153,7 +148,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Məxfilik Siyasəti"
-      updated="15 sentyabr 2026"
+      updated="14 dekabr 2026"
       intro="Bu siyasət hansı fərdi məlumatları topladığımızı, nə məqsədlə emal etdiyimizi və məlumat subyekti kimi hansı hüquqlara malik olduğunuzu izah edir. Platformadan istifadə etməklə bu siyasəti qəbul etmiş sayılırsınız."
       toc={sections}
     >

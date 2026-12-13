@@ -64,7 +64,6 @@ const COLUMNS: Array<{ id: string; title: string; links: FooterLink[] }> = [
       { label: "İstifadə şərtləri", href: "/legal/terms" },
       { label: "Məxfilik", href: "/legal/privacy" },
       { label: "Cookie", href: "/legal/cookies" },
-      { label: "Geri qaytarma", href: "/legal/refund" },
     ],
   },
 ];

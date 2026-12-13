@@ -101,10 +101,10 @@ export default function CookieNotice() {
             <button
               onClick={dismiss}
               aria-label="Bildirişi bağla"
-              /* p-1.5, not p-1: the 15px glyph plus 4px padding gave a 23px
-                 target, 1px under the WCAG 2.5.8 minimum. The inset drops by
-                 the same 2px, so the ✕ sits exactly where it did. */
-              className="absolute top-2.5 right-2.5 rounded-btn p-1.5 text-ink-mute transition-colors hover:bg-surface-2"
+              /* A 44px target (size-11), not the 27px it was: this is a
+                 thumb-sized control on a phone. The inset is cut so the ✕
+                 keeps its centre, about 24px in from the corner. */
+              className="absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-btn text-ink-mute transition-colors hover:bg-surface-2"
             >
               <X size={15} aria-hidden="true" />
             </button>

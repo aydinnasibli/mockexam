@@ -1,11 +1,10 @@
 /**
  * VALIDATION — the structured data a paper page actually renders.
  *
- * A paper is marked up twice, as the thing sold (Product) and as what it is
- * (Course). What this pins is that both hang off the site's ONE organisation
- * node, and that the Course is about the same exam entity as the paper's hub.
- * Before the shared `@id`, each page minted its own anonymous organisation for
- * `seller` and `provider`, and nothing about that looked broken.
+ * A paper is marked up as a Course. What this pins is that it hangs off the
+ * site's ONE organisation node, and that it is about the same exam entity as
+ * the paper's hub. Before the shared `@id`, each page minted its own anonymous
+ * organisation for `provider`, and nothing about that looked broken.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
@@ -75,10 +74,10 @@ const byType = (schemas: Schema[], type: string) => schemas.find((s) => s['@type
 beforeEach(() => vi.clearAllMocks());
 
 describe('paper structured data', () => {
-  it('sells the paper as the site organisation, by id', async () => {
-    const product = byType(await schemasFor(exam()), 'Product');
-    expect(product.offers).toMatchObject({ seller: { '@id': ORGANIZATION_ID } });
-    expect(product['@id']).toBe(`${BASE_URL}/exams/ielts/ielts-academic-1#product`);
+  it('marks a free paper up as a Course, not a Product', async () => {
+    const schemas = await schemasFor(exam());
+    expect(schemas.some((s) => s['@type'] === 'Product')).toBe(false);
+    expect(byType(schemas, 'Course')['@id']).toBe(`${BASE_URL}/exams/ielts/ielts-academic-1#course`);
   });
 
   it('names the same organisation as the course provider', async () => {

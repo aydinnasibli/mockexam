@@ -113,6 +113,10 @@ describe('redirects', () => {
     expect((await redirectFor('/apiary/'))?.destination).toBe(TRAILING_SLASH);
   });
 
+  it('sends the retired refund policy to the terms', async () => {
+    expect((await redirectFor('/legal/refund'))?.destination).toBe('/legal/terms');
+  });
+
   it('sends a legacy filter URL straight to its hub, not via the slash rule', async () => {
     expect((await redirectFor('/exams/?type=sat'))?.destination).toBe('/exams/sat');
     expect((await redirectFor('/exams?type=general_english'))?.destination).toBe('/exams/english-level');

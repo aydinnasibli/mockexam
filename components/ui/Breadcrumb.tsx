@@ -52,7 +52,7 @@ export default function Breadcrumb({ trail }: { trail: readonly Crumb[] }) {
               ) : (
                 <Link
                   href={crumb.path}
-                  className="-mx-1 -my-2 px-1 py-2 transition-colors hover:text-ink"
+                  className="-mx-1 -my-2.5 inline-flex min-h-11 items-center px-1 transition-colors hover:text-ink"
                 >
                   {crumb.short ?? crumb.name}
                 </Link>

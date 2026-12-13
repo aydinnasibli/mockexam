@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: HOME_TITLE,
     description:
-      'IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
+      'IELTS, TOEFL, SAT və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
     path: '/',
     socialTitle: HOME_SOCIAL_TITLE,
   }),
@@ -83,7 +83,6 @@ const SCALE_NOTE: Record<string, string> = {
 const UPCOMING_NOTE: Record<string, string> = {
   sat:   'Digital SAT Reading & Writing və Math bölmələri',
   toefl: 'TOEFL iBT tam formatlı sınaq imtahanı',
-  gre:   'Verbal, Quantitative və Analytical Writing',
 };
 
 export default async function Page() {

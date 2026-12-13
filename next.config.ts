@@ -201,6 +201,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       /*
+       * The refund policy was retired with payments: every paper is free, and
+       * the terms now carry the one clause it still needed (questions about a
+       * payment made before checkout closed). Old links land on the terms.
+       */
+      { source: '/legal/refund', destination: '/legal/terms', permanent: true },
+      /*
        * `/exams/` → `/exams`: Next's own trailing-slash redirect, minus `/relay`.
        *
        * `skipTrailingSlashRedirect` above turns Next's rule off for the WHOLE

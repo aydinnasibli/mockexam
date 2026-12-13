@@ -225,13 +225,9 @@ export default async function ExamTypePage({ params }: Props) {
         links: every tab lands here, on a page that looks like the one it left.
       */}
       <Breadcrumb trail={trail} />
-      {/*
-        `demoteHeadline` tracks `content` exactly, because `TypeContent` is what
-        supplies the h1 in its place. A type with papers but no copy yet renders
-        no editorial block, so the masthead keeps the heading rather than
-        leaving the page without one.
-      */}
-      <ExamsCatalog exams={exams} activeType={type} demoteHeadline={Boolean(content)} />
+      {/* The masthead carries the h1. A type with papers but no copy yet falls
+          back to the register title rather than leaving the page without one. */}
+      <ExamsCatalog exams={exams} activeType={type} headline={content?.h1} />
       {content && <TypeContent content={content} />}
     </>
   );

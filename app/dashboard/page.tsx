@@ -5,6 +5,7 @@ import { getUserSettings } from '@/lib/actions/settings';
 import { formatOverallScore } from '@/lib/domain/scoring';
 import { ownedExamIds } from '@/lib/db/entitlements';
 import { reconcilePurchase } from '@/lib/payments/reconcile';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 import { captureException } from '@/lib/infra/observability';
 import type { MyExamRow } from './MyExamsList';
 import DashboardOverview from './DashboardOverview';
@@ -48,8 +49,10 @@ export default async function DashboardPage({
   // The bank redirects here on success (?purchased=<examId>). If the webhook
   // hasn't landed yet, reconcile against Epoint's get-status so the buyer gets
   // access immediately instead of staring at a page that doesn't show the exam.
+  // Parked with the rest of checkout: while payments are off nothing redirects
+  // here with the param, and a hand-typed one must not reach Epoint's API.
   const { purchased } = await searchParams;
-  if (purchased) {
+  if (PAYMENTS_ENABLED && purchased) {
     // Never let a reconcile hiccup break the dashboard render — but report it.
     // A buyer who lands here without access is a support ticket, and swallowing
     // the cause silently is how it stays unexplained.

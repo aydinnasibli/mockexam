@@ -95,7 +95,7 @@ export default function CookiesPage() {
   return (
     <LegalPage
       title="Cookie Siyasəti"
-      updated="15 sentyabr 2026"
+      updated="14 dekabr 2026"
       intro="Bu siyasət platformanın cookie fayllarından və brauzerin lokal yaddaşından necə istifadə etdiyini, nə saxlandığını və nə qədər müddətə saxlandığını izah edir."
       toc={TOC}
     >
@@ -164,8 +164,8 @@ export default function CookiesPage() {
 
             <LegalSection id="bolme-5" n={5} title="Üçüncü tərəf cookie-ləri">
               <p className="text-base leading-[1.75]">
-                Ödəniş prosesi zamanı Epoint-in təhlükəsiz ödəniş səhifəsi 3D Secure autentifikasiyası üçün öz texniki cookie-lərini yerləşdirə bilər.
-                Bu cookie-lər Epoint-in məxfilik siyasəti çərçivəsindədir və bizim nəzarətimizdən kənardır.
+                Saytda reklam və ya üçüncü tərəf izləmə cookie-ləri yoxdur. Yuxarıda sadalanan Clerk və Cloudflare
+                cookie-lərindən başqa heç bir üçüncü tərəf cookie yerləşdirmir.
               </p>
             </LegalSection>
 

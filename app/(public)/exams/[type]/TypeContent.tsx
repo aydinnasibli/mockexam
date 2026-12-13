@@ -29,11 +29,9 @@ export default function TypeContent({ content }: { content: ExamTypeContent }) {
       <section id="haqqinda" className={`${SECTION} scroll-mt-20`}>
         <div className="shell grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
           <Reveal className="flex flex-col gap-5 lg:col-span-7">
-            {/* The page's h1, and the only one: the register's masthead above
-                steps down to a `<p>` whenever this block renders (see
-                `demoteHeadline` in `ExamsCatalog`), so the document is titled
-                by the programme. */}
-            <h1 className={H2}>{content.h1}</h1>
+            {/* The h1 ("SAT sınaq imtahanları") is the catalog masthead above;
+                this section is the programme's description under it. */}
+            <h2 className={H2}>{content.shortLabel} haqqında</h2>
             {content.intro.map((para) => (
               <p key={para.slice(0, 40)} className="m-0 max-w-[65ch] text-lg leading-[1.6] text-ink-soft">
                 {para}

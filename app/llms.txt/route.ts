@@ -45,7 +45,7 @@ export async function GET() {
 
   const body = `# Testcentre
 
-> Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT, GRE və
+> Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT və
 > ingilis dili səviyyə imtahanları üçün rəsmi formata uyğun
 > onlayn sınaq imtahanları. Hər sınaq vaxt limitli modullarla
 > işləyir, nəticə rəsmi çevirmə cədvəli ilə hesablanır və hər sual üçün izahat

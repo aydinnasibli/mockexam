@@ -19,7 +19,7 @@ Bu şərtlər Azərbaycan Respublikasının Mülki Məcəlləsinə, "İstehlakç
   {
     id: 'service',
     title: 'Xidmətin təsviri',
-    content: `Testcentre SAT, IELTS, TOEFL və GRE imtahanlarına, həmçinin ingilis dili səviyyəsinin (CEFR) müəyyənləşdirilməsinə hazırlıq üçün rəqəmsal sınaq platformasıdır. Xidmətlər arasında:
+    content: `Testcentre SAT, IELTS və TOEFL imtahanlarına, həmçinin ingilis dili səviyyəsinin (CEFR) müəyyənləşdirilməsinə hazırlıq üçün rəqəmsal sınaq platformasıdır. Xidmətlər arasında:
 
 — Vaxt limitli, modullara bölünmüş sınaq sessiyaları
 — Yazı (writing) tapşırıqlarının süni intellekt əsaslı qiymətləndirilməsi
@@ -40,30 +40,16 @@ Xidmətlərin fasiləsiz mövcudluğuna zəmanət verilmir; texniki baxım işl�
 
 Bir şəxs yalnız bir hesab aça bilər. Hesabı başqa şəxsə vermək, satmaq, icarəyə vermək və ya ötürmək qadağandır.
 
-Hesabınızı silmək istədikdə info@testcentre.az ünvanına müraciət edin. Hesab silindikdə sınaq nəticələriniz, cavablarınız və parametrləriniz dərhal silinir, satın alınmış imtahanlara giriş də itirilir; bu əməliyyat geri qaytarıla bilməz. Ona görə silinmədən əvvəl aktiv imtahan girişlərindən istifadə etməyi tövsiyə edirik. Ödəniş qeydləri qanunvericiliyə uyğun olaraq saxlanılır — ətraflı məlumat Məxfilik Siyasətinin "Saxlanma müddətləri" bəndindədir.`,
+Hesabınızı silmək istədikdə info@testcentre.az ünvanına müraciət edin. Hesab silindikdə sınaq nəticələriniz, cavablarınız və parametrləriniz dərhal silinir; bu əməliyyat geri qaytarıla bilməz. Əvvəllər edilmiş ödənişlərin qeydləri qanunvericiliyə uyğun olaraq saxlanılır — ətraflı məlumat Məxfilik Siyasətinin "Saxlanma müddətləri" bəndindədir.`,
   },
   {
-    id: 'payments',
-    title: 'Ödəniş şərtləri',
-    content: `Ödənişli xidmətlər Epoint ödəniş sistemi vasitəsilə, 3D Secure protokolu ilə təhlükəsiz şəkildə emal edilir. Xidmətin satıcısı və qanuni təchizatçısı Məxfilik Siyasətinin "Məlumat nəzarətçisi" bölməsində göstərilən şəxsdir; vergi və ƏDV öhdəlikləri Azərbaycan Respublikasının qanunvericiliyinə uyğun olaraq həyata keçirilir.
+    id: 'fees',
+    title: 'Ödənişsiz xidmət',
+    content: `Platformadakı bütün sınaq imtahanları pulsuzdur. Başlamaq üçün yalnız hesab yaratmaq tələb olunur; kart məlumatı istənilmir, gizli ödəniş və ya avtomatik yenilənən abunəlik yoxdur.
 
-Qiymətlər platformada göstərildiyi kimi tətbiq edilir. Gizli ödəniş, avtomatik yenilənən abunəlik və ya tələ xarakterli qiymətləndirmə yoxdur — hər alış ayrıca və könüllüdür.
+Gələcəkdə ödənişli xidmət əlavə edilərsə, bu barədə qeydiyyatda olan e-poçt ünvanınıza əvvəlcədən bildiriş göndəriləcək və ödənişli xidmətlər yalnız Sizin ayrıca razılığınızla təqdim ediləcək.
 
-Uğurlu ödənişdən dərhal sonra müvafiq imtahana giriş açılır.`,
-  },
-  {
-    id: 'digital-content',
-    title: 'Rəqəmsal xidmətin çatdırılması',
-    content: `Ödəniş tamamlandığı anda rəqəmsal xidmət (imtahana giriş) dərhal başlayır. Satın alma əməliyyatını tamamlamaqla İstifadəçi xidmətin dərhal icrasına açıq razılıq verir.
-
-"İstehlakçıların hüquqlarının müdafiəsi haqqında" Qanunun müvafiq müddəaları çərçivəsində — İstifadəçi xidmətin dərhal icrasına razılıq verdiyi üçün — ümumi qaydada nəzərdə tutulan imtina müddəti tətbiq edilmir.
-
-Hər imtahan səhifəsində satın almadan əvvəl imtahanın strukturu, sual sayı, müddəti və modulları göstərilir.`,
-  },
-  {
-    id: 'refund',
-    title: 'Geri qaytarma',
-    content: `Geri qaytarma şərtləri üçün Geri Qaytarma Siyasətimizə baxın.`,
+Əvvəllər edilmiş ödənişlə bağlı hər hansı sualınız varsa, ödəniş əməliyyatının nömrəsini qeyd edərək info@testcentre.az ünvanına yazın; müraciətə 24 saat ərzində cavab verilir.`,
   },
   {
     id: 'ip',
@@ -103,7 +89,7 @@ Xidmətin tamamilə dayandırılması halında istifadəçilərə ən azı 30 (o
     title: 'Məsuliyyətin məhdudlaşdırılması',
     content: `Testcentre platforma xidmətlərini "olduğu kimi" (as-is) təqdim edir. Texniki nasazlıqlar, xidmətin müvəqqəti mövcud olmaması və məlumat itkisi hallarında dolayı zərərlər üçün məsuliyyət daşınmır.
 
-Testcentre-nin hər hansı iddia üzrə məsuliyyətinin ümumi həddi İstifadəçinin ödədiyi məbləği keçmir.`,
+Xidmət pulsuz göstərildiyindən, qanunvericiliyin icazə verdiyi həddə Testcentre İstifadəçi qarşısında birbaşa və ya dolayı zərərlərə görə maddi məsuliyyət daşımır.`,
   },
   {
     id: 'disclaimer',
@@ -115,14 +101,14 @@ Testcentre imtahan nəticəsinin konkret hədəfə çatacağına zəmanət vermi
   {
     id: 'force-majeure',
     title: 'Fors-major',
-    content: `Testcentre-nin ağlabatan nəzarəti xaricindəki hadisələr — internet infrastrukturunun dayanması, elektrik kəsilməsi, təbii fəlakətlər, hökumət aktları, kiber hücumlar, üçüncü tərəf xidmətlərinin (Clerk, Vercel, Neon, Epoint) nasazlıqları — nəticəsindən yaranan gecikmələr və ya xidmətin mövcud olmaması üçün məsuliyyət daşınmır.`,
+    content: `Testcentre-nin ağlabatan nəzarəti xaricindəki hadisələr — internet infrastrukturunun dayanması, elektrik kəsilməsi, təbii fəlakətlər, hökumət aktları, kiber hücumlar, üçüncü tərəf xidmətlərinin (Clerk, Vercel, Neon, OpenAI) nasazlıqları — nəticəsindən yaranan gecikmələr və ya xidmətin mövcud olmaması üçün məsuliyyət daşınmır.`,
   },
   {
     id: 'general',
     title: 'Ümumi müddəalar',
     content: `Müddəaların ayrılıqlığı: Bu şərtlərin hər hansı müddəası tətbiq edilən qanunvericiliyə görə qüvvəsiz hesab edildikdə, yalnız həmin müddəa şərtlərdən ayrılır; qalan müddəalar tam qüvvədə qalır.
 
-Tam müqavilə: Bu İstifadə Şərtləri, Məxfilik Siyasəti, Cookie Siyasəti və Geri Qaytarma Siyasəti birlikdə tərəflər arasındakı tam müqaviləni təşkil edir.
+Tam müqavilə: Bu İstifadə Şərtləri, Məxfilik Siyasəti və Cookie Siyasəti birlikdə tərəflər arasındakı tam müqaviləni təşkil edir.
 
 Hüquqdan imtinasızlıq: Testcentre-nin hər hansı hüququ bir dəfə tətbiq etməməsi həmin hüquqdan daimi imtina sayılmır.`,
   },
@@ -149,7 +135,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="İstifadə Şərtləri"
-      updated="15 sentyabr 2026"
+      updated="14 dekabr 2026"
       intro="Bu şərtlər Testcentre platformasından istifadə qaydalarını müəyyən edir. Platformaya daxil olmaqla bu şərtləri qəbul etmiş sayılırsınız."
       toc={sections}
     >
