@@ -36,7 +36,7 @@ vi.mock('@/lib/infra/observability', () => ({
 }));
 
 const { db, resetDb, seedExam, seedUser } = await import('@/test/pg');
-const { examSessions, playedAudio, purchases } = await import('@/lib/db/schema');
+const { examSessions, exams, playedAudio, purchases } = await import('@/lib/db/schema');
 const { markAudioPlayed, checkAudioPlayed } = await import('@/lib/actions/audio');
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -135,9 +135,12 @@ describe('single-play listening claim', () => {
     expect(await db.select().from(playedAudio)).toHaveLength(0);
   });
 
-  it('refuses to claim for an exam the user has not bought', async () => {
+  it('refuses to claim for an exam the user cannot open', async () => {
     await startSession();
+    // Free papers are open to everyone while active; an inactive paper is
+    // open only to someone who bought it before payments were switched off.
     await db.delete(purchases).where(eq(purchases.userId, USER));
+    await db.update(exams).set({ isActive: false }).where(eq(exams.id, EXAM));
     const result = await markAudioPlayed(EXAM, TRACK);
     expect('error' in result).toBe(true);
   });

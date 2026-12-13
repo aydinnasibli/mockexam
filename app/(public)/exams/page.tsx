@@ -32,7 +32,7 @@ export const revalidate = 3600;
  */
 const TITLE = 'Sınaq imtahanları kataloqu';
 const DESCRIPTION =
-  'Bütün onlayn sınaq imtahanları bir səhifədə: dil, qəbul, magistratura, sürücülük və digər imtahanlar. Hər sınağın qiyməti, sual sayı və müddəti.';
+  'Bütün onlayn sınaq imtahanları bir səhifədə: IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə testləri. Hər sınağın sual sayı və müddəti; hamısı pulsuzdur.';
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,

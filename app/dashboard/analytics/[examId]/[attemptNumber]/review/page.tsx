@@ -7,6 +7,13 @@ import { getExamByIdAdmin } from '@/lib/db/exams';
 import { getExamQuestionsForReview } from '@/lib/actions/questions';
 import ReviewClient from './ReviewClient';
 
+/**
+ * Server Actions on this page grade essays with OpenAI (and, on submit, in the
+ * background via `after()`), which can take well over the default limit.
+ * See `WRITING_CLAIM_TTL_MS` in lib/actions/results.ts.
+ */
+export const maxDuration = 300;
+
 interface Props {
   params: Promise<{ examId: string; attemptNumber: string }>;
 }

@@ -31,7 +31,7 @@ vi.mock('next/navigation', () => ({
 
 const { default: ExamTypePage } = await import('./page');
 const { getActiveExamsForPrerender, getExamById } = await import('@/lib/db/exams');
-const { EXAM_TYPE_VALUES } = await import('@/lib/domain/exam-types');
+const { PUBLIC_EXAM_TYPE_VALUES, HIDDEN_EXAM_TYPES } = await import('@/lib/domain/exam-types');
 const { examContent, typeSlug } = await import('@/lib/domain/exam-content');
 
 const render = (type: string) => ExamTypePage({ params: Promise.resolve({ type }) });
@@ -41,7 +41,7 @@ const render = (type: string) => ExamTypePage({ params: Promise.resolve({ type }
  * day someone writes GRE copy, this should pick the next such type instead of
  * silently testing a type that now has content.
  */
-const bare = EXAM_TYPE_VALUES.find((t) => !examContent(t));
+const bare = PUBLIC_EXAM_TYPE_VALUES.find((t) => !examContent(t));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -61,6 +61,13 @@ describe('type route resolution', () => {
     ]);
     await expect(render(typeSlug(bare!))).resolves.toBeTruthy();
     expect(getExamById).not.toHaveBeenCalled();
+  });
+
+  it.each([...HIDDEN_EXAM_TYPES])('404s the hidden type %s even when it has a paper', async (hidden) => {
+    vi.mocked(getActiveExamsForPrerender).mockResolvedValue([
+      { id: `${hidden}-1`, type: hidden } as PublicExam,
+    ]);
+    await expect(render(typeSlug(hidden))).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
   it('redirects a legacy paper URL to its nested home', async () => {

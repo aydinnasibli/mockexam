@@ -2,13 +2,13 @@ import Link from "next/link";
 import FadeUp from "@/components/ui/FadeUp";
 import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerChildren";
 import WipeBar from "@/components/ui/WipeBar";
+import HeroActions from "./HeroActions";
 import { MONO_LABEL, MONO_SECTION } from '@/components/ui/type-styles';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
 import { typePath } from '@/lib/domain/exam-content';
 
 export interface ProgramData {
   count: number;
-  minPrice: number;
   titles: string[];
   /** Full path to the single paper, when a programme has exactly one. */
   firstPath: string;
@@ -16,7 +16,6 @@ export interface ProgramData {
 
 interface Props {
   byType: Record<string, ProgramData>;
-  totalExams: number;
 }
 
 const H2 = "m-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] text-ink md:text-display-sm";
@@ -34,12 +33,28 @@ const H2 = "m-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] te
  */
 const PROGRAMS: Array<{ code: string; type: string | null }> = [
   { code: "SAT",   type: "sat" },
-  { code: "DİM",   type: "dim" },
   { code: "IELTS", type: "ielts" },
   { code: "TOEFL", type: "toefl" },
   { code: "GRE",   type: "gre" },
+  { code: "CEFR",  type: "general_english" },
   { code: "GMAT",  type: null },
 ];
+
+/** The hero's account preview: SAT module results, one per band. */
+const HERO_MODULES = [
+  { label: "R&W, modul 1",  pct: 88 },
+  { label: "R&W, modul 2",  pct: 74 },
+  { label: "Math, modul 1", pct: 81 },
+  { label: "Math, modul 2", pct: 57 },
+];
+
+/** The results page's bands (≥80 / 60–79 / <60), so the preview matches it. */
+function bandBar(pct: number) {
+  return pct >= 80 ? "bg-ok" : pct >= 60 ? "bg-warn" : "bg-error";
+}
+function bandText(pct: number) {
+  return pct >= 80 ? "text-ok" : pct >= 60 ? "text-warn" : "text-error";
+}
 
 const STEPS = [
   { n: "01", title: "Diaqnostika",     line: "Zəif nöqtələr 11 ölçüdə işarələnir." },
@@ -98,208 +113,92 @@ function SectionHead({ n, children, className = "" }: { n: string; children: Rea
   );
 }
 
-export default function HomeContent({ byType, totalExams }: Props) {
+export default function HomeContent({ byType }: Props) {
   const openPrograms = PROGRAMS.filter((p) => p.type && (byType[p.type]?.count ?? 0) > 0);
 
   return (
     <>
 
         {/* ── HERO ── */}
+        {/* The account preview (canvas variant I): the hero sells what a
+            visitor has after signing up, shown as the dashboard they will get.
+
+            Every element in the preview is a real dashboard feature — the
+            sidebar items are the real ones (Panel / Nəticələr / Parametrlər),
+            "Bal dinamikası" and "Modul üzrə bölgü" are the results page's own
+            headings, and the bars use its ≥80 / 60–79 / <60 colour bands. Do
+            not add features to this picture that the dashboard does not have.
+
+            The height budget still holds: at 1440x900 the hero must end inside
+            the fold so the programme strip below it is seen (see the strip). */}
         <section className="overflow-hidden">
-          {/* Two even columns, not a fixed 600px left track. A fixed left
-              column starves the canvas: it only had room for the full
-              composition above ~1400px, so from 1024 to 1400 this section's
-              `overflow-hidden` amputated it — at 1024 the exam card lost 335 of
-              its 536px, cutting the question mid-formula. `grid-cols-2` is
-              `repeat(2, minmax(0, 1fr))`, so both tracks shrink together and
-              the 88px headline can't force a min-content floor back in.
+          <div className="shell grid grid-cols-1 items-center gap-12 pt-10 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16 lg:pt-14 lg:pb-14">
 
-              `lg:pb-14` rather than `pb-26`: the hero used to run 108–900px at
-              1440x900, putting the programme strip's first pixel at exactly
-              901. A visitor searching for "IELTS sınaq" got a headline naming
-              no exam and never saw the list that answers them. The subhead
-              withholding programme names is a sound decision, but it only works
-              if the honest list is in the fold rather than one pixel under it. */}
-          <div className="shell grid grid-cols-1 items-start gap-14 pt-14 pb-20 lg:grid-cols-2 lg:gap-16 lg:pt-22 lg:pb-14">
-
-            {/* Entrance timeline (INTERACTIONS §3): left column 700ms @0,
-                canvas 800ms @120ms, score card a second rise 800ms @300ms on
-                top of the canvas's — the double application is what gives the
-                ink card its delayed settle. */}
             <div className="anim-rise">
-              <h1 className="m-0 mb-7 text-display font-light leading-[0.94] tracking-[-0.042em] text-ink md:text-7xl lg:text-hero">
-                {/* The spaces before each <br /> are load-bearing. `<br>`
-                    contributes nothing to textContent, so without them the
-                    accessible name and the SEO-visible string both collapse to
-                    "Rəsmiformatdasınaq.". A trailing space before a forced
-                    break collapses visually, so the three lines are unchanged. */}
-                Rəsmi <br />formatda <br /><span className="font-medium">sınaq.</span>
+              <h1 className="m-0 mb-6 text-balance text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.042em] text-ink">
+                Sınaq verin. Balınızın necə dəyişdiyini görün.
               </h1>
-
-              {/* Deliberately names no programme. There are six exam types, so
-                  listing three undersold the catalogue — and the programme
-                  strip immediately below this section already enumerates them
-                  with live counts, which is the honest place for the list.
-                  That reasoning holds; what was wrong was the strip's position,
-                  not this sentence. See the hero's bottom padding below. */}
-              <p className="m-0 mb-10 max-w-100 text-lg leading-[1.5] text-ink-soft lg:text-title">
-                İmtahan gününü əvvəlcədən yaşayın.
+              <p className="m-0 mb-8 max-w-[30em] text-lg leading-[1.55] text-ink-soft lg:text-subhead">
+                Rəsmi formatda pulsuz sınaqlar. Hər cəhddən sonra kabinetinizdə bal, modullar üzrə nəticə və hər sualın izahatı görünür.
               </p>
-
-              <div className="flex flex-wrap items-center gap-3.5">
-                <Link
-                  href="/exams"
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-ink px-6.5 py-3.75 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px"
-                >
-                  Sınaqlara bax <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-                </Link>
-                <a
-                  href="#numune"
-                  className="inline-flex items-center gap-2 border-b border-ink-faint pb-0.75 text-sm font-medium text-ink transition-colors duration-150 hover:border-ink"
-                >
-                  Nümunə sual
-                </a>
-              </div>
-
-              {/* Figure row. Cells stretch rather than bottom-align: the three
-                  labels don't wrap to the same number of lines ("Açıq sınaq"
-                  fits on one at 390px, "Analiz ölçüsü" and "Format uyğunluğu"
-                  take two), so `items-end` bottom-aligned the short cell and
-                  dropped its numeral 15px below the other two, with the hairline
-                  dividers ending at different heights. Stretching aligns the
-                  numerals, which is the row a page about precision has to get
-                  right. */}
-              {/* A description list — each numeral is the value of the label
-                  beneath it. `dt` must precede its `dd` in the markup, so each
-                  cell stacks in reverse to keep the numeral on top: the label
-                  is read first, the numeral drawn first. `justify-end` is the
-                  TOP of a reversed column, so the numerals still align. */}
-              <dl className="m-0 mt-14 flex items-stretch border-t border-ink lg:mt-18">
-                {[
-                  { value: String(totalExams).padStart(2, "0"), label: "Açıq sınaq",       cell: "border-r border-rule pr-4.5" },
-                  { value: "11",                                 label: "Analiz ölçüsü",    cell: "border-r border-rule px-4.5" },
-                  { value: "1:1",                                label: "Format uyğunluğu", cell: "pl-4.5" },
-                ].map((figure) => (
-                  <div key={figure.label} className={`flex flex-1 flex-col-reverse justify-end pt-4.5 ${figure.cell}`}>
-                    <dt className={`${MONO_LABEL} mt-1.5 text-ink-mute`}>{figure.label}</dt>
-                    <dd className="m-0 font-mono text-2xl font-light tracking-[-0.02em] tabular-nums text-ink lg:text-heading-lg">
-                      {figure.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <HeroActions />
             </div>
 
-            {/* Interlocking product composition: the two cards overlap on the
-                horizontal axis, the ink card jutting out to the left of the
-                inset preview. They are vertically adjacent, not stacked on top
-                of each other — the ink card must not cover the answer options.
-                Held in normal flow rather than by absolute offsets against a
-                fixed column height: the card heights are content-driven, so
-                absolute `top` values silently drift the moment the question
-                text wraps to another line or the column narrows. */}
-            {/* role="img" + a label, rather than leaving the mock UI as bare
-                text: none of it is real. A screen reader was reading all 25
-                fragments out as page content — an unanswerable maths question
-                and an invented score history, announced as fact. One accessible
-                name describes the picture instead. */}
+            {/* role="img" + one label: the preview's figures are illustrative,
+                not anyone's record, so a screen reader hears a description of
+                the picture rather than numbers read out as fact. */}
             <div
               role="img"
-              aria-label="Sınaq ekranının nümunəsi: SAT riyaziyyat modulu, vaxt sayğacı və üç cəhd üzrə bal tərəqqisi qrafiki."
-              className="anim-rise flex flex-col gap-6 lg:relative lg:block"
+              aria-label="Kabinet ekranının nümunəsi: SAT üzrə son nəticə 1364, üç cəhddə bal dinamikası və modullar üzrə bölgü."
+              className="anim-rise flex overflow-hidden rounded-card border border-rule-strong bg-surface shadow-[0_30px_70px_rgba(26,26,26,0.10)]"
               style={{ animationDuration: "800ms", animationDelay: "120ms" }}
             >
-
-              {/* Exam UI preview */}
-              {/* `w-full max-w-134` keeps the card at its 536px design width
-                  wherever there is room and lets it shrink where there isn't,
-                  instead of demanding 536px unconditionally. `ml-auto` spends
-                  whatever slack is left on the inset that steps this card right
-                  of the ink one. What is deliberately not reproduced is the old
-                  104px overhang past the container edge: that bleed is why this
-                  section needs `overflow-hidden`, and it is what became a 335px
-                  amputation once the viewport was too narrow to bleed into. */}
-              <div className="overflow-hidden rounded-panel border border-rule bg-surface shadow-[0_24px_64px_rgba(26,26,26,0.10),0_2px_6px_rgba(26,26,26,0.04)] lg:ml-auto lg:w-full lg:max-w-134">
-                <div className="flex items-center justify-between gap-4 bg-ink px-5 py-3.25">
-                  <span className={`${MONO_LABEL} truncate text-bg/55`}>SAT · Math · Module II</span>
-                  <span className="font-mono text-note tabular-nums text-bg">32:14</span>
-                </div>
-                <div className="flex items-center gap-3.5 border-b border-rule bg-surface-2 px-5 py-2.5">
-                  <span className={`${MONO_LABEL} shrink-0 text-ink-mute`}>14 / 22</span>
-                  <div className="h-0.5 flex-1 overflow-hidden bg-rule-strong">
-                    <div className="anim-wipe h-full w-[64%] bg-ink" style={{ animationDuration: "1200ms", animationDelay: "500ms" }} />
-                  </div>
-                </div>
-                <div className="px-5 pt-7 pb-5.5">
-                  <p className="m-0 mb-5 text-lede leading-[1.45] text-ink">
-                    If <span className="font-mono text-base">ƒ(x) = 3x² − 5x + 2</span>, what is{" "}
-                    <span className="font-mono text-base">ƒ(−1)</span>?
-                  </p>
-                  <div className="grid grid-cols-2 gap-1.75">
-                    {[
-                      { key: "A", value: "−6", correct: false },
-                      { key: "B", value: "0",  correct: false },
-                      { key: "C", value: "10", correct: true  },
-                      { key: "D", value: "14", correct: false },
-                    ].map((option) => (
-                      <div
-                        key={option.key}
-                        className={`flex items-center gap-3 rounded-btn border px-3.5 py-2.75 ${
-                          option.correct ? "border-ink bg-ink" : "border-rule"
-                        }`}
-                      >
-                        <span className={`font-mono text-label ${option.correct ? "text-bg/50" : "text-ink-mute"}`}>
-                          {option.key}
-                        </span>
-                        <span className={`font-mono text-body ${option.correct ? "text-bg" : "text-ink"}`}>
-                          {option.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              <div className="hidden w-42 shrink-0 flex-col gap-1 border-r border-rule bg-surface-2 px-3.5 py-5 text-sm sm:flex">
+                <span className="px-2.5 pb-3.5 font-medium text-ink">Testcentre</span>
+                <span className="rounded-lg px-2.5 py-2.25 text-ink-soft">Panel</span>
+                <span className="rounded-lg bg-surface px-2.5 py-2.25 font-medium text-ink">Nəticələr</span>
+                <span className="rounded-lg px-2.5 py-2.25 text-ink-soft">Parametrlər</span>
               </div>
 
-              {/* Score-delta card */}
-              <div
-                className="anim-rise rounded-panel bg-ink px-7 pt-6.5 pb-5.5 shadow-[0_24px_64px_rgba(26,26,26,0.22)] lg:relative lg:z-10 lg:mt-2 lg:w-full lg:max-w-94"
-                style={{ animationDuration: "800ms", animationDelay: "300ms" }}
-              >
-                <div className="mb-5.5 flex items-baseline justify-between">
-                  <span className={`${MONO_SECTION} text-bg/50`}>Bal tərəqqisi</span>
-                  {/* /55 is the floor for 10px text on ink. globals.css raised
-                      `ink-mute` to #6E6E66 to clear 4.5:1 on the three page
-                      backgrounds; the ink surfaces were missed. /35 measured
-                      3.12, /40 measured 3.71, /45 measured 4.33 — all below AA. */}
-                  <span className="font-mono text-caption tracking-[0.1em] text-bg/55">SAT</span>
-                </div>
-                <div className="flex items-end gap-5">
-                  <div>
-                    <div className="font-mono text-display-md leading-[0.9] font-light tracking-[-0.04em] tabular-nums text-bg">
-                      +184
+              <div className="flex min-w-0 flex-1 flex-col gap-4.5 p-4.5 sm:p-6">
+                <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+                  <div className="rounded-xl border border-rule px-4.5 py-4">
+                    <div className="mb-1.5 text-note text-ink-mute">SAT, son nəticə</div>
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-[38px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">1364</span>
+                      <span className="font-mono text-note text-ok">▲ 92</span>
                     </div>
-                    <div className={`${MONO_LABEL} mt-2.5 text-bg/50`}>orta artım</div>
+                    <div className="mt-2 text-note text-ink-mute">400–1600 şkalası</div>
                   </div>
-                  <div className="flex h-21.5 flex-1 items-end gap-2.25">
-                    {[
-                      { score: "1180", height: "h-9",    fill: "bg-bg/22", delay: "500ms",  dim: true  },
-                      { score: "1272", height: "h-13.5", fill: "bg-bg/45", delay: "650ms", dim: true  },
-                      { score: "1364", height: "h-19",   fill: "bg-bg",    delay: "800ms",  dim: false },
-                    ].map((bar) => (
-                      <div key={bar.score} className="flex flex-1 flex-col justify-end gap-1.75">
-                        {/* `dim` now only holds back the BAR fill, not the
-                            numeral: a score a visitor is meant to read has to
-                            clear AA whether or not it is the latest attempt. */}
-                        <span className={`text-center font-mono text-caption ${bar.dim ? "text-bg/55" : "text-bg"}`}>
-                          {bar.score}
-                        </span>
-                        <div className={`anim-grow ${bar.height} ${bar.fill}`} style={{ animationDelay: bar.delay }} />
-                      </div>
-                    ))}
+
+                  <div className="rounded-xl border border-rule px-4.5 pt-3.5 pb-2.5">
+                    <div className="mb-1 text-note text-ink-mute">Bal dinamikası</div>
+                    <svg viewBox="0 0 240 64" className="block h-16 w-full" preserveAspectRatio="none" aria-hidden>
+                      <line x1="0" y1="63" x2="240" y2="63" stroke="var(--color-rule)" />
+                      <polyline points="10,52 120,34 230,12" fill="none" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                    </svg>
+                    <div className="mt-1 flex justify-between font-mono text-label tabular-nums text-ink-mute">
+                      <span>1180</span><span>1272</span><span className="text-ink">1364</span>
+                    </div>
                   </div>
                 </div>
-                <div className={`${MONO_LABEL} mt-3 flex justify-between border-t border-bg/16 pt-3 tracking-[0.12em] text-bg/55`}>
-                  <span>cəhd 01</span><span>02</span><span>03</span>
+
+                <div className="overflow-hidden rounded-xl border border-rule">
+                  <div className="border-b border-rule px-4.5 py-3 text-sm font-medium text-ink">Modul üzrə bölgü</div>
+                  {HERO_MODULES.map((module, i) => (
+                    <div key={module.label} className="flex items-center gap-3.5 border-b border-rule-soft px-4.5 py-2.75 text-sm last:border-b-0">
+                      <span className="w-26 shrink-0 text-ink sm:w-32">{module.label}</span>
+                      <div className="h-1.5 flex-1 bg-rule-soft">
+                        <WipeBar percent={module.pct} className={bandBar(module.pct)} delay={0.3 + i * 0.06} />
+                      </div>
+                      <span className={`w-10 shrink-0 text-right font-mono tabular-nums ${bandText(module.pct)}`}>{module.pct}%</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap justify-between gap-3 text-note text-ink-soft">
+                  <span>3 cəhd · son cəhd 12 dekabr</span>
+                  <span className="text-ink underline underline-offset-4">İzahatlara bax</span>
                 </div>
               </div>
             </div>
@@ -801,7 +700,7 @@ export default function HomeContent({ byType, totalExams }: Props) {
                       <span className="min-w-0 flex-1 truncate text-lede">
                         {data.count === 1 ? data.titles[0] : `${data.count} sınaq`}
                       </span>
-                      <span className="shrink-0 font-mono text-xl tabular-nums">{data.minPrice}₼</span>
+                      <span className="shrink-0 font-mono text-xl">Pulsuz</span>
                     </Link>
                     </StaggerItem>
                   );

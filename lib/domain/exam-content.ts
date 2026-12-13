@@ -1,7 +1,7 @@
 // Client-safe: no database imports. Rendered by the public hub pages and read
 // by the sitemap, so it must stay importable from both.
 
-import { isExamType, type ExamType } from './exam-types';
+import { isExamType, isPublicExamType, type ExamType } from './exam-types';
 import type { Entity } from '../shared/seo';
 
 /**
@@ -98,7 +98,7 @@ export interface ExamTypeContent {
  * and one page cannot rank first for both. Splitting `dim` into `buraxilis` and
  * `qebul` is the better end state once there are papers for each.
  */
-export const EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
+const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
   ielts: {
     slug: 'ielts',
     shortLabel: 'IELTS',
@@ -369,6 +369,15 @@ export const EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
   },
 };
 
+/**
+ * The hub records the public site uses: every record except those of
+ * `HIDDEN_EXAM_TYPES`. Hidden types keep their copy in `ALL_EXAM_CONTENT`
+ * so they can be switched back on, but nothing public reads it.
+ */
+export const EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = Object.fromEntries(
+  Object.entries(ALL_EXAM_CONTENT).filter(([type]) => isPublicExamType(type)),
+);
+
 /** Content record for a stored exam type, when the type has a hub page. */
 export function examContent(type: string): ExamTypeContent | undefined {
   return EXAM_CONTENT[type as ExamType];
@@ -391,7 +400,7 @@ export const CONTENT_TYPES = Object.keys(EXAM_CONTENT) as ExamType[];
 export function typeForSlug(slug: string): ExamType | undefined {
   const withContent = CONTENT_TYPES.find((t) => EXAM_CONTENT[t]?.slug === slug);
   if (withContent) return withContent;
-  return isExamType(slug) ? slug : undefined;
+  return isExamType(slug) && isPublicExamType(slug) ? slug : undefined;
 }
 
 /**

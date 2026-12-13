@@ -2,7 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@clerk/nextjs/server';
 import { getExamResults } from '@/lib/db/results';
-import { getExamById } from '@/lib/db/exams';
+import { getExamById, getExamByIdAdmin } from '@/lib/db/exams';
+import { isPublicExamType } from '@/lib/domain/exam-types';
 import { formatOverallScore, formatModuleScore, roundHalfBand, pickBestAttempt } from '@/lib/domain/scoring';
 import { hasExamAccess } from '@/lib/db/entitlements';
 import { examPath } from '@/lib/domain/exam-content';
@@ -88,11 +89,13 @@ export default async function ExamAnalyticsPage({ params }: Props) {
    * would work — it permanently redirects — but it would spend a round trip to
    * land somewhere this page already knew.
    */
+  // `getExamByIdAdmin`: a past buyer keeps their analytics for a paper that
+  // is now inactive or of a hidden type; `hasExamAccess` is the gate.
   const [access, exam] = await Promise.all([
     hasExamAccess(userId, examId),
-    getExamById(examId),
+    getExamByIdAdmin(examId),
   ]);
-  if (!access) redirect(exam ? examPath(exam) : '/exams');
+  if (!access) redirect(exam?.isActive && isPublicExamType(exam.type) ? examPath(exam) : '/exams');
 
   const results = await getExamResults(userId, examId);
 

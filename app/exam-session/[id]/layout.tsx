@@ -5,7 +5,7 @@ import { auth } from '@clerk/nextjs/server';
  * wraps the page below in a Suspense boundary, so the page's own redirect can
  * only arrive as a meta refresh after a 200; a layout sits outside that
  * boundary and still gets to answer with a real 307. Sign-in returns here, and
- * the page's access check then chooses between the exam and checkout.
+ * the page's access check then opens the exam or answers 404.
  *
  * The page repeats the check — a layout does not always re-render when the
  * page under it does.

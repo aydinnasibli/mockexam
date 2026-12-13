@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getActiveExamsForPrerender, getExamById, type PublicExam } from '@/lib/db/exams';
-import { EXAM_TYPE_VALUES, examTypeLabel, type ExamType } from '@/lib/domain/exam-types';
+import { PUBLIC_EXAM_TYPE_VALUES, examTypeLabel, type ExamType } from '@/lib/domain/exam-types';
 import {
   examContent, examPath, typeForSlug, typePath, typeSlug, type ExamTypeContent,
 } from '@/lib/domain/exam-content';
@@ -29,7 +29,7 @@ import TypeContent from './TypeContent';
  * database unreachable, as it is in CI, that query threw and failed the build.
  */
 export function generateStaticParams() {
-  return EXAM_TYPE_VALUES.map((type) => ({ type: typeSlug(type) }));
+  return PUBLIC_EXAM_TYPE_VALUES.map((type) => ({ type: typeSlug(type) }));
 }
 
 export const revalidate = 3600;

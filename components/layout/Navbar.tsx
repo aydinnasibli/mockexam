@@ -5,9 +5,9 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
-import { LayoutDashboard, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "/exams",   label: "Sınaqlar" },
@@ -15,196 +15,205 @@ const navLinks = [
   { href: "/contact", label: "Əlaqə" },
 ];
 
+/** The /logo.svg chevrons, inline so they take the bar's bone colour. */
+function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 200 180" width={22} height={20} fill="currentColor" aria-hidden className={className}>
+      <polygon points="100,105 15,30 40,30 100,82 160,30 185,30" />
+      <polygon points="100,150 15,75 40,75 100,127 160,75 185,75" />
+    </svg>
+  );
+}
+
 /**
- * The 72px nav bar, in normal flow. It is deliberately not fixed: the
- * redesign runs an ink masthead directly under the nav on several pages, and
- * a floating bar would sit on top of it.
- * Pages therefore carry no top offset for the nav.
+ * The ink bar, 64px, sticky at the top of every public page.
+ *
+ * Sticky rather than fixed: it keeps its place in the flow, so no page needs
+ * a top offset, and an ink masthead directly under it reads as one block with
+ * it (the hairline at the bottom keeps the two apart).
+ * `data-site-header` lets globals.css set the anchor scroll padding and the
+ * progress bar colour only on pages that carry this bar.
  */
 export default function Navbar() {
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const close = () => setMobileOpen(false);
+
+  // While the phone menu is open: the page underneath must not scroll, Esc
+  // closes it, and widening past `md` (where it is hidden) closes it too, so
+  // the scroll lock never outlives the menu.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onWide = () => { if (wide.matches) setMobileOpen(false); };
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [mobileOpen]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className="w-full bg-bg">
-      <div className="border-b border-rule">
-        <nav className="shell relative flex h-18 items-center justify-between">
+    <header data-site-header className="sticky top-0 z-50 w-full border-b border-white/12 bg-ink text-bg">
+      <nav aria-label="Əsas menyu" className="shell flex h-16 items-center gap-10">
 
-          {/* ── Logo ── */}
-          {/* -my-1 py-1: the lockup is 22px tall, 2px under the WCAG 2.5.8
-              target minimum. The nav bar has a fixed height, so the padding
-              cannot move anything. */}
-          <Link href="/" className="-my-1 flex shrink-0 items-center gap-2.25 py-1">
-            <Image src="/logo.svg" alt="Testcentre" width={22} height={20} className="shrink-0" />
-            <span className="text-title leading-none font-medium tracking-tight text-ink">
-              Test<span className="font-light text-ink-soft">centre</span>
-            </span>
-          </Link>
+        {/* ── Logo ── py-3 gives the 20px lockup a 44px target; the bar's
+            fixed height means the padding moves nothing. */}
+        <Link href="/" onClick={close} className="-my-3 flex shrink-0 items-center gap-2.25 py-3">
+          <LogoMark className="shrink-0" />
+          <span className="text-title leading-none font-medium tracking-tight">
+            Test<span className="font-light text-bg/65">centre</span>
+          </span>
+          <span className="sr-only">, ana səhifə</span>
+        </Link>
 
-          {/* ── Centre nav (desktop) ──
-              Absolutely centred rather than a flex sibling: as a sibling its
-              position depended on the auth group's width, so the links slid
-              sideways the moment Clerk resolved. */}
-          {/* A list inside the nav, so the landmark announces how many
-              destinations it holds. `role="list"` restores the semantics
-              Safari removes from a list whose style preflight has stripped. */}
-          <ul role="list" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex">
-            {navLinks.map(({ href, label }) => {
-              const isActive = pathname === href || pathname.startsWith(href + '/');
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className={`flex flex-col items-center gap-1.25 text-note font-medium tracking-[0.005em] transition-colors duration-150 ${
-                      isActive ? "text-ink" : "text-ink-mute hover:text-ink"
-                    }`}
-                  >
-                    {label}
-                    {/* The active marker is a rule under the label, not a pill.
-                        `data-nav-underline` lets the route transition draw it in
-                        from the left on arrival — see `.route-settle` in
-                        globals.css. */}
-                    <span
-                      data-nav-underline={isActive ? '' : undefined}
-                      className={`block h-px w-full ${isActive ? 'bg-ink' : 'bg-transparent'}`}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        {/* ── Links (desktop). The active one sits in a bone pill.
+            `role="list"` restores the semantics Safari drops from a list whose
+            style preflight has stripped. */}
+        <ul role="list" className="hidden items-center gap-1.5 md:flex">
+          {navLinks.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-11 items-center rounded-full px-3.5 text-note font-medium transition-colors duration-150 ${
+                    active ? "bg-bg text-ink" : "text-bg/70 hover:bg-white/8 hover:text-bg"
+                  }`}
+                >
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-          {/* ── Right: auth (desktop) + mobile hamburger ── */}
-          <div className="flex items-center gap-2">
-            {/* The reserved width is the widest of the three states (signed-out
-                is 163px), so the auth area's right edge never moves as Clerk
-                resolves — only the content inside it changes. */}
-            <div className="hidden items-center justify-end gap-4.5 md:flex md:min-w-41">
-              {!isLoaded ? (
-                /* Reserve space until Clerk resolves — prevents the signed-out
-                   buttons flashing before swapping to the signed-in state. */
-                <div className="h-9 w-41" aria-hidden />
-              ) : !isSignedIn ? (
-                <>
-                  <SignInButton mode="modal">
-                    <button className="cursor-pointer text-note font-medium text-ink-soft transition-colors duration-150 hover:text-ink">
-                      Daxil ol
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button className="cursor-pointer rounded-full bg-ink px-5 py-2.25 text-note font-medium text-bg transition-colors duration-150 hover:bg-ink-hover">
-                      Qeydiyyat
-                    </button>
-                  </SignUpButton>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/dashboard"
-                    className={`-my-1 flex items-center gap-1.5 py-1 text-note font-medium transition-colors duration-150 ${
-                      pathname.startsWith("/dashboard") ? "text-ink" : "text-ink-soft hover:text-ink"
-                    }`}
-                  >
-                    <LayoutDashboard size={15} />
-                    Kabinet
-                  </Link>
-                  <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-rule">
-                    {user?.imageUrl
-                      ? <Image src={user.imageUrl} alt="" width={32} height={32} className="h-full w-full object-cover" />
-                      : <div className="flex h-full w-full items-center justify-center bg-ink text-xs font-bold text-bg">
-                          {user?.firstName?.[0] ?? '?'}
-                        </div>
-                    }
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Mobile hamburger */}
-            <button
-              className="-mr-2 p-2 text-ink-soft transition-colors hover:text-ink md:hidden"
-              onClick={() => setMobileOpen(o => !o)}
-              aria-label={mobileOpen ? 'Menyu bağla' : 'Menyu aç'}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+        {/* ── Right: auth (desktop) + phone menu button ── */}
+        <div className="ml-auto flex items-center">
+          {/* Reserved width = the widest state (signed out), so the right edge
+              never moves while Clerk resolves. */}
+          <div className="hidden items-center justify-end gap-1.5 md:flex md:min-w-50">
+            {!isLoaded ? (
+              <div className="h-10 w-50" aria-hidden />
+            ) : !isSignedIn ? (
+              <>
+                <SignInButton mode="modal">
+                  <button className="min-h-11 cursor-pointer rounded-full px-3.5 text-note font-medium text-bg/70 transition-colors duration-150 hover:bg-white/8 hover:text-bg">
+                    Daxil ol
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button className="min-h-10 cursor-pointer rounded-full bg-bg px-5 text-note font-medium text-ink transition-colors duration-150 hover:bg-white">
+                    Qeydiyyat →
+                  </button>
+                </SignUpButton>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="flex min-h-10 items-center rounded-full bg-bg px-5 text-note font-medium text-ink transition-colors duration-150 hover:bg-white"
+                >
+                  Kabinet →
+                </Link>
+                <div className="ml-2 h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-white/25">
+                  {user?.imageUrl
+                    ? <Image src={user.imageUrl} alt="" width={32} height={32} className="h-full w-full object-cover" />
+                    : <div className="flex h-full w-full items-center justify-center bg-bg text-xs font-bold text-ink">
+                        {user?.firstName?.[0] ?? "?"}
+                      </div>
+                  }
+                </div>
+              </>
+            )}
           </div>
-        </nav>
-      </div>
 
-      {/* Mobile menu */}
+          <button
+            className="-mr-2.5 flex size-11 items-center justify-center text-bg md:hidden"
+            onClick={() => setMobileOpen(o => !o)}
+            aria-label={mobileOpen ? "Menyu bağla" : "Menyu aç"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* ── Phone menu: the rest of the screen, in ink, with large links ── */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-b border-rule bg-bg md:hidden"
+            className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-ink md:hidden"
           >
-            <div className="shell py-2">
-              {/* Every item keeps its bottom rule. `last:border-b-0` sat on the
-                  links before, but the auth block below made none of them the
-                  last child, so it never applied — dropping it keeps the menu
-                  exactly as it rendered. */}
-              <ul role="list">
-                {navLinks.map(({ href, label }) => {
-                  const isActive = pathname === href || pathname.startsWith(href + '/');
-                  return (
-                    <li key={href} className="border-b border-rule">
-                      <Link
-                        href={href}
-                        onClick={() => setMobileOpen(false)}
-                        className={`block py-3.5 text-base font-medium transition-colors ${
-                          isActive ? "text-ink" : "text-ink-soft hover:text-ink"
-                        }`}
-                      >
-                        {label}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+            <ul role="list" className="shell pt-6">
+              {navLinks.map(({ href, label }) => {
+                const active = isActive(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={close}
+                      aria-current={active ? "page" : undefined}
+                      className={`block py-2 text-[2.125rem] leading-tight font-medium tracking-[-0.03em] transition-colors ${
+                        active ? "text-bg" : "text-bg/55 hover:text-bg"
+                      }`}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
-              {/* Same `isLoaded` gate as the desktop group: without it the
-                  mobile menu shows "Daxil ol / Qeydiyyat" to a signed-in user
-                  for the moment before Clerk resolves. */}
-              <div className="border-t border-rule py-4">
-                {!isLoaded ? (
-                  <div className="h-10" aria-hidden />
-                ) : !isSignedIn ? (
-                  <div className="flex gap-2">
-                    <SignInButton mode="modal">
-                      <button
-                        onClick={() => setMobileOpen(false)}
-                        className="flex-1 cursor-pointer rounded-full border border-rule px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-2"
-                      >
-                        Daxil ol
-                      </button>
-                    </SignInButton>
-                    <SignUpButton mode="modal">
-                      <button
-                        onClick={() => setMobileOpen(false)}
-                        className="flex-1 cursor-pointer rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-bg transition-colors hover:bg-ink-hover"
-                      >
-                        Qeydiyyat
-                      </button>
-                    </SignUpButton>
-                  </div>
-                ) : (
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2.5 text-base font-medium text-ink"
-                  >
-                    <LayoutDashboard size={16} className="opacity-70" />
-                    Kabinetim
-                  </Link>
-                )}
-              </div>
+            {/* Same `isLoaded` gate as the desktop group, so a signed-in user
+                never sees the sign-up buttons flash. */}
+            <div className="shell mt-auto pt-10 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+              {!isLoaded ? (
+                <div className="h-26" aria-hidden />
+              ) : !isSignedIn ? (
+                <div className="flex flex-col gap-1">
+                  <SignUpButton mode="modal">
+                    <button
+                      onClick={close}
+                      className="min-h-13 w-full cursor-pointer rounded-full bg-bg text-base font-medium text-ink"
+                    >
+                      Pulsuz qeydiyyat
+                    </button>
+                  </SignUpButton>
+                  <SignInButton mode="modal">
+                    <button
+                      onClick={close}
+                      className="min-h-12 w-full cursor-pointer text-note text-bg/70"
+                    >
+                      Hesabınız var? <span className="text-bg underline underline-offset-4">Daxil olun</span>
+                    </button>
+                  </SignInButton>
+                </div>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  onClick={close}
+                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-bg text-base font-medium text-ink"
+                >
+                  Kabinetim →
+                </Link>
+              )}
             </div>
           </motion.div>
         )}

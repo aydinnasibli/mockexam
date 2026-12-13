@@ -7,6 +7,7 @@ import { claimFreeExam, firstExamFreeEnabled } from '@/lib/db/free-claim';
 import { isRateLimited } from '@/lib/infra/rate-limit';
 import { captureException } from '@/lib/infra/observability';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/infra/analytics';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 
 export type FreeExamResult =
   | { ok: true }
@@ -28,7 +29,8 @@ export async function claimFreeExamAction(examId: string): Promise<FreeExamResul
   const { userId } = await auth();
   if (!userId) return { ok: false, error: 'Daxil olun' };
 
-  if (!firstExamFreeEnabled()) {
+  // Everything is free already; there is no paid paper left to claim.
+  if (!PAYMENTS_ENABLED || !firstExamFreeEnabled()) {
     return { ok: false, error: 'Kampaniya artıq aktiv deyil.' };
   }
 

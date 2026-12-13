@@ -12,12 +12,11 @@ import {
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { examTypeLabel } from '@/lib/domain/exam-types';
 import { examContent, examPath, typeForSlug, typePath, typeSlug } from '@/lib/domain/exam-content';
-import { firstExamFreeEnabled } from '@/lib/db/free-claim';
 import { renderMath } from '@/lib/shared/render-math';
 import FadeUp from '@/components/ui/FadeUp';
 import StructureBar from '@/components/ui/StructureBar';
 import { SCORE_SCALE, examCodes, missingSections, pad2, shortTypeLabel, structureOf, upperLabel } from '../../structure';
-import PurchaseCard from './PurchaseCard';
+import StartCard from './StartCard';
 import { hubTopics, paperAbout, siblingPapers, storedDescription } from './paper-copy';
 import { MONO_LABEL } from '@/components/ui/type-styles';
 
@@ -263,7 +262,8 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
     sku: exam.id,
     offers: {
       '@type': 'Offer',
-      price: exam.price,
+      // Every paper is free for a signed-in account; see lib/shared/payments.ts.
+      price: 0,
       priceCurrency: 'AZN',
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
@@ -301,7 +301,7 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
     inLanguage: 'az',
     provider: ORGANIZATION_REF,
     about: entitySchema(examContent(exam.type)?.entity ?? { name: examTypeLabel(exam.type) }),
-    isAccessibleForFree: exam.price === 0,
+    isAccessibleForFree: true,
     hasCourseInstance: {
       '@type': 'CourseInstance',
       courseMode: 'online',
@@ -310,8 +310,8 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
     },
     offers: {
       '@type': 'Offer',
-      category: exam.price > 0 ? 'Paid' : 'Free',
-      price: exam.price,
+      category: 'Free',
+      price: 0,
       priceCurrency: 'AZN',
       availability: 'https://schema.org/InStock',
       url: pageUrl,
@@ -643,7 +643,7 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
                             {/* The same three figures, in the same units, as the
                                 paper's row in the catalog. */}
                             <span className={`${MONO_LABEL} shrink-0 text-ink-mute`}>
-                              {paper.totalQuestions} sual · {paperMinutes} dəq · {paper.price > 0 ? `${paper.price} ₼` : 'Pulsuz'}
+                              {paper.totalQuestions} sual · {paperMinutes} dəq · Pulsuz
                             </span>
                           </Link>
                         </li>
@@ -662,14 +662,9 @@ async function ExamDetails({ exam }: { exam: PublicExam }) {
               )}
             </div>
 
-            {/* ── Right: purchase rail ── */}
-            <div className="min-w-0 lg:sticky lg:top-6">
-              <PurchaseCard
-                examId={exam.id}
-                price={exam.price}
-                features={exam.features}
-                promoActive={firstExamFreeEnabled()}
-              />
+            {/* ── Right: start rail ── */}
+            <div className="min-w-0 lg:sticky lg:top-22">
+              <StartCard examId={exam.id} features={exam.features} />
             </div>
           </div>
         </div>

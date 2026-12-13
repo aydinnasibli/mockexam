@@ -12,7 +12,7 @@ import FadeUp from '@/components/ui/FadeUp';
 import { StaggerContainer, StaggerItem } from '@/components/ui/StaggerChildren';
 import MyExamsList, { type MyExamRow } from './MyExamsList';
 
-import { examTypeLabel } from '@/lib/domain/exam-types';
+import { examTypeLabel, isPublicExamType } from '@/lib/domain/exam-types';
 import { examPath, typePath } from '@/lib/domain/exam-content';
 import Button, { ButtonArrow } from '@/components/ui/Button';
 import Tag, { scoreTone } from '@/components/ui/Tag';
@@ -104,7 +104,7 @@ export default async function DashboardPage({
   const owned = new Set(purchasedIds);
   const purchasedExams = allExams.filter(e => owned.has(e.id));
   // Only what is actually on sale can be explored.
-  const exploreExams   = allExams.filter(e => e.isActive && !owned.has(e.id)).slice(0, 3);
+  const exploreExams   = allExams.filter(e => e.isActive && isPublicExamType(e.type) && !owned.has(e.id)).slice(0, 3);
 
   const lastResultByExam = new Map<string, (typeof results)[0]>();
   for (const r of results) {
@@ -366,7 +366,7 @@ export default async function DashboardPage({
                           className="panel group flex h-full flex-col p-4.5 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink-faint hover:shadow-md">
                           <div className="mb-3.5 flex items-start justify-between gap-3">
                             <Tag tone="accent">{exam.tag}</Tag>
-                            <span className="font-mono text-body tabular-nums text-ink">{exam.price} ₼</span>
+                            <span className="font-mono text-body text-ink">Pulsuz</span>
                           </div>
                           <h3 className="m-0 mb-auto text-sm leading-snug font-medium text-ink">
                             {exam.title}

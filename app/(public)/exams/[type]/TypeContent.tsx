@@ -36,8 +36,9 @@ export default function TypeContent({ content }: { content: ExamTypeContent }) {
 
   return (
     <>
-      {/* ── What this exam is ── */}
-      <section className="border-t border-rule shell py-16 lg:py-20">
+      {/* ── What this exam is ──
+          `#haqqinda` is the target of the catalog panel's "… haqqında ətraflı" link. */}
+      <section id="haqqinda" className="scroll-mt-6 border-t border-rule shell py-16 lg:py-20">
         <div className="grid gap-8 lg:grid-cols-[96px_1fr] lg:gap-8">
           <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{introN}</div>
           <div className="min-w-0">

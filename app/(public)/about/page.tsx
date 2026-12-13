@@ -33,7 +33,7 @@ const H2 = "m-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] te
 /** The statement ledger: what the platform refuses, and what it commits to. */
 const REFUSE = [
   { title: "Oyunlaşdırma", line: "Ulduz, seriya, gündəlik bildiriş yoxdur. Ölçü baldır." },
-  { title: "Abunəlik tələsi", line: "Avtomatik yenilənmə yoxdur, gizli ödəniş yoxdur." },
+  { title: "Ödəniş divarı", line: "Bütün sınaqlar pulsuzdur. Yalnız hesab yaratmaq lazımdır." },
   { title: "“Qarantili 100 bal”", line: "Nəticəni tələbə yazır — biz ölçü və izahat veririk." },
 ];
 
@@ -60,7 +60,7 @@ const POLICIES = [
   { label: "Məlumat",            value: "Üçüncü tərəflə paylaşılmır" },
   { label: "Hesab silinməsi",    value: "30 gün ərzində tam məhv" },
   { label: "Dəstək",             value: "İnsan, 24 saat" },
-  { label: "Qiymət",             value: "Bir ödəniş, gizli ödəniş yox" },
+  { label: "Qiymət",             value: "Pulsuz, yalnız qeydiyyat" },
   { label: "Reklam izləməsi",    value: "Yoxdur" },
   { label: "Format dəyişikliyi", value: "30 gündə uyğunlaşma" },
 ];

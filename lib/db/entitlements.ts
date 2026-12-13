@@ -1,41 +1,72 @@
 import 'server-only';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, exists, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
-import { purchases } from '@/lib/db/schema';
+import { examResults, examSessions, exams, purchases } from '@/lib/db/schema';
+import { HIDDEN_EXAM_TYPES } from '@/lib/domain/exam-types';
 
 /**
- * Single definition of "this user owns this exam".
+ * Single definition of "this user may sit this exam".
  *
- * Every gate — pages, server actions, route handlers — must go through here so
- * the `status: 'COMPLETED'` filter cannot be forgotten at one call site and
- * silently hand out free access.
+ * Every gate — pages, server actions, route handlers — must go through here.
  *
- * Both reads are served index-only by `purchases_entitlement_idx`, a PARTIAL
- * index over `(user_id, exam_id) WHERE status = 'COMPLETED'`. Because the
- * predicate is baked into the index, only completed purchases are stored in it
- * at all and `status` never has to be compared — which is a little tighter than
- * the Mongo compound it replaces, where every row was indexed regardless.
+ * Test Centre is free: any signed-in account may sit any ACTIVE paper of a
+ * type the site currently offers (see `HIDDEN_EXAM_TYPES`). The
+ * sign-up is the only requirement, and the caller has already resolved the
+ * user id from the session before getting here.
+ *
+ * An INACTIVE or hidden-type paper stays open to anyone who bought it while payments were
+ * running. Deactivation takes a paper out of the catalog; it must not lock a
+ * past buyer out of an exam they paid for, or out of the review pages for
+ * attempts they already filed. The purchase lookup is served index-only by
+ * `purchases_entitlement_idx`.
+ *
+ * The Epoint checkout, webhook and `purchases` table are dormant rather than
+ * removed, so payments can be switched back on by changing this function.
  */
 export async function hasExamAccess(userId: string, examId: string): Promise<boolean> {
   if (!userId || !examId) return false;
   const [row] = await db
-    .select({ examId: purchases.examId })
-    .from(purchases)
+    .select({ id: exams.id })
+    .from(exams)
     .where(and(
-      eq(purchases.userId, userId),
-      eq(purchases.examId, examId),
-      eq(purchases.status, 'COMPLETED'),
+      eq(exams.id, examId),
+      or(
+        and(eq(exams.isActive, true), notInArray(exams.type, [...HIDDEN_EXAM_TYPES])),
+        exists(
+          db.select({ one: sql`1` })
+            .from(purchases)
+            .where(and(
+              eq(purchases.userId, userId),
+              eq(purchases.examId, examId),
+              eq(purchases.status, 'COMPLETED'),
+            )),
+        ),
+      ),
     ))
     .limit(1);
   return row !== undefined;
 }
 
-/** Exam ids this user owns, for list/dashboard screens. */
+/**
+ * Exam ids on this user's own shelf: the papers they have started, finished,
+ * or bought before Test Centre went free.
+ *
+ * With every active paper open to everyone, "owned" no longer means "paid
+ * for". It means "mine": the dashboard lists these under the user's exams and
+ * offers the rest of the catalog under Explore.
+ */
 export async function ownedExamIds(userId: string): Promise<string[]> {
   if (!userId) return [];
-  const rows = await db
-    .select({ examId: purchases.examId })
-    .from(purchases)
-    .where(and(eq(purchases.userId, userId), eq(purchases.status, 'COMPLETED')));
-  return rows.map(p => p.examId);
+  const [bought, started, finished] = await Promise.all([
+    db.selectDistinct({ examId: purchases.examId })
+      .from(purchases)
+      .where(and(eq(purchases.userId, userId), eq(purchases.status, 'COMPLETED'))),
+    db.selectDistinct({ examId: examSessions.examId })
+      .from(examSessions)
+      .where(eq(examSessions.userId, userId)),
+    db.selectDistinct({ examId: examResults.examId })
+      .from(examResults)
+      .where(eq(examResults.userId, userId)),
+  ]);
+  return [...new Set([...bought, ...started, ...finished].map(r => r.examId))];
 }

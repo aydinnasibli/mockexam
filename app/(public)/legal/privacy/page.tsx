@@ -28,7 +28,9 @@ Bu Məxfilik Siyasəti 11 may 2010-cu il tarixli "Fərdi məlumatlar haqqında" 
 
 Texniki məlumatlar: IP ünvanı, brauzer növü, cihaz tipi. IP ünvanı təhlükəsizlik və sui-istifadənin qarşısını almaq üçün istifadə olunur. PostHog vasitəsilə səhifə baxışları, istifadə hadisələri və texniki xətalar qeydə alınır; hesaba daxil olduqda bu məlumatlar e-poçt ünvanı olmadan, yalnız hesab identifikatorunuzla əlaqələndirilir. Cookie bildirişini bağladıqdan sonra PostHog sessiya təkrarını (session replay) da qeydə ala bilər; təkrarda daxil etdiyiniz bütün məlumatlar, həmçinin suallar, mətnlər və esselər gizlədilir, lakin səhifədə göstərilən digər məlumatlar (məsələn, hesab panelindəki adınız və e-poçt ünvanınız) görünə bilər.
 
-Əlaqə formu: adınız, e-poçt ünvanınız, mövzu və mesajın mətni. Bu məlumatlar verilənlər bazasında saxlanılmır — Resend xidməti vasitəsilə e-poçt kimi bizə çatdırılır.`,
+Əlaqə formu: adınız, e-poçt ünvanınız, mövzu və mesajın mətni. Bu məlumatlar verilənlər bazasında saxlanılmır — Resend xidməti vasitəsilə e-poçt kimi bizə çatdırılır, göstərdiyiniz ünvana isə mesajın alındığını təsdiqləyən avtomatik məktub göndərilir.
+
+Xidmət məktubları: qeydiyyatdan sonra xoş gəldiniz məktubu və hər sınağı bitirdikdə nəticəniz hesabınızın e-poçt ünvanına göndərilir. Bu məktublar reklam xarakteri daşımır.`,
   },
   {
     id: 'purpose',
@@ -67,7 +69,7 @@ Vercel, Inc. — tətbiqin yerləşdirilməsi, məzmun çatdırılması şəbək
 OpenAI, L.L.C. — yazı (writing) tapşırıqlarının süni intellekt əsaslı qiymətləndirilməsi. OpenAI-yə yalnız tapşırığın mətni, qiymətləndirmə meyarları və yazdığınız cavab göndərilir — adınız, e-poçt ünvanınız və ya hesab identifikatorunuz göndərilmir. Bu mətn OpenAI tərəfindən model təliminə istifadə edilmir.
 PostHog, Inc. — məhsul analitikası, texniki xəta izlənməsi və sessiya təkrarları. Məlumatlar Avropa İttifaqı (EU) regionunda saxlanılır.
 Upstash, Inc. — sorğu tezliyinin məhdudlaşdırılması (rate limiting) üçün IP ünvanı və ya hesab identifikatoru ilə bağlı qısamüddətli texniki sayğacların saxlanması.
-Resend, Inc. — əlaqə formu vasitəsilə göndərdiyiniz mesajların e-poçt kimi bizə çatdırılması.
+Resend, Inc. — xidmət məktublarının (xoş gəldiniz məktubu, sınaq nəticələri, əlaqə formunun təsdiqi) göndərilməsi və əlaqə formu mesajlarının bizə çatdırılması. Resend-ə e-poçt ünvanınız, adınız və məktubun mətni (nəticə məktubunda sınağın adı və balınız) ötürülür.
 
 Hər bir alt-emalçı öz fəaliyyəti çərçivəsində fərdi məlumatların mühafizəsinə dair müqavilə öhdəlikləri daşıyır.`,
   },

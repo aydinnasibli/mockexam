@@ -14,7 +14,12 @@ export interface UserSettingsData {
   targetExamType: string | null;
 }
 
-export async function getUserSettings(): Promise<UserSettingsData | null> {
+/** What `getUserSettings` returns: the goal fields plus email preferences. */
+export interface UserSettingsView extends UserSettingsData {
+  emailResults: boolean;
+}
+
+export async function getUserSettings(): Promise<UserSettingsView | null> {
   const { userId } = await auth();
   if (!userId) return null;
   // Returns null rather than an error: this is a preference read that the
@@ -25,14 +30,16 @@ export async function getUserSettings(): Promise<UserSettingsData | null> {
       .select({
         targetExamDate: userSettings.targetExamDate,
         targetExamType: userSettings.targetExamType,
+        emailResults:   userSettings.emailResults,
       })
       .from(userSettings)
       .where(eq(userSettings.userId, userId))
       .limit(1);
-    if (!row) return { targetExamDate: null, targetExamType: null };
+    if (!row) return { targetExamDate: null, targetExamType: null, emailResults: true };
     return {
       targetExamDate: row.targetExamDate ?? null,
       targetExamType: row.targetExamType ?? null,
+      emailResults:   row.emailResults,
     };
   } catch (err) {
     // Read-only preference; never let it take down the dashboard render.
@@ -93,6 +100,35 @@ export async function saveUserSettings(
     return { ok: true };
   } catch (err) {
     void captureException(err, { tags: { action: 'saveUserSettings' } });
+    return { error: 'Server xətası.' };
+  }
+}
+
+/**
+ * Switch result emails on or off. Saved on its own, the moment the toggle
+ * flips, so it never rides along with (or clobbers) the goal form.
+ */
+export async function setResultEmails(
+  enabled: boolean,
+): Promise<{ ok: true } | { error: string }> {
+  const { userId } = await auth();
+  if (!userId) return { error: 'Unauthorized' };
+  if (typeof enabled !== 'boolean') return { error: 'Invalid value' };
+  if (await limited('write', 'settings-save', userId)) {
+    return { error: 'Çox tez-tez yadda saxladınız. Bir az gözləyin.' };
+  }
+  try {
+    await ensureUser(userId);
+    await db
+      .insert(userSettings)
+      .values({ userId, emailResults: enabled })
+      .onConflictDoUpdate({
+        target: userSettings.userId,
+        set: { emailResults: enabled, updatedAt: new Date() },
+      });
+    return { ok: true };
+  } catch (err) {
+    void captureException(err, { tags: { action: 'setResultEmails' } });
     return { error: 'Server xətası.' };
   }
 }

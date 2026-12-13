@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { ChevronRight, Loader2 } from 'lucide-react';
-import { saveUserSettings } from '@/lib/actions/settings';
+import { saveUserSettings, setResultEmails } from '@/lib/actions/settings';
 import { EXAM_TYPES } from '@/lib/domain/exam-types';
 import { formatAzDate, todayIsoUtc } from '@/lib/shared/az-date';
 import Button from '@/components/ui/Button';
@@ -34,9 +34,10 @@ interface Props {
   /** Read server-side in page.tsx — see the note there. '' means "not set". */
   initialTargetDate: string;
   initialTargetType: string;
+  initialEmailResults: boolean;
 }
 
-export default function SettingsClient({ initialTargetDate, initialTargetType }: Props) {
+export default function SettingsClient({ initialTargetDate, initialTargetType, initialEmailResults }: Props) {
   const { user }           = useUser();
   const { openUserProfile } = useClerk();
 
@@ -52,6 +53,22 @@ export default function SettingsClient({ initialTargetDate, initialTargetType }:
   const [targetDate, setTargetDate]  = useState(initialTargetDate);
   const [targetType, setTargetType]  = useState(initialTargetType);
   const [isPending, startTransition] = useTransition();
+  const [emailResults, setEmailResults] = useState(initialEmailResults);
+  const [emailPending, startEmailTransition] = useTransition();
+
+  function toggleResultEmails() {
+    const next = !emailResults;
+    setEmailResults(next); // optimistic; rolled back below on failure
+    startEmailTransition(async () => {
+      const res = await setResultEmails(next);
+      if ('error' in res) {
+        setEmailResults(!next);
+        toast.error(res.error ?? 'Xəta baş verdi');
+      } else {
+        toast.success(next ? 'Nəticə məktubları aktivdir' : 'Nəticə məktubları dayandırıldı');
+      }
+    });
+  }
 
   function handleSaveGoal() {
     startTransition(async () => {
@@ -189,6 +206,36 @@ export default function SettingsClient({ initialTargetDate, initialTargetType }:
                   </button>
                 )}
               </div>
+            </div>
+          </div>
+
+          {/* Email */}
+          <div className="rounded-panel border border-rule bg-surface">
+            <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
+              <h2 className="font-mono text-label font-normal tracking-[0.16em] uppercase m-0 text-ink-mute">E-poçt</h2>
+            </div>
+            <div className="px-5 py-1">
+              {/* A real switch: the whole row is the control, at least 44px
+                  tall, and its state is announced via aria-checked. */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={emailResults}
+                onClick={toggleResultEmails}
+                disabled={emailPending}
+                className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left disabled:cursor-wait"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-ink">Nəticə məktubları</span>
+                  <span className="mt-0.5 block text-note text-ink-soft">Hər sınaqdan sonra nəticəni e-poçtla göndəririk.</span>
+                </span>
+                <span
+                  aria-hidden
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 ${emailResults ? 'bg-ink' : 'bg-rule-strong'}`}
+                >
+                  <span className={`inline-block h-5 w-5 rounded-full bg-bg shadow-sm transition-transform duration-150 ${emailResults ? 'translate-x-5.5' : 'translate-x-0.5'}`} />
+                </span>
+              </button>
             </div>
           </div>
 

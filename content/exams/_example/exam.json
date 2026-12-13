@@ -1,0 +1,50 @@
+{
+  "examId": "_example",
+  "title": "IELTS Academic — Nümunə sınaq",
+  "type": "ielts",
+  "variant": "academic",
+  "description": "Format nümunəsi. Folder adını və examId-ni dəyişib öz sınağınızı yaradın.",
+  "tag": "IELTS",
+  "features": ["Rəsmi format", "Avtomatik qiymətləndirmə"],
+  "isActive": false,
+  "modules": [
+    { "name": "Listening", "type": "listening", "durationMinutes": 30, "questions": 2, "breakAfterMinutes": 0, "layout": "block", "instructions": "Audionu yalnız bir dəfə dinləyə bilərsiniz." },
+    { "name": "Reading",   "type": "reading",   "durationMinutes": 60, "questions": 2, "breakAfterMinutes": 0, "layout": "block" },
+    { "name": "Writing",   "type": "writing",   "durationMinutes": 60, "questions": 1, "breakAfterMinutes": 0 }
+  ],
+  "questions": [
+    {
+      "moduleIndex": 0, "order": 0, "blockId": "part1", "type": "open",
+      "audioUrl": "media/part1.mp3",
+      "stem": "The caller's surname is ______.",
+      "openAnswers": ["Smith"]
+    },
+    {
+      "moduleIndex": 0, "order": 1, "blockId": "part1", "type": "mcq",
+      "audioUrl": "media/part1.mp3",
+      "stem": "Why is the caller phoning?",
+      "options": ["To book a room", "To cancel a booking", "To ask about prices"],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1, "order": 0, "blockId": "passage1", "type": "mcq",
+      "passage": "Passage text goes here…",
+      "stem": "What is the main idea of the passage?",
+      "options": ["A", "B", "C", "D"],
+      "correctIndex": 2,
+      "explanation": "Paragraph 2 states it directly."
+    },
+    {
+      "moduleIndex": 1, "order": 1, "blockId": "passage1", "type": "open",
+      "passage": "Passage text goes here…",
+      "stem": "Write NO MORE THAN TWO WORDS: the city was founded by ______.",
+      "openAnswers": ["Romans", "the Romans"]
+    },
+    {
+      "moduleIndex": 2, "order": 0, "type": "writing",
+      "writingTaskType": "task2",
+      "stem": "Some people think … Discuss both views and give your own opinion.",
+      "minWords": 250
+    }
+  ]
+}

@@ -63,6 +63,16 @@ vi.mock('@/lib/infra/db', async () => {
 
   return { db, txDb: () => ({ db: txHandle, close: async () => {} }) };
 });
+/** Work handed to `after()`, run explicitly by the tests that care. */
+const afterQueue: Array<() => unknown> = [];
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (fn: () => unknown) => { afterQueue.push(fn); },
+}));
+const sentMail: Array<{ to: string; subject: string; idempotencyKey?: string }> = [];
+vi.mock('@/lib/infra/mail', () => ({
+  sendMail: async (m: { to: string; subject: string; idempotencyKey?: string }) => { sentMail.push(m); return true; },
+}));
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: USER, sessionClaims: {} }),
 }));
@@ -160,6 +170,21 @@ describe('saveExamResult atomicity', () => {
     const b = await saveExamResult(submission());
     const c = await saveExamResult(submission());
     expect([a, b, c].map(r => ('error' in r ? -1 : r.attemptNumber))).toEqual([1, 2, 3]);
+  });
+
+  it('queues one result email to the candidate, keyed on the result', async () => {
+    afterQueue.length = 0;
+    sentMail.length = 0;
+    const { users } = await import('@/lib/db/schema');
+    await db.update(users).set({ email: 'candidate@example.org', firstName: 'Aysel' }).where(eq(users.id, USER));
+
+    const result = await saveExamResult(submission());
+    if ('error' in result) throw new Error(result.error);
+    await Promise.all(afterQueue.map(fn => fn()));
+
+    expect(sentMail).toHaveLength(1);
+    expect(sentMail[0]).toMatchObject({ to: 'candidate@example.org', idempotencyKey: `result/${result.resultId}` });
+    expect(sentMail[0].subject).toContain('Nəticəniz:');
   });
 
   it('still records the answer snapshot on the happy path', async () => {

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   ...pageMetadata({
     title: HOME_TITLE,
     description:
-      'Dil, buraxılış, qəbul, magistratura, sürücülük və digər imtahanlara onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
+      'IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanlarına onlayn hazırlaşın. Real format, vaxt limiti, dərhal nəticə və hər sual üçün izahat.',
     path: '/',
     socialTitle: HOME_SOCIAL_TITLE,
   }),
@@ -90,16 +90,15 @@ export default async function Page() {
   const exams = await getActiveExamsForPrerender();
 
   /*
-   * Everything the page says about a program — the index strip's status, the
-   * hero's open-exam figure and the CTA price rail — comes from this one
+   * Everything the page says about a program — the index strip's status and
+   * the CTA price rail — comes from this one
    * grouping, so the page can never advertise a count and a price that
    * disagree, or link to a program with nothing behind it.
    */
   const byType: Record<string, ProgramData> = {};
   for (const exam of exams) {
-    const entry = byType[exam.type] ?? { count: 0, minPrice: exam.price, titles: [], firstPath: examPath(exam) };
+    const entry = byType[exam.type] ?? { count: 0, titles: [], firstPath: examPath(exam) };
     entry.count += 1;
-    entry.minPrice = Math.min(entry.minPrice, exam.price);
     entry.titles.push(exam.title);
     byType[exam.type] = entry;
   }
@@ -115,7 +114,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(HOME_FAQ)) }}
       />
-      <HomeContent byType={byType} totalExams={exams.length} />
+      <HomeContent byType={byType} />
     </>
   );
 }

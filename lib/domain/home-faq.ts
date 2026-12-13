@@ -10,7 +10,7 @@
 export const HOME_FAQ = [
   { q: 'Bal necə hesablanır?',      a: 'Rəsmi çevirmə cədvəli ilə — SAT-da şkala, IELTS-də band.' },
   { q: 'Təkrar cəhd olur?',         a: 'Limitsiz. Hər cəhd ayrı hesabatla saxlanılır.' },
-  { q: 'Abunəlik var?',             a: 'Yox. Bir sınaq — bir ödəniş, müddətsiz giriş.' },
+  { q: 'Pulludur?',                 a: 'Yox. Bütün sınaqlar pulsuzdur — yalnız qeydiyyat lazımdır.' },
   { q: 'Sınaq yarımçıq qalarsa?',   a: 'Sessiya serverdə qalır, vaxt rəsmi qaydada davam edir.' },
   { q: 'Yazı hissəsi qiymətlənir?', a: 'Rəsmi rubrika üzrə, hər kriteriya ayrı balla.' },
 ] as const;

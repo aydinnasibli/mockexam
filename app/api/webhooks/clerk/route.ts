@@ -1,6 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, after, type NextRequest } from 'next/server';
 import { verifyWebhook, type WebhookEvent } from '@clerk/nextjs/webhooks';
-import { deleteUserData, upsertUserFromClerk } from '@/lib/db/users';
+import { deleteUserData, upsertUserFromClerk, userRowFromClerk } from '@/lib/db/users';
+import { sendMail } from '@/lib/infra/mail';
+import { welcomeEmail } from '@/lib/domain/emails';
+import { absoluteUrl } from '@/lib/shared/seo';
 import { captureException, captureMessage } from '@/lib/infra/observability';
 
 /**
@@ -38,7 +41,26 @@ export async function POST(req: NextRequest) {
 
   try {
     switch (evt.type) {
-      case 'user.created':
+      case 'user.created': {
+        await upsertUserFromClerk(evt.data);
+        /*
+         * Welcome email, after the 200 goes back to Svix.
+         *
+         * Keyed on the user id: Svix redelivers on any failure, and Resend
+         * drops a repeat of the same key, so a retried `user.created` does
+         * not welcome anyone twice.
+         */
+        const { id, email, firstName } = userRowFromClerk(evt.data);
+        if (email) {
+          after(() => sendMail({
+            to: email,
+            idempotencyKey: `welcome/${id}`,
+            ...welcomeEmail({ firstName, examsUrl: absoluteUrl('/exams') }),
+          }));
+        }
+        break;
+      }
+
       case 'user.updated':
         await upsertUserFromClerk(evt.data);
         break;

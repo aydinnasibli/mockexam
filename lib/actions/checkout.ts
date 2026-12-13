@@ -11,6 +11,7 @@ import { signRequest, encodeOrderId, EPOINT_REQUEST_URL } from '@/lib/payments/e
 import { isRateLimited } from '@/lib/infra/rate-limit';
 import { captureException, captureMessage } from '@/lib/infra/observability';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/infra/analytics';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 
 export type CheckoutResult =
   | { redirectUrl: string }
@@ -19,6 +20,8 @@ export type CheckoutResult =
   | { error: string };
 
 export async function createCheckoutSession(examId: string): Promise<CheckoutResult> {
+  if (!PAYMENTS_ENABLED) return { error: 'Bütün sınaqlar pulsuzdur — ödəniş tələb olunmur.' };
+
   const { userId } = await auth();
   if (!userId) return { error: 'Unauthorized' };
 

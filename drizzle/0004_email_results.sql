@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN "email_results" boolean DEFAULT true NOT NULL;

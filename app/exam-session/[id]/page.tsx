@@ -1,9 +1,16 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { getExamByIdAdmin } from '@/lib/db/exams';
 import { getSessionQuestionMeta } from '@/lib/actions/questions';
 import { hasExamAccess } from '@/lib/db/entitlements';
 import ExamSessionClient from './ExamSessionClient';
+
+/**
+ * Server Actions on this page grade essays with OpenAI (and, on submit, in the
+ * background via `after()`), which can take well over the default limit.
+ * See `WRITING_CLAIM_TTL_MS` in lib/actions/results.ts.
+ */
+export const maxDuration = 300;
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -36,8 +43,9 @@ export default async function ExamSessionPage({ params }: Props) {
     hasExamAccess(userId, id),
   ]);
 
-  if (!exam) notFound();
-  if (!hasAccess) redirect(`/checkout/${id}`);
+  // Free for every signed-in user; no access here means the paper is not
+  // open (inactive and never bought), which to the candidate is "not found".
+  if (!exam || !hasAccess) notFound();
 
   /*
    * Only the paper's SKELETON is serialised into the page: ids, modules, order,

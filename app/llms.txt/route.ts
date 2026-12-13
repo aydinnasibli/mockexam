@@ -39,21 +39,21 @@ export async function GET() {
     .map(
       (e) =>
         `- [${e.title}](${BASE_URL}${examPath(e)}): ${e.totalQuestions} sual, ` +
-        `${e.durationMinutes} dəqiqə, ${e.price} AZN.`,
+        `${e.durationMinutes} dəqiqə, pulsuz.`,
     )
     .join('\n');
 
   const body = `# Testcentre
 
-> Azərbaycanın onlayn sınaq imtahanı platforması. Dil, buraxılış/qəbul,
-> magistratura, sürücülük vəsiqəsi və digər imtahanlar üçün rəsmi formata uyğun
+> Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT, GRE və
+> ingilis dili səviyyə imtahanları üçün rəsmi formata uyğun
 > onlayn sınaq imtahanları. Hər sınaq vaxt limitli modullarla
 > işləyir, nəticə rəsmi çevirmə cədvəli ilə hesablanır və hər sual üçün izahat
 > verilir.
 
-Testcentre sınaq imtahanları satır — kurs və ya abunəlik deyil. Bir sınaq bir
-dəfə alınır, giriş müddətsizdir və cəhdlərin sayı limitsizdir. Bütün məzmun
-Azərbaycan dilindədir.
+Testcentre-də bütün sınaq imtahanları pulsuzdur — kurs və ya abunəlik deyil.
+Başlamaq üçün yalnız hesab yaratmaq lazımdır, cəhdlərin sayı limitsizdir. Bütün
+məzmun Azərbaycan dilindədir.
 
 ## İmtahan növləri
 
@@ -72,7 +72,7 @@ ${examLines || '- Hazırda açıq sınaq yoxdur.'}
 
 ## Qeydlər
 
-- Qiymətlər AZN ilə göstərilir.
+- Bütün sınaqlar pulsuzdur; qeydiyyat tələb olunur.
 - Nəticələr: IELTS üçün 0–9 band, SAT üçün 400–1600 şkala, digərləri üçün faiz.
 - Saytda reklam izləməsi yoxdur.
 `;

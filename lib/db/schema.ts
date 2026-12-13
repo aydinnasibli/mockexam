@@ -485,6 +485,9 @@ export const userSettings = pgTable('user_settings', {
   userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
   targetExamDate: text('target_exam_date'),  // 'YYYY-MM-DD'
   targetExamType: text('target_exam_type').$type<ExamType>(),
+  // Result emails after each exam. On unless the student switches them off in
+  // Settings; a user with no settings row gets them too.
+  emailResults: boolean('email_results').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, t => [

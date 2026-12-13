@@ -60,3 +60,10 @@ next-env.d.ts
 
 # local screenshots / debug captures
 /*.png
+
+# exam media: authored next to exam.json, uploaded to Vercel Blob by
+# `npm run exams:push`; only the JSON is committed
+/content/exams/**/*
+!/content/exams/**/
+!/content/exams/**/*.json
+!/content/exams/**/*.md

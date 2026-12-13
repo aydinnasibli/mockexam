@@ -1,10 +1,10 @@
 import 'server-only';
 import { cache } from 'react';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, notInArray } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import { exams, type Exam, type ExamModule } from '@/lib/db/schema';
-import type { ExamVariant } from '@/lib/domain/exam-types';
+import { HIDDEN_EXAM_TYPES, type ExamVariant } from '@/lib/domain/exam-types';
 
 /** Shape exposed to all public-facing pages — no database internals. */
 export interface PublicExam {
@@ -83,12 +83,21 @@ function toPublicExam(e: Exam): PublicExam {
  * this each duplicate was a second round-trip.
  */
 
-/** Returns all active exams, newest first. */
+/**
+ * What the public site may show: active, and of a type it currently offers.
+ * See `HIDDEN_EXAM_TYPES`.
+ */
+const publiclyListed = () => and(
+  eq(exams.isActive, true),
+  notInArray(exams.type, [...HIDDEN_EXAM_TYPES]),
+);
+
+/** Returns all publicly listed exams, newest first. */
 export const getActiveExams = cache(async function getActiveExams(): Promise<PublicExam[]> {
   const rows = await db
     .select()
     .from(exams)
-    .where(eq(exams.isActive, true))
+    .where(publiclyListed())
     .orderBy(desc(exams.createdAt));
   return rows.map(toPublicExam);
 });
@@ -185,12 +194,12 @@ function readBuildCatalog(): Promise<PublicExam[]> {
   });
 }
 
-/** Returns a single active exam by its id, or null. */
+/** Returns a single publicly listed exam by its id, or null. */
 export const getExamById = cache(async function getExamById(examId: string): Promise<PublicExam | null> {
   const [e] = await db
     .select()
     .from(exams)
-    .where(and(eq(exams.id, examId), eq(exams.isActive, true)))
+    .where(and(eq(exams.id, examId), publiclyListed()))
     .limit(1);
   return e ? toPublicExam(e) : null;
 });

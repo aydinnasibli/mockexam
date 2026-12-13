@@ -19,6 +19,7 @@ export default async function SettingsPage() {
     <SettingsClient
       initialTargetDate={settings?.targetExamDate ?? ''}
       initialTargetType={settings?.targetExamType ?? ''}
+      initialEmailResults={settings?.emailResults ?? true}
     />
   );
 }

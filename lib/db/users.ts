@@ -2,6 +2,7 @@ import 'server-only';
 import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { UserWebhookEvent } from '@clerk/nextjs/webhooks';
+import { clerkClient } from '@clerk/nextjs/server';
 import { db } from '@/lib/infra/db';
 import {
   users,
@@ -131,4 +132,29 @@ export async function deleteUserData(userId: string): Promise<void> {
     db.delete(userSettings).where(eq(userSettings.userId, userId)),
     db.delete(freeClaims).where(eq(freeClaims.userId, userId)),
   ]);
+}
+
+/**
+ * Where to email a user: their primary address and first name.
+ *
+ * Read from the local `users` row, which the Clerk webhook keeps current. A
+ * brand-new account can finish an exam before `user.created` lands, so a
+ * missing email falls back to Clerk's Backend API. A deleted account gets
+ * nothing.
+ */
+export async function getUserContact(
+  userId: string,
+): Promise<{ email: string; firstName: string | null } | null> {
+  const [row] = await db
+    .select({ email: users.email, firstName: users.firstName, deletedAt: users.deletedAt })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (row?.deletedAt) return null;
+  if (row?.email) return { email: row.email, firstName: row.firstName };
+
+  const clerk = await clerkClient();
+  const user = await clerk.users.getUser(userId);
+  const email = user.primaryEmailAddress?.emailAddress;
+  return email ? { email, firstName: user.firstName } : null;
 }

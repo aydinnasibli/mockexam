@@ -23,6 +23,16 @@ vi.mock('@/lib/infra/observability', () => ({
   captureException: async () => {},
   captureMessage: async () => {},
 }));
+/** Work handed to `after()`, run explicitly by the tests that care. */
+const afterQueue: Array<() => unknown> = [];
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: (fn: () => unknown) => { afterQueue.push(fn); },
+}));
+const sentMail: Array<{ to: string; subject: string; idempotencyKey?: string }> = [];
+vi.mock('@/lib/infra/mail', () => ({
+  sendMail: async (m: { to: string; subject: string; idempotencyKey?: string }) => { sentMail.push(m); return true; },
+}));
 
 const { db, resetDb, seedExam, seedUser } = await import('@/test/pg');
 const {
@@ -103,6 +113,21 @@ describe('clerk webhook — profile sync', () => {
       deletedAt: null,
     });
     expect(row.clerkCreatedAt?.getTime()).toBe(T0);
+  });
+
+  it('user.created queues one welcome email to the primary address', async () => {
+    afterQueue.length = 0;
+    sentMail.length = 0;
+    await send({ type: 'user.created', data: clerkUser() });
+    await Promise.all(afterQueue.map(fn => fn()));
+    expect(sentMail).toHaveLength(1);
+    expect(sentMail[0]).toMatchObject({ to: 'candidate@example.org', idempotencyKey: `welcome/${USER}` });
+  });
+
+  it('user.updated sends no welcome email', async () => {
+    afterQueue.length = 0;
+    await send({ type: 'user.updated', data: clerkUser() });
+    expect(afterQueue).toHaveLength(0);
   });
 
   it('stores no email for an account without a primary one', async () => {

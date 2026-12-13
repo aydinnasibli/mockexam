@@ -94,13 +94,12 @@ describe('paper structured data', () => {
     });
   });
 
-  it.each([
-    [15, 'Paid', false],
-    [0, 'Free', true],
-  ])('categorises a %d AZN offer as %s', async (price, category, free) => {
+  // Every paper is free for a signed-in account, whatever price is still
+  // stored on the row from when payments were running.
+  it.each([15, 0])('advertises a paper stored at %d AZN as free', async (price) => {
     const course = byType(await schemasFor(exam({ price })), 'Course');
-    expect(course.offers).toMatchObject({ category, price, priceCurrency: 'AZN' });
-    expect(course.isAccessibleForFree).toBe(free);
+    expect(course.offers).toMatchObject({ category: 'Free', price: 0, priceCurrency: 'AZN' });
+    expect(course.isAccessibleForFree).toBe(true);
   });
 
   it('keeps the four-level breadcrumb', async () => {

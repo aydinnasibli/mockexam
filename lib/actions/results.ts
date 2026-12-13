@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { and, asc, desc, eq, gt, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
 import { db, txDb } from '@/lib/infra/db';
@@ -11,6 +12,7 @@ import {
   examResults,
   examAnswers,
   purchases,
+  userSettings,
 } from '@/lib/db/schema';
 import { getExamByIdAdmin } from '@/lib/db/exams';
 import { isRateLimited, limited } from '@/lib/infra/rate-limit';
@@ -22,6 +24,10 @@ import { gradeAnswers } from '@/lib/domain/grading';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/infra/analytics';
 import { captureException, captureMessage } from '@/lib/infra/observability';
 import { hasExamAccess } from '@/lib/db/entitlements';
+import { getUserContact } from '@/lib/db/users';
+import { sendMail } from '@/lib/infra/mail';
+import { resultEmail } from '@/lib/domain/emails';
+import { absoluteUrl } from '@/lib/shared/seo';
 
 /**
  * Bounds a result id before it reaches a query.
@@ -579,6 +585,31 @@ export async function saveExamResult(data: {
     // ~10-15s). The review page auto-grades pending essays on load (with a
     // visible "yoxlanılır" state) via reevaluatePendingWriting.
 
+    /*
+     * After the response, so the candidate reaches their results at once:
+     *
+     *   - no essay: the result is final, so it is emailed now;
+     *   - an essay: grading starts here in the background rather than waiting
+     *     for the review page to be opened (which a student may never do).
+     *     Whichever grading pass resolves the last essay sends ONE email with
+     *     the final band, from `runWritingGrade`. If the review page wins the
+     *     race for the grading claim, this pass simply stands down.
+     */
+    const resultId = result.id;
+    const hasPendingWriting = answerRecords.some(a => a.writingPending);
+    after(async () => {
+      try {
+        if (!hasPendingWriting) {
+          await sendResultEmail(resultId);
+          return;
+        }
+        const gradable = await loadGradable(eq(examResults.id, resultId));
+        if (gradable) await gradePendingWritingOnResult(gradable);
+      } catch (err) {
+        void captureException(err, { tags: { action: 'saveExamResult', step: 'afterSubmit' }, extra: { userId, examId } });
+      }
+    });
+
     void trackEvent(ANALYTICS_EVENTS.examSubmitted, userId, {
       examId,
       examTitle:      exam.title,
@@ -594,6 +625,72 @@ export async function saveExamResult(data: {
   } catch (err) {
     void captureException(err, { tags: { action: 'saveExamResult' } });
     return { error: 'Server xətası baş verdi.' };
+  }
+}
+
+/**
+ * Email a filed result to its candidate, built from the stored row so it shows
+ * exactly what the results page shows.
+ *
+ * Skipped for a candidate who switched result emails off in Settings, and for
+ * a deleted account. Never throws: an email must not fail what triggered it.
+ * Keyed on the result id, so it reaches each attempt once.
+ */
+async function sendResultEmail(resultId: string): Promise<void> {
+  try {
+    const [r] = await db
+      .select({
+        userId:          examResults.userId,
+        examId:          examResults.examId,
+        examTitle:       examResults.examTitle,
+        examType:        examResults.examType,
+        attemptNumber:   examResults.attemptNumber,
+        score:           examResults.score,
+        overallBand:     examResults.overallBand,
+        totalScaled:     examResults.totalScaled,
+        durationSeconds: examResults.durationSeconds,
+        moduleScores:    examResults.moduleScores,
+      })
+      .from(examResults)
+      .where(eq(examResults.id, resultId))
+      .limit(1);
+    if (!r) return;
+
+    const [pref] = await db
+      .select({ emailResults: userSettings.emailResults })
+      .from(userSettings)
+      .where(eq(userSettings.userId, r.userId))
+      .limit(1);
+    if (pref && !pref.emailResults) return;
+
+    const contact = await getUserContact(r.userId);
+    if (!contact) return;
+
+    await sendMail({
+      to: contact.email,
+      idempotencyKey: `result/${resultId}`,
+      ...resultEmail({
+        firstName:       contact.firstName,
+        examTitle:       r.examTitle,
+        examType:        r.examType ?? '',
+        attemptNumber:   r.attemptNumber,
+        scorePercent:    Number(r.score),
+        overallBand:     r.overallBand == null ? undefined : Number(r.overallBand),
+        totalScaled:     r.totalScaled ?? undefined,
+        durationSeconds: r.durationSeconds,
+        modules: r.moduleScores.map(m => ({
+          name:    m.moduleName,
+          correct: m.correct,
+          total:   m.total,
+          percent: m.scorePercent,
+          band:    m.band,
+          pending: m.pending,
+        })),
+        reviewUrl: absoluteUrl(`/dashboard/analytics/${encodeURIComponent(r.examId)}/${r.attemptNumber}/review`),
+      }),
+    });
+  } catch (err) {
+    void captureException(err, { tags: { action: 'sendResultEmail' }, extra: { resultId } });
   }
 }
 
@@ -883,6 +980,15 @@ async function runWritingGrade(
 
   const stillPending = records.filter(r => r.writingPending).length;
   const graded = allPending.length - stillPending;
+
+  /*
+   * This pass resolved the last essay, so the result is final: email it.
+   * Only on that transition, so a pass with nothing pending never mails, and
+   * the idempotency key stops a racing second pass from mailing twice.
+   */
+  if (stillPending === 0 && graded > 0) {
+    after(() => sendResultEmail(result.id));
+  }
 
   /*
    * Report the grading pass.

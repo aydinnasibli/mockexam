@@ -18,7 +18,7 @@ Bu şərtlər Azərbaycan Respublikasının Mülki Məcəlləsinə, "İstehlakç
   {
     id: 'service',
     title: 'Xidmətin təsviri',
-    content: `Testcentre SAT, IELTS, TOEFL, GRE, Buraxılış və Qəbul (DİM), Magistratura və sürücülük vəsiqəsi imtahanlarına, həmçinin ingilis dili səviyyəsinin (CEFR) müəyyənləşdirilməsinə hazırlıq üçün rəqəmsal sınaq platformasıdır. Xidmətlər arasında:
+    content: `Testcentre SAT, IELTS, TOEFL və GRE imtahanlarına, həmçinin ingilis dili səviyyəsinin (CEFR) müəyyənləşdirilməsinə hazırlıq üçün rəqəmsal sınaq platformasıdır. Xidmətlər arasında:
 
 — Vaxt limitli, modullara bölünmüş sınaq sessiyaları
 — Yazı (writing) tapşırıqlarının süni intellekt əsaslı qiymətləndirilməsi
