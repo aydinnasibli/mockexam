@@ -30,10 +30,18 @@
   --color-rule-soft:   #F0EDE4;
   --color-rule-strong: #E0DDD4;
 
-  /* Accent — ink black palette */
-  --color-accent:      #1A1A1A;
-  --color-accent-deep: #000000;
-  --color-accent-soft: #E8E5DC;
+  /* Primary — navy. Every primary button and call to action (Button's
+     `primary` variant, the header's sign-up, the exam page's start card). */
+  --color-primary:       #001F34;
+  --color-primary-hover: #12354E;
+  --color-primary-soft:  #E7F2FF;
+  --color-on-primary:    #FFFFFF;
+
+  /* Accent — terracotta. Decorative marks and highlights, never body text:
+     `accent-deep` is the shade to use where it must be read (4.5:1+). */
+  --color-accent:      #C84B24;
+  --color-accent-deep: #AA360F;
+  --color-accent-soft: #FFEDE8;
 
   /* Functional.
      `correct` / `error` are the redesign's two semantic colours: correct
@@ -49,16 +57,18 @@
      on all three, by the same rule applied to `ink-mute` above. */
   --color-warn:    #96591F;
   --color-error:   #8C3A2B;
+  /* Tinted fills behind correct / wrong answers (the home page's review
+     sample, status badges). Text on them stays `correct` / `error`. */
+  --color-correct-soft: #DCF5E5;
+  --color-error-soft:   #FFDAD6;
 
   /* ── Fonts ───────────────────────────────────────────────
-     Archivo serves both the display and body roles. The two tokens stay
-     separate so a distinct display face can be introduced by editing this block
-     alone — every component already asks for `font-display` or `font-sans`
-     rather than naming a family. See app/layout.tsx for why Archivo, and for
-     the Azerbaijani schwa coverage that ruled out the alternatives. */
+     Archivo for headings (`font-display`, and h1–h4 by default in the base
+     layer), Source Sans 3 for body text, Source Code Pro for figures. See
+     app/layout.tsx for the Azerbaijani glyph coverage behind these choices. */
   --font-display: var(--font-archivo), system-ui, -apple-system, sans-serif;
-  --font-sans:    var(--font-archivo), system-ui, -apple-system, sans-serif;
-  --font-mono:    var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans:    var(--font-source-sans), system-ui, -apple-system, sans-serif;
+  --font-mono:    var(--font-source-code), ui-monospace, monospace;
 
   /* Legacy font aliases */
   --font-headline: var(--font-archivo), system-ui, -apple-system, sans-serif;
@@ -93,7 +103,7 @@
   /* ── Sizing ──────────────────────────────────────────── */
   /* Three steps, one per surface: control, panel, card. Anything reaching for a
      fourth value (the old rounded-[9px]/[14px]/[16px]) belongs on one of these. */
-  --radius-btn:   10px;
+  --radius-btn:   6px;
   --radius-panel: 14px;
   --radius-card:  16px;
 
@@ -136,6 +146,32 @@
   padding-inline: --spacing(8);
 }
 
+/* Header links. A terracotta bar wipes in from the left on hover and slides
+   out to the right on leave (the origin flips between the two states); the
+   current page (aria-current) keeps the bar. */
+@utility nav-link {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 300ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
 @layer base {
   /* Used by exactly one link — the home hero's "Nümunə sual" → §03. The
      reduced-motion block at the end of this file switches it back to auto. */
@@ -152,6 +188,10 @@
   /* Native disclosure markers are replaced by the FAQ's own +/− glyph. */
   summary::-webkit-details-marker { display: none; }
   summary { list-style: none; }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
 
   body {
     background-color: var(--color-bg);
@@ -183,7 +223,7 @@
 
   /* Form controls. These predate the redesign but are now used only by the
      admin exam form, so they carry the new design's ink language rather than
-     the legacy navy: hairline rule, 10px radius, ink focus border. */
+     the legacy navy: hairline rule, 6px radius (--radius-btn), ink focus border. */
   .input-field {
     display: block;
     width: 100%;
@@ -315,12 +355,10 @@
   }
   .nav-progress__bar {
     height: 100%;
-    background: var(--color-ink);
+    background: var(--color-primary);
     transform: scaleX(0);
     transform-origin: left;
   }
-  /* On the ink public header an ink bar would vanish. */
-  html:has([data-site-header]) .nav-progress__bar { background: var(--color-bg); }
   html[data-nav-pending] .nav-progress { opacity: 1; }
   html[data-nav-pending] .nav-progress__bar {
     animation: nav-progress-creep 12s cubic-bezier(.1, .8, .2, 1) forwards;

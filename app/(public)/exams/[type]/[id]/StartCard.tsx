@@ -24,7 +24,7 @@ const TERMS = [
 
 /** Same class string for the button and the link, so swapping them moves nothing. */
 const CTA_CLASS =
-  'group flex w-full items-center justify-center gap-2.5 rounded-full bg-bg px-6 py-3.75 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface active:translate-y-px';
+  'group flex w-full items-center justify-center gap-2.5 rounded-btn bg-bg px-6 py-3.75 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface active:translate-y-px';
 
 interface Props {
   examId: string;
@@ -39,7 +39,7 @@ export default function StartCard({ examId, features }: Props) {
 
   return (
     <>
-      <div className="overflow-hidden rounded-panel bg-ink text-bg">
+      <div className="overflow-hidden rounded-panel bg-primary text-bg">
         <div className="px-6.5 pt-6.5 pb-5.5">
           <div className="flex items-baseline justify-between gap-3 border-b border-bg/18 pb-5.5">
             <span className="font-mono text-display-sm leading-[0.88] font-light tracking-[-0.045em] lg:text-display-md">

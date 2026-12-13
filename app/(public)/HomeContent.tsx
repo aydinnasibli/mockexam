@@ -1,714 +1,359 @@
-import Link from "next/link";
-import FadeUp from "@/components/ui/FadeUp";
-import { StaggerContainer, StaggerItem } from "@/components/ui/StaggerChildren";
-import WipeBar from "@/components/ui/WipeBar";
-import HeroActions from "./HeroActions";
-import { MONO_LABEL, MONO_SECTION } from '@/components/ui/type-styles';
+import HeroActions, { ClosingAction } from './HeroActions';
+import ProgramCard, { type HomeProgram } from './ProgramCard';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
-import { typePath } from '@/lib/domain/exam-content';
 
-export interface ProgramData {
-  count: number;
-  titles: string[];
-  /** Full path to the single paper, when a programme has exactly one. */
-  firstPath: string;
+export interface UpcomingProgram {
+  type: string;
+  label: string;
+  note: string;
 }
 
 interface Props {
-  byType: Record<string, ProgramData>;
+  programs: HomeProgram[];
+  upcoming: UpcomingProgram[];
 }
 
-const H2 = "m-0 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] text-ink md:text-display-sm";
+const H2 = 'm-0 text-[clamp(1.625rem,2.6vw,2.25rem)] leading-[1.22] font-bold tracking-[-0.015em] text-ink';
 
 /*
- * `type` is the database value and is written out literally — it must NOT be
- * derived with `code.toLowerCase()`.
+ * The home page.
  *
- * "DİM".toLowerCase() returns "di̇m" (U+0069 U+0307 — a plain i followed by a
- * combining dot above), not "dim". That produced the link
- * /exams?type=di%CC%87m, which matches no exam type, so the DİM card led to an
- * empty results page — and Google crawled and indexed that URL.
+ * Section order: hero, the live and upcoming programmes (from the database),
+ * what an exam session is like, what a candidate gets after submitting, FAQ,
+ * a closing call to action.
  *
- * GMAT is not in EXAM_TYPES at all, so it has no type and is never linked.
+ * The exam screen and the result panels are drawings of the product with
+ * sample figures, not anyone's record: each is one `role="img"` with a label
+ * that says so, and every feature they show exists (module timers, one-play
+ * listening, saved answers; score, module breakdown, time per question, the
+ * four Writing criteria with feedback, per-question explanations).
  */
-const PROGRAMS: Array<{ code: string; type: string | null }> = [
-  { code: "SAT",   type: "sat" },
-  { code: "IELTS", type: "ielts" },
-  { code: "TOEFL", type: "toefl" },
-  { code: "GRE",   type: "gre" },
-  { code: "CEFR",  type: "general_english" },
-  { code: "GMAT",  type: null },
-];
-
-/** The hero's account preview: SAT module results, one per band. */
-const HERO_MODULES = [
-  { label: "R&W, modul 1",  pct: 88 },
-  { label: "R&W, modul 2",  pct: 74 },
-  { label: "Math, modul 1", pct: 81 },
-  { label: "Math, modul 2", pct: 57 },
-];
-
-/** The results page's bands (≥80 / 60–79 / <60), so the preview matches it. */
-function bandBar(pct: number) {
-  return pct >= 80 ? "bg-ok" : pct >= 60 ? "bg-warn" : "bg-error";
-}
-function bandText(pct: number) {
-  return pct >= 80 ? "text-ok" : pct >= 60 ? "text-warn" : "text-error";
-}
-
-const STEPS = [
-  { n: "01", title: "Diaqnostika",     line: "Zəif nöqtələr 11 ölçüdə işarələnir." },
-  { n: "02", title: "Gündəlik plan",   line: "Günə 30 dəqiqə, hədəfli məşq." },
-  { n: "03", title: "Tam simulyasiya", line: "Vaxt limiti, fasilə, adaptive keçid." },
-];
-
-/** The specimen report in §02 — an illustration of the analysis, not a record. */
-const DIMENSIONS = [
-  { label: "Algebra",             value: 92, weak: false },
-  { label: "Advanced math",       value: 78, weak: false },
-  { label: "Problem solving",     value: 64, weak: false },
-  { label: "Geometry",            value: 41, weak: true  },
-  { label: "Information & ideas", value: 86, weak: false },
-  { label: "Craft & structure",   value: 71, weak: false },
-  { label: "Expression of ideas", value: 57, weak: false },
-];
-
-const MODULE_TIMES = [
-  { label: "R&W I",   pct: 88,  minutes: 28, over: false },
-  { label: "R&W II",  pct: 100, minutes: 32, over: true  },
-  { label: "Math I",  pct: 74,  minutes: 26, over: false },
-  { label: "Math II", pct: 91,  minutes: 32, over: false },
-];
-
-const COMPARISON = [
-  { criterion: "Vaxt limiti",    ours: "rəsmi",        theirs: "əl ilə"      },
-  { criterion: "Adaptive modul", ours: "",             theirs: ""            },
-  { criterion: "Səhv təhlili",   ours: "11 ölçü",      theirs: "özünüz"      },
-  { criterion: "İzahat",         ours: "addım-addım",  theirs: "cavab açarı" },
-  { criterion: "Bal proqnozu",   ours: "rəsmi cədvəl", theirs: "təxmini"     },
-];
-
-/*
- * DISABLED — placeholder testimonials, not real candidates. See the §05 note
- * in the JSX below before restoring; this array and that section go back
- * together, and only with results a real person actually reported.
- *
- * /** Carried over from the review carousel this section replaces. *\/
- * const REVIEWS = [
- *   { score: "1480", delta: "▲ 200", quote: "Hər səhvim üçün ayrı izahat gördüm.", name: "Aysel Məmmədova", place: "Boğaziçi" },
- *   { score: "7.5",  delta: "▲ 1.5", quote: "İki ayda 6.0-dan çıxdım.",            name: "Kərim Hüseynov",  place: "Edinburq" },
- *   { score: "1540", delta: "▲ 160", quote: "Hər cəhddə fərqli zəif nöqtə.",       name: "Tural Əliyev",    place: "MIT" },
- * ];
- */
-
-const FAQ = HOME_FAQ;
-
-/** Section head: mono number in the left rail, heading in the right. */
-function SectionHead({ n, children, className = "" }: { n: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={`grid gap-4 lg:grid-cols-[96px_1fr] lg:gap-8 ${className}`}>
-      <div className={`${MONO_SECTION} text-ink-mute lg:pt-2.5`}>{n}</div>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
-
-export default function HomeContent({ byType }: Props) {
-  const openPrograms = PROGRAMS.filter((p) => p.type && (byType[p.type]?.count ?? 0) > 0);
+export default function HomeContent({ programs, upcoming }: Props) {
+  const liveLabels = programs.map((p) => p.label);
 
   return (
     <>
-
-        {/* ── HERO ── */}
-        {/* The account preview (canvas variant I): the hero sells what a
-            visitor has after signing up, shown as the dashboard they will get.
-
-            Every element in the preview is a real dashboard feature — the
-            sidebar items are the real ones (Panel / Nəticələr / Parametrlər),
-            "Bal dinamikası" and "Modul üzrə bölgü" are the results page's own
-            headings, and the bars use its ≥80 / 60–79 / <60 colour bands. Do
-            not add features to this picture that the dashboard does not have.
-
-            The height budget still holds: at 1440x900 the hero must end inside
-            the fold so the programme strip below it is seen (see the strip). */}
-        <section className="overflow-hidden">
-          <div className="shell grid grid-cols-1 items-center gap-12 pt-10 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-16 lg:pt-14 lg:pb-14">
-
-            <div className="anim-rise">
-              <h1 className="m-0 mb-6 text-balance text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.042em] text-ink">
-                Sınaq verin. Balınızın necə dəyişdiyini görün.
-              </h1>
-              <p className="m-0 mb-8 max-w-[30em] text-lg leading-[1.55] text-ink-soft lg:text-subhead">
-                Rəsmi formatda pulsuz sınaqlar. Hər cəhddən sonra kabinetinizdə bal, modullar üzrə nəticə və hər sualın izahatı görünür.
-              </p>
-              <HeroActions />
-            </div>
-
-            {/* role="img" + one label: the preview's figures are illustrative,
-                not anyone's record, so a screen reader hears a description of
-                the picture rather than numbers read out as fact. */}
-            <div
-              role="img"
-              aria-label="Kabinet ekranının nümunəsi: SAT üzrə son nəticə 1364, üç cəhddə bal dinamikası və modullar üzrə bölgü."
-              className="anim-rise flex overflow-hidden rounded-card border border-rule-strong bg-surface shadow-[0_30px_70px_rgba(26,26,26,0.10)]"
-              style={{ animationDuration: "800ms", animationDelay: "120ms" }}
-            >
-              <div className="hidden w-42 shrink-0 flex-col gap-1 border-r border-rule bg-surface-2 px-3.5 py-5 text-sm sm:flex">
-                <span className="px-2.5 pb-3.5 font-medium text-ink">Testcentre</span>
-                <span className="rounded-lg px-2.5 py-2.25 text-ink-soft">Panel</span>
-                <span className="rounded-lg bg-surface px-2.5 py-2.25 font-medium text-ink">Nəticələr</span>
-                <span className="rounded-lg px-2.5 py-2.25 text-ink-soft">Parametrlər</span>
-              </div>
-
-              <div className="flex min-w-0 flex-1 flex-col gap-4.5 p-4.5 sm:p-6">
-                <div className="grid gap-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-                  <div className="rounded-xl border border-rule px-4.5 py-4">
-                    <div className="mb-1.5 text-note text-ink-mute">SAT, son nəticə</div>
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-[38px] leading-none font-light tracking-[-0.04em] tabular-nums text-ink">1364</span>
-                      <span className="font-mono text-note text-ok">▲ 92</span>
-                    </div>
-                    <div className="mt-2 text-note text-ink-mute">400–1600 şkalası</div>
-                  </div>
-
-                  <div className="rounded-xl border border-rule px-4.5 pt-3.5 pb-2.5">
-                    <div className="mb-1 text-note text-ink-mute">Bal dinamikası</div>
-                    <svg viewBox="0 0 240 64" className="block h-16 w-full" preserveAspectRatio="none" aria-hidden>
-                      <line x1="0" y1="63" x2="240" y2="63" stroke="var(--color-rule)" />
-                      <polyline points="10,52 120,34 230,12" fill="none" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                    </svg>
-                    <div className="mt-1 flex justify-between font-mono text-label tabular-nums text-ink-mute">
-                      <span>1180</span><span>1272</span><span className="text-ink">1364</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="overflow-hidden rounded-xl border border-rule">
-                  <div className="border-b border-rule px-4.5 py-3 text-sm font-medium text-ink">Modul üzrə bölgü</div>
-                  {HERO_MODULES.map((module, i) => (
-                    <div key={module.label} className="flex items-center gap-3.5 border-b border-rule-soft px-4.5 py-2.75 text-sm last:border-b-0">
-                      <span className="w-26 shrink-0 text-ink sm:w-32">{module.label}</span>
-                      <div className="h-1.5 flex-1 bg-rule-soft">
-                        <WipeBar percent={module.pct} className={bandBar(module.pct)} delay={0.3 + i * 0.06} />
-                      </div>
-                      <span className={`w-10 shrink-0 text-right font-mono tabular-nums ${bandText(module.pct)}`}>{module.pct}%</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap justify-between gap-3 text-note text-ink-soft">
-                  <span>3 cəhd · son cəhd 12 dekabr</span>
-                  <span className="text-ink underline underline-offset-4">İzahatlara bax</span>
-                </div>
-              </div>
-            </div>
+      {/* ── HERO ── */}
+      <section className="border-b border-rule">
+        <div className="shell grid items-center gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <h1 className="m-0 text-balance text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.1] font-bold tracking-[-0.022em] text-ink">
+              Beynəlxalq imtahanlara real formatda hazırlaşın
+            </h1>
+            <p className="m-0 max-w-[60ch] text-pretty text-lg leading-[1.55] text-ink-soft">
+              {liveLabels.length > 0 && <>{liveLabels.join(', ')} və digər imtahanlar üçün sınaqları real vaxt limiti ilə işləyin. </>}
+              Bütün sınaqlar pulsuzdur, qeydiyyat üçün kart məlumatı tələb olunmur.
+            </p>
+            <HeroActions />
           </div>
-        </section>
 
-        {/* ── PROGRAM INDEX ── */}
-        <section className="border-t border-b border-ink border-b-rule bg-surface-2">
-          <FadeUp y={12} className="shell">
-            {/* A list of the programmes. The rule between cells moves to the
-                item, where `last:` can still find the last one; the padding
-                stays on the cell's content, so a linked cell's hover fill still
-                runs edge to edge. `role="list"`: preflight strips the list
-                style, and Safari drops an unstyled list's semantics without it. */}
-            <ul role="list" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-              {PROGRAMS.map((program, i) => {
-                const data = program.type ? byType[program.type] : undefined;
-                const count = data?.count ?? 0;
-                const body = (
-                  <>
-                    <span className={`font-mono text-lg tracking-[0.01em] ${count > 0 ? "text-ink" : "text-ink-mute"}`}>
-                      {program.code}
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+            <svg className="h-auto w-full max-w-115" viewBox="0 0 460 360" fill="none" role="img" aria-label="İmtahan vərəqi, qulaqlıq, saniyəölçən və səviyyə pillələri təsviri">
+              <rect x="20" y="20" width="420" height="320" rx="12" fill="#F3F1EA" stroke="#E8E5DC" strokeWidth="1.5" />
+              <rect x="136" y="48" width="196" height="244" rx="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="156" y="72" width="84" height="10" rx="2" fill="#12354E" />
+              <rect x="156" y="96" width="152" height="6" rx="2" fill="#E8E5DC" />
+              <rect x="156" y="110" width="128" height="6" rx="2" fill="#E8E5DC" />
+              <circle cx="164" cy="146" r="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="182" y="142" width="110" height="8" rx="2" fill="#E8E5DC" />
+              <circle cx="164" cy="176" r="8" fill="#2F5C3E" />
+              <path d="M160 176l3 3 5-6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="182" y="172" width="120" height="8" rx="2" fill="#1A1A1A" />
+              <circle cx="164" cy="206" r="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="182" y="202" width="96" height="8" rx="2" fill="#E8E5DC" />
+              <path d="M52 292 H122 V252 H192 V212 H262" stroke="#12354E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="52" cy="292" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
+              <circle cx="122" cy="252" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
+              <circle cx="192" cy="212" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
+              <circle cx="262" cy="212" r="7" fill="#C84B24" />
+              <g fontFamily="var(--font-mono)" fontSize="12" fontWeight="600">
+                <text x="44" y="314" fill="#1A1A1A">A1</text>
+                <text x="114" y="274" fill="#1A1A1A">A2</text>
+                <rect x="180" y="222" width="24" height="16" rx="3" fill="#F3F1EA" /><text x="184" y="234" fill="#1A1A1A">B1</text>
+                <rect x="242" y="184" width="34" height="16" rx="3" fill="#F3F1EA" /><text x="246" y="196" fill="#AA360F">0–9</text>
+              </g>
+              <rect x="348" y="42" width="24" height="8" rx="2" fill="#1A1A1A" />
+              <rect x="357" y="50" width="6" height="8" fill="#1A1A1A" />
+              <circle cx="360" cy="100" r="44" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
+              <circle cx="360" cy="100" r="34" fill="#FAFAF6" stroke="#E8E5DC" strokeWidth="1.5" />
+              <path d="M360 100V78" stroke="#C84B24" strokeWidth="3" strokeLinecap="round" />
+              <path d="M360 100L376 108" stroke="#12354E" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="360" cy="100" r="4" fill="#1A1A1A" />
+              <path d="M312 246 C312 210 388 210 388 246" stroke="#12354E" strokeWidth="8" strokeLinecap="round" />
+              <rect x="300" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="380" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* ── EXAMS: live cards from the database, then the upcoming list ── */}
+      <section id="sinaqlar" className="scroll-mt-20 border-b border-rule py-16 lg:py-20">
+        <div className="shell flex flex-col gap-8">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h2 className={H2}>Hazırkı və gələcək sınaqlar</h2>
+            <p className="m-0 text-base text-ink-soft">
+              İndi açıq olan imtahanlardan birini seçib dərhal başlaya bilərsiniz. Yeni imtahanlar hazır olduqca bu siyahıya əlavə olunur.
+            </p>
+          </div>
+
+          {programs.length > 0 && (
+            <div className="grid items-stretch gap-6 lg:grid-cols-2">
+              {programs.map((program) => (
+                <ProgramCard key={program.type} program={program} />
+              ))}
+            </div>
+          )}
+
+          {upcoming.length > 0 && (
+            <div className="overflow-hidden rounded-lg border border-rule bg-surface-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-6 py-4">
+                <h3 className="m-0 text-xl font-semibold text-ink">Növbəti imtahanlar</h3>
+                <span className="text-sm text-ink-soft">Zamanla yeni imtahanlar əlavə olunacaq</span>
+              </div>
+              <ul role="list" className="divide-y divide-rule">
+                {upcoming.map((p) => (
+                  <li key={p.type} className="grid items-center gap-x-4 gap-y-1 px-6 py-4 sm:grid-cols-12">
+                    <span className="text-[17px] font-semibold text-ink sm:col-span-4">{p.label}</span>
+                    <span className="text-sm text-ink-soft sm:col-span-6">{p.note}</span>
+                    <span className="sm:col-span-2 sm:text-right">
+                      <span className="inline-flex rounded-sm bg-surface-3 px-2 py-1 text-[13px] font-semibold text-ink-soft">Tezliklə</span>
                     </span>
-                    <span className={`${MONO_LABEL} flex items-center gap-1.75 tracking-[0.12em] ${count > 0 ? "text-ink" : "text-ink-mute"}`}>
-                      <span
-                        className={`h-1.25 w-1.25 rounded-full ${count > 0 ? "bg-correct" : "border border-ink-mute"}`}
-                        aria-hidden
-                      />
-                      {count > 0 ? `${count} sınaq` : "hazırlanır"}
-                    </span>
-                  </>
-                );
-
-                const cellClass = `flex h-full flex-col gap-2.5 py-5.5 ${i === 0 ? "pr-5.5" : "px-5.5"}`;
-
-                return (
-                  <li key={program.code} className="border-r border-rule-strong last:border-r-0">
-                    {count > 0 && program.type ? (
-                      <Link
-                        href={typePath(program.type)}
-                        className={`${cellClass} transition-colors duration-150 hover:bg-surface-3`}
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div className={cellClass}>{body}</div>
-                    )}
                   </li>
-                );
-              })}
-            </ul>
-          </FadeUp>
-        </section>
-
-        {/* ── §01 METOD ── */}
-        <section className="shell pt-20 lg:pt-28">
-          <SectionHead n="01" className="mb-12 lg:mb-16">
-            <h2 className={H2}>Üç mərhələ.</h2>
-          </SectionHead>
-
-          <div className="grid gap-4 lg:grid-cols-[96px_1fr] lg:gap-8">
-            <div aria-hidden />
-            <div className="relative">
-              {/* The rule the three nodes sit on. */}
-              <div className="absolute top-24 right-0 left-0 hidden h-px bg-rule lg:block" aria-hidden />
-              {/* An ordered list: the three stages are a sequence, and their
-                  order is part of what they say. */}
-              <StaggerContainer as="ol" className="relative grid gap-12 md:grid-cols-3 lg:gap-10">
-
-                {STEPS.map((step, i) => (
-                  <StaggerItem as="li" key={step.n}>
-                    <div className="flex h-24 items-end pb-3.5" aria-hidden>
-                      {i === 0 && (
-                        <div className="flex items-end gap-1.5">
-                          {[26, 52, 34, 64, 20, 44].map((h, j) => (
-                            <div
-                              key={j}
-                              className={`w-3.5 ${j === 2 || j === 4 ? "bg-ink" : "bg-ink-faint"}`}
-                              style={{ height: h }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                      {i === 1 && (
-                        <div className="grid grid-cols-7 gap-1">
-                          {[1,0,1,0,1,0,0, 0,1,0,1,0,1,0, 1,0,1,0,0,1,0].map((on, j) => (
-                            <div key={j} className={`h-3.5 w-3.5 ${on ? "bg-ink" : "bg-rule"}`} />
-                          ))}
-                        </div>
-                      )}
-                      {i === 2 && (
-                        <div className="flex items-end gap-2.5">
-                          <div className="relative h-14 w-14 rounded-full border-2 border-ink">
-                            <span className="absolute top-1/2 left-1/2 h-4.75 w-px origin-bottom -translate-x-1/2 -translate-y-full rotate-[38deg] bg-ink" />
-                            <span className="absolute top-1/2 left-1/2 h-3.25 w-px origin-bottom -translate-x-1/2 -translate-y-full -rotate-[115deg] bg-ink-mute" />
-                          </div>
-                          <div className="flex flex-col gap-1.25 pb-1">
-                            <div className="h-1.25 w-11 bg-ink" />
-                            <div className="h-1.25 w-7.5 bg-ink-faint" />
-                            <div className="h-1.25 w-9.5 bg-ink-faint" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="relative pt-6">
-                      <span className="absolute -top-1.25 left-0 hidden h-2.75 w-2.75 rounded-full bg-ink lg:block" aria-hidden />
-                      <div className={`${MONO_SECTION} mb-3 text-label tracking-[0.14em] text-ink-mute`}>
-                        Mərhələ {step.n}
-                      </div>
-                      <h3 className="m-0 mb-2.5 text-2xl font-normal tracking-[-0.025em] text-ink lg:text-heading">
-                        {step.title}
-                      </h3>
-                      <p className="m-0 max-w-70 text-base leading-[1.55] text-ink-soft">{step.line}</p>
-                    </div>
-                  </StaggerItem>
                 ))}
-              </StaggerContainer>
+              </ul>
             </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── HOW A SESSION WORKS ── */}
+      <section className="border-b border-rule bg-surface-2 py-16 lg:py-20">
+        <div className="shell grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="flex flex-col gap-6 lg:col-span-5">
+            <h2 className={`${H2} text-balance`}>İmtahan mühiti necə işləyir</h2>
+            <ul role="list" className="flex flex-col gap-6">
+              {[
+                { title: 'Hər bölmənin öz taymeri var', body: 'Vaxt bitdikdə sistem avtomatik olaraq növbəti bölməyə keçir.', icon: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5" /><path d="M9 3h6" /></> },
+                { title: 'Listening bir dəfə səslənir', body: 'Audio yazı real imtahanda olduğu kimi təkrar oxunmur və geri çəkilmir.', icon: <><path d="M4 13a8 8 0 0 1 16 0" /><rect x="2" y="13" width="4" height="6" rx="1" /><rect x="18" y="13" width="4" height="6" rx="1" /></> },
+                { title: 'İnternet kəsilsə cavablar itmir', body: 'Hər cavab dərhal yadda saxlanılır. Bağlantı bərpa olunduqda qaldığınız yerdən davam edirsiniz.', icon: <><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" /></> },
+              ].map((item) => (
+                <li key={item.title} className="flex items-start gap-4 border-t border-rule pt-4">
+                  <svg className="mt-1 h-6 w-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    {item.icon}
+                  </svg>
+                  <div>
+                    <h3 className="m-0 text-[17px] font-semibold text-ink">{item.title}</h3>
+                    <p className="m-0 mt-1 text-base text-ink-soft">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
 
-        {/* ── §02 ANALİZ ── */}
-        <section className="shell py-20 lg:py-28">
-          <SectionHead n="02">
-            <div className="mb-10 grid gap-6 lg:mb-14 lg:grid-cols-[1fr_1.35fr] lg:items-end lg:gap-18">
-              <h2 className={H2}>Nəticə<br />11 ölçüdə.</h2>
-              <p className="m-0 max-w-105 text-lede leading-[1.6] text-ink-soft lg:pb-1.5">
-                Hesabat sınaq bitdikdən dərhal sonra açılır.
-              </p>
+          <div
+            role="img"
+            aria-label="İmtahan ekranının nümunəsi: IELTS Academic Reading, sual 14, taymer 42:18, B variantı seçilib"
+            className="overflow-hidden rounded-md border border-ink-mute bg-surface lg:col-span-7"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-hover px-6 py-4 text-primary-soft">
+              <div className="flex items-center gap-4">
+                <span className="text-[15px] font-semibold text-on-primary">IELTS Academic · Reading</span>
+                <span className="font-mono text-[13px] tabular-nums">Sual 14 / 40</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="hidden text-sm sm:inline">Cavablar yadda saxlanılır</span>
+                <span className="rounded-sm bg-surface px-2 py-1 font-mono text-[15px] font-semibold text-accent-deep tabular-nums">42:18</span>
+              </div>
             </div>
-
-            <FadeUp className="overflow-hidden rounded-panel border border-rule bg-surface">
-              <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-4.5 lg:px-7">
-                <span className="text-base font-medium tracking-[-0.01em] text-ink">Bölmə üzrə analiz</span>
-                <span className={`${MONO_LABEL} shrink-0 text-ink-mute`}>Cəhd 03 · SAT—01</span>
+            <div className="grid gap-6 p-6 sm:grid-cols-2">
+              <div className="flex flex-col gap-2 border-rule sm:border-r sm:pr-6">
+                <div className="text-[17px] font-semibold text-ink">Passage 2: Urban Heat Islands</div>
+                <p className="m-0 text-sm leading-relaxed text-ink-soft">
+                  Dense asphalt surfaces absorb solar radiation throughout the afternoon and release it slowly after sunset. Field measurements across twelve districts showed that streets lined with mature deciduous trees stayed up to 3.4 degrees cooler at midnight than adjacent treeless avenues.
+                </p>
               </div>
-
-              <div className="grid lg:grid-cols-[1fr_372px]">
-                {/* Dimension chart */}
-                <div className="border-b border-rule px-5 pt-6 pb-7 lg:border-r lg:border-b-0 lg:px-7">
-                  <div className={`${MONO_LABEL} mb-1.5 grid grid-cols-[110px_1fr_46px] items-center gap-4 border-b border-rule-soft pb-3 text-ink-mute sm:grid-cols-[180px_1fr_46px]`}>
-                    <span>Ölçü</span><span>Dəqiqlik</span><span className="text-right">%</span>
-                  </div>
-
-                  {DIMENSIONS.map((dimension, i) => (
-                    <div
-                      key={dimension.label}
-                      className={`grid grid-cols-[110px_1fr_46px] items-center gap-4 py-2.25 sm:grid-cols-[180px_1fr_46px] ${
-                        dimension.weak ? "-mx-5 bg-surface-2 px-5 lg:-mx-7 lg:px-7" : ""
-                      }`}
-                    >
-                      <span className={`truncate text-sm text-ink ${dimension.weak ? "font-medium" : ""}`}>
-                        {dimension.label}
-                      </span>
-                      <div className={`h-2 ${dimension.weak ? "bg-rule-strong" : "bg-rule-soft"}`}>
-                        <WipeBar
-                          percent={dimension.value}
-                          className={dimension.weak ? "bg-error" : "bg-ink"}
-                          delay={i * 0.06}
-                        />
-                      </div>
-                      <span className={`text-right font-mono text-note tabular-nums ${dimension.weak ? "text-error" : "text-ink"}`}>
-                        {dimension.value}
-                      </span>
-                    </div>
-                  ))}
-
-                  <div className="mt-4 flex items-center gap-2.5 border-t border-rule-soft pt-3.5">
-                    <span className={`${MONO_LABEL} text-ink-mute`}>+ 4 ölçü</span>
-                    <span className="h-px flex-1 bg-rule-soft" />
-                    <span className={`${MONO_LABEL} text-error`}>1 zəif sahə</span>
-                  </div>
-                </div>
-
-                {/* Forecast + time */}
-                <div className="flex flex-col">
-                  <div className="border-b border-rule px-5 pt-6 pb-6 lg:px-7">
-                    <div className={`${MONO_SECTION} mb-3.5 text-caption text-ink-mute`}>Proqnoz bal</div>
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-display leading-[0.9] font-light tracking-[-0.04em] tabular-nums text-ink">
-                        1364
-                      </span>
-                      <span className="font-mono text-note text-correct">▲ 92</span>
-                    </div>
-                    <div className="mt-5 flex h-6.5 gap-px">
-                      <div className="flex-1 bg-rule-soft" />
-                      <div className="flex-1 bg-rule-soft" />
-                      <div className="flex-1 bg-rule-strong" />
-                      <div className="flex-2 bg-ink" />
-                      <div className="flex-1 bg-rule-strong" />
-                      <div className="flex-1 bg-rule-soft" />
-                    </div>
-                    <div className="mt-2 flex justify-between font-mono text-caption text-ink-mute">
-                      <span>400</span><span>1600</span>
-                    </div>
-                  </div>
-
-                  <div className="px-5 py-6 lg:px-7">
-                    <div className={`${MONO_SECTION} mb-4 text-caption text-ink-mute`}>Vaxt bölgüsü</div>
-                    <div className="flex flex-col gap-3">
-                      {MODULE_TIMES.map((module) => (
-                        <div key={module.label} className="flex items-center gap-3">
-                          <span className="w-13 shrink-0 font-mono text-label text-ink-mute">{module.label}</span>
-                          <div className="h-1.5 flex-1 bg-rule-soft">
-                            <WipeBar
-                              percent={module.pct}
-                              className={module.over ? "bg-error" : "bg-ink"}
-                              delay={0.2 + MODULE_TIMES.indexOf(module) * 0.06}
-                            />
-                          </div>
-                          <span className={`w-8 shrink-0 text-right font-mono text-label ${module.over ? "text-error" : "text-ink"}`}>
-                            {module.minutes}′
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </FadeUp>
-
-            <div className={`${MONO_LABEL} mt-3.5 text-ink-mute`}>Şəkil 01 — nəticə hesabatı</div>
-          </SectionHead>
-        </section>
-
-        {/* ── §03 NÜMUNƏ ── */}
-        <section id="numune" className="scroll-mt-5 bg-ink text-bg">
-          <div className="shell py-20 lg:py-28">
-            <div className="grid gap-4 lg:grid-cols-[96px_1fr] lg:gap-8">
-              {/* /55, matching the ink card's labels: this is the §03
-                  counterpart of the `text-ink-mute` section numbers on the bone
-                  sections, so it clears the same 4.5:1 bar they were raised to. */}
-              <div className={`${MONO_SECTION} text-bg/55 lg:pt-2.5`}>03</div>
-              <div className="min-w-0">
-                <h2 className="m-0 mb-10 max-w-140 text-heading-lg font-light leading-[1.04] tracking-[-0.035em] text-bg md:text-display-sm lg:mb-14">
-                  Səhv → izahat.
-                </h2>
-
-                <div className="grid items-start gap-10 lg:grid-cols-[1fr_340px] lg:gap-14">
-                  <FadeUp className="overflow-hidden rounded-panel bg-bg text-ink">
-                    <div className="flex items-center justify-between gap-4 border-b border-rule bg-surface-2 px-5 py-3.5 lg:px-6">
-                      <span className={`${MONO_LABEL} text-ink-mute`}>Sual 14 / 22 · Geometry</span>
-                      <span className={`${MONO_LABEL} text-error`}>səhv</span>
-                    </div>
-                    <div className="px-5 pt-7 pb-6 lg:px-6">
-                      <p className="m-0 mb-6 text-lg leading-[1.45]">
-                        If <span className="font-mono text-lg">ƒ(x) = 3x² − 5x + 2</span>, what is{" "}
-                        <span className="font-mono text-lg">ƒ(−1)</span>?
-                      </p>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <div className="flex items-center gap-3.5 rounded-btn border border-rule px-4 py-3.25">
-                          <span className="font-mono text-label text-ink-mute">A</span>
-                          <span className="font-mono text-base">−6</span>
-                        </div>
-                        <div className="flex items-center gap-3.5 rounded-btn border border-error px-4 py-3.25">
-                          <span className="font-mono text-label text-error">B</span>
-                          <span className="font-mono text-base text-error">0</span>
-                          <span className={`${MONO_LABEL} ml-auto tracking-[0.12em] text-error`}>sizin</span>
-                        </div>
-                        <div className="flex items-center gap-3.5 rounded-btn border border-correct bg-correct px-4 py-3.25">
-                          <span className="font-mono text-label text-bg/60">C</span>
-                          <span className="font-mono text-base text-bg">10</span>
-                          <span className={`${MONO_LABEL} ml-auto tracking-[0.12em] text-bg/75`}>doğru</span>
-                        </div>
-                        <div className="flex items-center gap-3.5 rounded-btn border border-rule px-4 py-3.25">
-                          <span className="font-mono text-label text-ink-mute">D</span>
-                          <span className="font-mono text-base">14</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="border-t border-rule bg-surface-2 px-5 pt-5.5 pb-6 lg:px-6">
-                      <div className={`${MONO_SECTION} mb-4 text-caption text-ink-mute`}>Addım-addım</div>
-                      {/* A worked solution is a sequence, so an ordered list.
-                          The printed "01–03" is the list's own numbering drawn
-                          in the design's type, so it is hidden rather than read
-                          twice. */}
-                      <ol role="list">
-                        {[
-                          { n: "01", step: "3(−1)² = 3",     note: null },
-                          { n: "02", step: "−5(−1) = +5",    note: "← ən çox səhv" },
-                          { n: "03", step: "3 + 5 + 2 = 10", note: null },
-                        ].map((row, i, rows) => (
-                          <li
-                            key={row.n}
-                            className={`grid grid-cols-[26px_1fr] items-baseline gap-3.5 border-t border-rule-strong py-2.5 ${
-                              i === rows.length - 1 ? "border-b" : ""
-                            }`}
-                          >
-                            <span aria-hidden className="font-mono text-label text-ink-mute">{row.n}</span>
-                            <span className="font-mono text-body text-ink">
-                              {row.step}
-                              {row.note && <span className="ml-2 font-sans text-note text-error">{row.note}</span>}
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  </FadeUp>
-
-                  <FadeUp delay={0.1} className="lg:pt-2">
+              <div className="flex flex-col justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                  <p className="m-0 text-base font-semibold text-ink">14. What did the measurements across twelve districts indicate?</p>
+                  <div className="flex flex-col gap-1">
                     {[
-                      { n: "01", label: "Səhvin növü",       value: "İşarə xətası"       },
-                      { n: "02", label: "Təkrarlanma",       value: "3 cəhddə 5 dəfə"    },
-                      { n: "03", label: "Təyin edilən məşq", value: "Geometry · 12 sual" },
-                    ].map((row, i, rows) => (
+                      { k: 'A', t: 'Asphalt absorbs heat only in the morning.', on: false },
+                      { k: 'B', t: 'Tree-lined streets were cooler at night.', on: true },
+                      { k: 'C', t: 'All twelve districts had identical temperatures.', on: false },
+                    ].map((o) => (
                       <div
-                        key={row.n}
-                        className={`grid grid-cols-[24px_1fr] items-baseline gap-4 py-4 ${
-                          i === 0 ? "border-t border-bg/25" : "border-t border-bg/14"
-                        } ${i === rows.length - 1 ? "border-b border-bg/14" : ""}`}
+                        key={o.k}
+                        className={`flex min-h-11 items-center gap-2 rounded-sm px-4 py-1 text-sm text-ink ${
+                          o.on ? 'border-2 border-primary bg-primary-soft' : 'border border-rule bg-bg'
+                        }`}
                       >
-                        <span className="font-mono text-label text-bg/55">{row.n}</span>
-                        <div>
-                          <div className="mb-1 text-lede font-medium text-bg">{row.label}</div>
-                          <div className="text-body text-bg/60">{row.value}</div>
-                        </div>
+                        <span className={`font-mono text-[13px] font-semibold ${o.on ? 'text-primary' : ''}`}>{o.k}</span>
+                        <span>{o.t}</span>
                       </div>
                     ))}
-                    <div className="mt-7 rounded-xl bg-bg/8 px-5.5 py-5">
-                      <div className="font-mono text-heading-lg font-light tracking-[-0.03em] text-bg">98</div>
-                      <div className="mt-1.5 text-sm text-bg/60">sualın hər biri belə açılır</div>
-                    </div>
-                  </FadeUp>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-rule pt-2">
+                  <span className="font-mono text-[13px] text-ink-soft tabular-nums">14 / 40 cavablandı</span>
+                  <span className="inline-flex min-h-11 items-center rounded-btn border border-rule bg-surface-3 px-4 text-[13px] font-semibold text-ink">Növbəti sual</span>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ── §04 MÜQAYİSƏ ── */}
-        <section className="shell py-20 lg:py-28">
-          <SectionHead n="04">
-            <h2 className={`${H2} mb-10 max-w-130 lg:mb-12`}>Kitabla fərq.</h2>
+      {/* ── AFTER SUBMITTING ── */}
+      <section className="border-b border-rule py-16 lg:py-20">
+        <div className="shell flex flex-col gap-8">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h2 className={H2}>Bitirdikdən sonra nə əldə edirsiniz</h2>
+            <p className="m-0 text-base text-ink-soft">
+              Təslim etdiyiniz anda rəsmi çevirmə cədvəlləri əsasında balınız hesablanır. Hər cəhd hesabınızda qalır və zamanla irəliləyişinizi izləyə bilirsiniz.
+            </p>
+          </div>
 
-            {/* A table: criteria down the side, the two ways of preparing
-                across the top — the shape the grid of `display: contents` rows
-                only drew. `table-fixed` takes the two 100/200px columns from the
-                header cells, as the grid's tracks did, and `align-top` keeps a
-                wrapped criterion's neighbours on its first line. */}
-            <FadeUp>
-              <table className="w-full table-fixed border-t border-ink">
-                <caption className="sr-only">Testcentre ilə sərbəst hazırlığın müqayisəsi</caption>
-                <thead>
-                  <tr>
-                    <td className="py-3.5" />
-                    <th scope="col" className={`${MONO_SECTION} w-25 bg-ink px-3 py-3.5 text-left text-caption font-normal text-bg sm:w-50 sm:px-5`}>
-                      Testcentre
-                    </th>
-                    <th scope="col" className={`${MONO_SECTION} w-25 px-3 py-3.5 text-left text-caption font-normal text-ink-mute sm:w-50 sm:px-5`}>
-                      Sərbəst
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARISON.map((row, i) => {
-                    const last = i === COMPARISON.length - 1;
-                    const rule = `border-t border-rule align-top ${last ? "border-b" : ""}`;
-                    return (
-                      <tr key={row.criterion}>
-                        <th scope="row" className={`${rule} py-4.5 pr-3 text-left text-body font-normal text-ink sm:text-lede`}>
-                          {row.criterion}
-                        </th>
-                        <td className={`${rule} bg-surface-2 px-3 py-4.5 font-mono text-note text-correct sm:px-5 sm:text-body`}>
-                          ✓{row.ours && ` ${row.ours}`}
-                        </td>
-                        <td className={`${rule} px-3 py-4.5 font-mono text-note text-ink-mute sm:px-5 sm:text-body`}>
-                          ✗{row.theirs && ` ${row.theirs}`}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </FadeUp>
-          </SectionHead>
-        </section>
-
-        {/*
-          ── §05 RƏYLƏR — DEVRE XARİCİ / DISABLED ──
-
-          The three testimonials this section rendered were placeholders: the
-          names, scores and destinations (Boğaziçi, Edinburq, MIT) were never
-          supplied by real candidates, but the markup presented them as records.
-          Publishing invented results is a trust and consumer-protection problem
-          on its own, and it also blocks the Product `aggregateRating` / `Review`
-          structured data we want on the exam pages — marking up fabricated
-          reviews is what Google issues manual penalties for.
-
-          To re-activate, all four steps together:
-            1. restore the `REVIEWS` array above with real, attributable results
-            2. uncomment this section
-            3. renumber the FAQ section below back to 06
-            4. only THEN add Review / aggregateRating JSON-LD to the exam pages
-
-        <section className="border-t border-rule bg-surface-2">
-          <div className="shell py-20 lg:py-24">
-            <SectionHead n="05">
-              <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-18">
-                <FadeUp>
-                  <div className="mb-5 flex items-baseline gap-4">
-                    <span className="font-mono text-display-md leading-[0.85] font-light tracking-[-0.045em] tabular-nums text-ink lg:text-display-lg">
-                      {REVIEWS[0].score}
-                    </span>
-                    <span className={`${MONO_SECTION} text-note text-correct`}>{REVIEWS[0].delta}</span>
-                  </div>
-                  <blockquote className="m-0 mb-5.5 max-w-130 text-title leading-[1.35] font-light tracking-[-0.025em] text-ink lg:text-title-lg">
-                    “{REVIEWS[0].quote}”
-                  </blockquote>
-                  <div className="text-body text-ink">
-                    {REVIEWS[0].name} <span className="text-ink-mute">· {REVIEWS[0].place}</span>
-                  </div>
-                </FadeUp>
-
-                <StaggerContainer delay={0.15} className="flex flex-col justify-end gap-7 lg:pb-1.5">
-                  {REVIEWS.slice(1).map((review) => (
-                    <StaggerItem key={review.name} className="border-t border-ink-faint pt-5">
-                      <div className="mb-2.5 flex items-baseline gap-3">
-                        <span className="font-mono text-heading-lg font-light tracking-[-0.03em] tabular-nums text-ink">
-                          {review.score}
-                        </span>
-                        <span className={`${MONO_SECTION} text-label text-correct`}>{review.delta}</span>
-                      </div>
-                      <p className="m-0 mb-2 text-lede leading-[1.45] text-ink">“{review.quote}”</p>
-                      <div className="text-sm text-ink-mute">{review.name} · {review.place}</div>
-                    </StaggerItem>
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div
+              role="img"
+              aria-label="Nəticə səhifəsinin nümunəsi: IELTS Academic ümumi bal 7.5, bölmələr üzrə bal və sual başına orta vaxt, üç cəhddə 6.0, 6.5 və 7.5"
+              className="flex min-w-0 flex-col gap-6 rounded-lg border border-rule bg-surface p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-4">
+                <div>
+                  <span className="text-[13px] font-semibold text-ink-soft">Ümumi nəticə (IELTS Academic)</span>
+                  <div className="mt-1 font-mono text-[28px] leading-[34px] font-semibold text-primary tabular-nums">7.5</div>
+                </div>
+                <span className="font-mono text-[13px] text-ink-soft tabular-nums">Cəhd #3 · 142 dəq</span>
+              </div>
+              <div className="overflow-x-auto">
+                <div className="grid min-w-90 grid-cols-[1fr_auto_auto] gap-x-6 text-base">
+                  <span className="border-b border-rule py-2 text-[13px] font-semibold text-ink-soft">Bölmə</span>
+                  <span className="border-b border-rule py-2 text-[13px] font-semibold text-ink-soft">Bal</span>
+                  <span className="border-b border-rule py-2 text-right text-[13px] font-semibold text-ink-soft">Orta vaxt / sual</span>
+                  {[
+                    ['Listening (35/40)', '8.0', '42 san'],
+                    ['Reading (33/40)', '7.5', '1 dəq 24 san'],
+                    ['Writing (2 tapşırıq)', '7.0', '28 dəq / tapşırıq'],
+                  ].map(([name, band, time], i, rows) => (
+                    <div key={name} className="contents">
+                      <span className={`py-2 text-ink ${i < rows.length - 1 ? 'border-b border-rule' : ''}`}>{name}</span>
+                      <span className={`py-2 font-mono text-[15px] font-semibold text-ink tabular-nums ${i < rows.length - 1 ? 'border-b border-rule' : ''}`}>{band}</span>
+                      <span className={`py-2 text-right font-mono text-[13px] text-ink-soft tabular-nums ${i < rows.length - 1 ? 'border-b border-rule' : ''}`}>{time}</span>
+                    </div>
                   ))}
-                </StaggerContainer>
+                </div>
               </div>
-            </SectionHead>
-          </div>
-        </section>
-        */}
-
-        {/* ── §05 FAQ ── */}
-        <section id="suallar" className="shell scroll-mt-5 py-20 lg:py-28">
-          <SectionHead n="05">
-            <div className="grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-18">
-              <h2 className={H2}>Suallar.</h2>
-              <StaggerContainer>
-                {FAQ.map((item, i) => (
-                  <StaggerItem key={item.q}>
-                  <details
-                    className={`group ${i === 0 ? "border-t border-ink" : "border-t border-rule"} ${
-                      i === FAQ.length - 1 ? "border-b border-rule" : ""
-                    }`}
-                  >
-                    <summary className="flex cursor-pointer list-none items-center gap-5 py-5">
-                      <span className="flex-1 text-lg font-normal tracking-[-0.015em] text-ink">{item.q}</span>
-                      <span className="font-mono text-base text-ink-mute" aria-hidden>
-                        <span className="group-open:hidden">+</span>
-                        <span className="hidden group-open:inline">−</span>
-                      </span>
-                    </summary>
-                    <p className="m-0 mb-6 max-w-140 text-base leading-[1.65] text-ink-soft">{item.a}</p>
-                  </details>
-                  </StaggerItem>
-                ))}
-              </StaggerContainer>
+              <div className="border-t border-rule pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-ink">Nəticələrin zamanla dəyişimi</span>
+                  <span className="font-mono text-[13px] text-ink-soft">6.0 → 6.5 → 7.5</span>
+                </div>
+                <svg className="h-27.5 w-full" viewBox="0 0 460 110" fill="none" aria-hidden>
+                  <line x1="36" y1="20" x2="440" y2="20" stroke="#E8E5DC" />
+                  <line x1="36" y1="55" x2="440" y2="55" stroke="#E8E5DC" />
+                  <line x1="36" y1="90" x2="440" y2="90" stroke="#E8E5DC" />
+                  <g fontFamily="var(--font-mono)" fontSize="11" fill="#5A5A5A">
+                    <text x="4" y="24">8.0</text><text x="4" y="59">7.0</text><text x="4" y="94">6.0</text>
+                    <text x="52" y="106">Cəhd 1</text><text x="224" y="106">Cəhd 2</text>
+                  </g>
+                  <text x="400" y="106" fontFamily="var(--font-mono)" fontSize="11" fontWeight="600" fill="#1A1A1A">Cəhd 3</text>
+                  <polyline points="64,86 240,70 416,36" stroke="#12354E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="64" cy="86" r="5" fill="#FFFFFF" stroke="#12354E" strokeWidth="2.5" />
+                  <circle cx="240" cy="70" r="5" fill="#FFFFFF" stroke="#12354E" strokeWidth="2.5" />
+                  <circle cx="416" cy="36" r="6" fill="#C84B24" />
+                </svg>
+              </div>
             </div>
-          </SectionHead>
-        </section>
 
-        {/* ── CTA ── */}
-        <section className="bg-ink text-bg">
-          <div className="shell py-20 lg:pt-24 lg:pb-22">
-            <div className="grid items-end gap-12 lg:grid-cols-[1fr_480px] lg:gap-20">
-              <div>
-                <h2 className="m-0 mb-8 text-display-sm font-light leading-[0.98] tracking-[-0.042em] text-bg lg:text-display-lg">
-                  Sessiya<br />açıqdır.
-                </h2>
-                <Link
-                  href="/exams"
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-bg px-7 py-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface active:translate-y-px"
-                >
-                  Sınaq seç <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-                </Link>
+            <div className="flex min-w-0 flex-col gap-6">
+              <div
+                role="img"
+                aria-label="IELTS Writing qiymətləndirməsinin nümunəsi: dörd meyar üzrə bal və qısa rəy"
+                className="flex flex-col gap-4 rounded-lg border border-rule bg-surface p-6"
+              >
+                <div className="text-xl font-semibold text-ink">IELTS Writing qiymətləndirməsi (4 meyar)</div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    ['Task Response', '7.5', 'Hər iki tərəf aydın arqumentlərlə izah olunub.'],
+                    ['Coherence & Cohesion', '7.0', 'Abzaslar məntiqli ardıcıllıqla bağlanıb.'],
+                    ['Lexical Resource', '7.0', 'Mövzuya uyğun söz ehtiyatı düzgün işlənib.'],
+                    ['Grammatical Range & Accuracy', '6.5', 'Mürəkkəb cümlələrdə iki xırda artikl xətası var.'],
+                  ].map(([name, band, note]) => (
+                    <div key={name} className="rounded-sm border border-rule p-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-[13px] font-semibold text-ink">{name}</span>
+                        <span className="font-mono text-[15px] font-semibold text-primary tabular-nums">{band}</span>
+                      </div>
+                      <p className="m-0 mt-1 text-sm text-ink-soft">{note}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* Price rail — real programs, real prices. `min-w-0` keeps the
-                  rail inside its grid column: a grid item defaults to
-                  min-width:auto, so a long title would stretch the page. */}
-              <StaggerContainer as="ul" className="min-w-0">
-                {openPrograms.map((program, i) => {
-                  const data = byType[program.type as string];
-                  const href = data.count === 1 ? data.firstPath : typePath(program.type as string);
-                  return (
-                    <StaggerItem as="li" key={program.code}>
-                    <Link
-                      href={href}
-                      className={`flex items-baseline justify-between gap-5 py-4.5 text-bg transition-opacity duration-150 hover:opacity-70 ${
-                        i === 0 ? "border-t border-bg/28" : "border-t border-bg/14"
-                      } ${i === openPrograms.length - 1 ? "border-b border-bg/14" : ""}`}
-                    >
-                      <span className={`${MONO_SECTION} w-17 shrink-0 text-label text-bg/50`}>{program.code}</span>
-                      {/* min-w-0: without it the flex item cannot shrink below
-                          its text width, and a long exam title widens the page
-                          instead of truncating. */}
-                      <span className="min-w-0 flex-1 truncate text-lede">
-                        {data.count === 1 ? data.titles[0] : `${data.count} sınaq`}
-                      </span>
-                      <span className="shrink-0 font-mono text-xl">Pulsuz</span>
-                    </Link>
-                    </StaggerItem>
-                  );
-                })}
-              </StaggerContainer>
+              <div
+                role="img"
+                aria-label="Cavab izahının nümunəsi: sizin cavabınız B, düzgün cavab C, izahat ilə"
+                className="flex flex-col gap-4 rounded-lg border border-rule bg-surface p-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[17px] font-semibold text-ink">Sual 19 · Cavab izahı</div>
+                  <span className="font-mono text-[13px] text-ink-soft tabular-nums">Sərf olunan vaxt: 54 san</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-sm bg-error-soft p-4 text-error">
+                    <span className="block text-[13px] font-semibold">Sizin cavabınız</span>
+                    <span className="text-base font-semibold">B. Not Given</span>
+                  </div>
+                  <div className="rounded-sm bg-correct-soft p-4 text-correct">
+                    <span className="block text-[13px] font-semibold">Düzgün cavab</span>
+                    <span className="text-base font-semibold">C. False</span>
+                  </div>
+                </div>
+                <p className="m-0 text-sm text-ink-soft">
+                  Mətnin üçüncü abzasında layihənin yalnız dövlət büdcəsindən maliyyələşdiyi açıq yazıldığı üçün özəl fondların iştirakı haqqında fikir mətnlə ziddiyyət təşkil edir.
+                </p>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
+
+      {/* ── FAQ: the same array page.tsx marks up as FAQPage ── */}
+      <section id="suallar" className="scroll-mt-20 border-b border-rule py-16 lg:py-20">
+        <div className="shell grid items-start gap-8 lg:grid-cols-12">
+          <h2 className={`${H2} lg:col-span-4`}>Tez-tez verilən suallar</h2>
+          <div className="border-t border-rule lg:col-span-8">
+            {HOME_FAQ.map((item, i) => (
+              <details key={item.q} className="group border-b border-rule" open={i === 0}>
+                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-4">
+                  <span className="text-[17px] font-semibold text-ink">{item.q}</span>
+                  <svg className="h-5 w-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M5 7.5l5 5 5-5" />
+                  </svg>
+                </summary>
+                <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CLOSING CTA ── */}
+      <section className="bg-primary py-16 text-on-primary lg:py-20">
+        <div className="shell flex flex-wrap items-center justify-between gap-8">
+          <div className="flex max-w-xl flex-col gap-2">
+            <h2 className="m-0 text-balance text-[clamp(1.625rem,2.6vw,2.25rem)] leading-[1.22] font-bold tracking-[-0.015em] text-on-primary">
+              İlk sınağınıza indi başlayın
+            </h2>
+            <p className="m-0 text-lg text-primary-soft">
+              Pulsuz hesab yaradın və real imtahan şəraitində öz səviyyənizi yoxlayın.
+            </p>
+          </div>
+          <ClosingAction />
+        </div>
+      </section>
     </>
   );
 }

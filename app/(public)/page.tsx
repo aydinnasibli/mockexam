@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { getActiveExamsForPrerender } from '@/lib/db/exams';
 import { examPath } from '@/lib/domain/exam-content';
+import { PUBLIC_EXAM_TYPE_VALUES, examTypeLabel } from '@/lib/domain/exam-types';
 import {
   HOME_URL, ORGANIZATION_REF, SITE_ALTERNATE_NAME, SITE_NAME, WEBSITE_ID, faqSchema, jsonLd,
   pageMetadata,
 } from '@/lib/shared/seo';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
-import HomeContent, { type ProgramData } from './HomeContent';
+import HomeContent, { type UpcomingProgram } from './HomeContent';
+import type { HomePaper, HomeProgram } from './ProgramCard';
 
 // The per-type exam counts are read at build time. Without this the page is
 // prerendered once and the numbers stay frozen until the next deploy.
@@ -72,6 +74,18 @@ const websiteSchema = {
   publisher: ORGANIZATION_REF,
 };
 
+/** One verified line per programme card, under its title. */
+const SCALE_NOTE: Record<string, string> = {
+  ielts: 'Qiymətləndirmə 0–9 band şkalası üzrə aparılır',
+};
+
+/** What each programme without papers will cover, for the coming-soon list. */
+const UPCOMING_NOTE: Record<string, string> = {
+  sat:   'Digital SAT Reading & Writing və Math bölmələri',
+  toefl: 'TOEFL iBT tam formatlı sınaq imtahanı',
+  gre:   'Verbal, Quantitative və Analytical Writing',
+};
+
 export default async function Page() {
   /*
    * Degrade to an empty catalog at BUILD time, and only at build time.
@@ -90,17 +104,50 @@ export default async function Page() {
   const exams = await getActiveExamsForPrerender();
 
   /*
-   * Everything the page says about a program — the index strip's status and
-   * the CTA price rail — comes from this one
-   * grouping, so the page can never advertise a count and a price that
-   * disagree, or link to a program with nothing behind it.
+   * Everything the page says about a programme comes from this one grouping:
+   * a programme with active papers gets a card, a public programme without
+   * any is listed as coming soon. A new paper or programme shows up here with
+   * no code change.
    */
-  const byType: Record<string, ProgramData> = {};
+  const byType = new Map<string, HomePaper[]>();
   for (const exam of exams) {
-    const entry = byType[exam.type] ?? { count: 0, titles: [], firstPath: examPath(exam) };
-    entry.count += 1;
-    entry.titles.push(exam.title);
-    byType[exam.type] = entry;
+    const papers = byType.get(exam.type) ?? [];
+    papers.push({
+      id: exam.id,
+      title: exam.title,
+      shortLabel: '',
+      path: examPath(exam),
+      totalQuestions: exam.totalQuestions,
+      durationMinutes: exam.durationMinutes,
+      modules: exam.modules.map((m) => ({
+        name: m.name, type: m.type, durationMinutes: m.durationMinutes, questions: m.questions,
+      })),
+    });
+    byType.set(exam.type, papers);
+  }
+
+  const programs: HomeProgram[] = [];
+  const upcoming: UpcomingProgram[] = [];
+  for (const type of PUBLIC_EXAM_TYPE_VALUES) {
+    const papers = (byType.get(type) ?? []).sort((a, b) => a.title.localeCompare(b.title, 'az'));
+    const label = examTypeLabel(type);
+    if (papers.length === 0) {
+      upcoming.push({ type, label, note: UPCOMING_NOTE[type] ?? '' });
+      continue;
+    }
+    const levels = papers.map((p) => p.title.match(/\b([ABC][12])\b/)?.[1] ?? null);
+    const allLevels = levels.every(Boolean);
+    papers.forEach((p, i) => { p.shortLabel = levels[i] ?? `Sınaq ${i + 1}`; });
+    programs.push({
+      type,
+      label,
+      note: papers.length > 1
+        ? allLevels
+          ? `${levels.slice(0, -1).join(', ')} və ${levels[levels.length - 1]} səviyyələri üzrə ${papers.length} ayrı sınaq`
+          : `${papers.length} sınaq`
+        : SCALE_NOTE[type] ?? '',
+      papers,
+    });
   }
 
   return (
@@ -109,12 +156,12 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema) }}
       />
-      {/* The §05 block on this page renders exactly these questions. */}
+      {/* The FAQ section on this page renders exactly these questions. */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(HOME_FAQ)) }}
       />
-      <HomeContent byType={byType} />
+      <HomeContent programs={programs} upcoming={upcoming} />
     </>
   );
 }

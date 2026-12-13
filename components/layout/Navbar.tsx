@@ -8,6 +8,7 @@ import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from "@/lib/shared/brand";
 
 const navLinks = [
   { href: "/exams",   label: "Sınaqlar" },
@@ -15,22 +16,21 @@ const navLinks = [
   { href: "/contact", label: "Əlaqə" },
 ];
 
-/** The /logo.svg chevrons, inline so they take the bar's bone colour. */
+/** The brand mark, inline so it takes the bar's ink colour. */
 function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 200 180" width={22} height={20} fill="currentColor" aria-hidden className={className}>
-      <polygon points="100,105 15,30 40,30 100,82 160,30 185,30" />
-      <polygon points="100,150 15,75 40,75 100,127 160,75 185,75" />
+    <svg viewBox={LOGO_VIEWBOX} width={logoWidth(22)} height={22} fill="currentColor" aria-hidden className={className}>
+      <path fillRule="evenodd" d={LOGO_PATH} />
     </svg>
   );
 }
 
 /**
- * The ink bar, 64px, sticky at the top of every public page.
+ * The light bar, 64px, sticky at the top of every public page: bone
+ * background, ink text, the active link in an ink pill.
  *
  * Sticky rather than fixed: it keeps its place in the flow, so no page needs
- * a top offset, and an ink masthead directly under it reads as one block with
- * it (the hairline at the bottom keeps the two apart).
+ * a top offset. The hairline at the bottom separates it from the page.
  * `data-site-header` lets globals.css set the anchor scroll padding and the
  * progress bar colour only on pages that carry this bar.
  */
@@ -63,23 +63,23 @@ export default function Navbar() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header data-site-header className="sticky top-0 z-50 w-full border-b border-white/12 bg-ink text-bg">
-      <nav aria-label="Əsas menyu" className="shell flex h-16 items-center gap-10">
+    <header data-site-header className="sticky top-0 z-50 w-full border-b border-rule bg-bg text-ink">
+      <nav aria-label="Əsas menyu" className="shell flex h-16 items-center gap-12">
 
         {/* ── Logo ── py-3 gives the 20px lockup a 44px target; the bar's
             fixed height means the padding moves nothing. */}
-        <Link href="/" onClick={close} className="-my-3 flex shrink-0 items-center gap-2.25 py-3">
+        <Link href="/" onClick={close} className="-my-3 flex shrink-0 items-center gap-2 py-3">
           <LogoMark className="shrink-0" />
-          <span className="text-title leading-none font-medium tracking-tight">
-            Test<span className="font-light text-bg/65">centre</span>
+          <span className="font-display text-xl leading-none font-medium tracking-tight">
+            Test<span className="font-light text-ink/65">centre</span>
           </span>
           <span className="sr-only">, ana səhifə</span>
         </Link>
 
-        {/* ── Links (desktop). The active one sits in a bone pill.
+        {/* ── Links (desktop). `nav-link` (globals.css) animates the underline.
             `role="list"` restores the semantics Safari drops from a list whose
             style preflight has stripped. */}
-        <ul role="list" className="hidden items-center gap-1.5 md:flex">
+        <ul role="list" className="hidden items-center gap-7 md:flex">
           {navLinks.map(({ href, label }) => {
             const active = isActive(href);
             return (
@@ -87,9 +87,7 @@ export default function Navbar() {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center rounded-full px-3.5 text-note font-medium transition-colors duration-150 ${
-                    active ? "bg-bg text-ink" : "text-bg/70 hover:bg-white/8 hover:text-bg"
-                  }`}
+                  className="nav-link flex min-h-11 items-center text-base font-semibold text-ink"
                 >
                   {label}
                 </Link>
@@ -100,21 +98,20 @@ export default function Navbar() {
 
         {/* ── Right: auth (desktop) + phone menu button ── */}
         <div className="ml-auto flex items-center">
-          {/* Reserved width = the widest state (signed out), so the right edge
-              never moves while Clerk resolves. */}
-          <div className="hidden items-center justify-end gap-1.5 md:flex md:min-w-50">
-            {!isLoaded ? (
-              <div className="h-10 w-50" aria-hidden />
-            ) : !isSignedIn ? (
+          {/* Signed-out buttons are the default, so the prerendered page and
+              first paint carry them (as the home hero's do); a signed-in
+              visitor gets the dashboard link once Clerk resolves. */}
+          <div className="hidden items-center justify-end gap-2 md:flex">
+            {!isLoaded || !isSignedIn ? (
               <>
                 <SignInButton mode="modal">
-                  <button className="min-h-11 cursor-pointer rounded-full px-3.5 text-note font-medium text-bg/70 transition-colors duration-150 hover:bg-white/8 hover:text-bg">
+                  <button className="nav-link mr-3 min-h-11 cursor-pointer text-base font-semibold text-ink">
                     Daxil ol
                   </button>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <button className="min-h-10 cursor-pointer rounded-full bg-bg px-5 text-note font-medium text-ink transition-colors duration-150 hover:bg-white">
-                    Qeydiyyat →
+                  <button className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary">
+                    Qeydiyyat <span aria-hidden>→</span>
                   </button>
                 </SignUpButton>
               </>
@@ -122,14 +119,14 @@ export default function Navbar() {
               <>
                 <Link
                   href="/dashboard"
-                  className="flex min-h-10 items-center rounded-full bg-bg px-5 text-note font-medium text-ink transition-colors duration-150 hover:bg-white"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary"
                 >
-                  Kabinet →
+                  Kabinet <span aria-hidden>→</span>
                 </Link>
-                <div className="ml-2 h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-white/25">
+                <div className="ml-2 h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-ink/15">
                   {user?.imageUrl
                     ? <Image src={user.imageUrl} alt="" width={32} height={32} className="h-full w-full object-cover" />
-                    : <div className="flex h-full w-full items-center justify-center bg-bg text-xs font-bold text-ink">
+                    : <div className="flex h-full w-full items-center justify-center bg-ink text-xs font-bold text-bg">
                         {user?.firstName?.[0] ?? "?"}
                       </div>
                   }
@@ -139,7 +136,7 @@ export default function Navbar() {
           </div>
 
           <button
-            className="-mr-2.5 flex size-11 items-center justify-center text-bg md:hidden"
+            className="-mr-2.5 flex size-11 items-center justify-center text-ink md:hidden"
             onClick={() => setMobileOpen(o => !o)}
             aria-label={mobileOpen ? "Menyu bağla" : "Menyu aç"}
             aria-expanded={mobileOpen}
@@ -150,7 +147,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* ── Phone menu: the rest of the screen, in ink, with large links ── */}
+      {/* ── Phone menu: the rest of the screen, bone, with large links ── */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -159,7 +156,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-ink md:hidden"
+            className="fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-bg md:hidden"
           >
             <ul role="list" className="shell pt-6">
               {navLinks.map(({ href, label }) => {
@@ -171,7 +168,7 @@ export default function Navbar() {
                       onClick={close}
                       aria-current={active ? "page" : undefined}
                       className={`block py-2 text-[2.125rem] leading-tight font-medium tracking-[-0.03em] transition-colors ${
-                        active ? "text-bg" : "text-bg/55 hover:text-bg"
+                        active ? "text-ink" : "text-ink/55 hover:text-ink"
                       }`}
                     >
                       {label}
@@ -191,7 +188,7 @@ export default function Navbar() {
                   <SignUpButton mode="modal">
                     <button
                       onClick={close}
-                      className="min-h-13 w-full cursor-pointer rounded-full bg-bg text-base font-medium text-ink"
+                      className="min-h-13 w-full cursor-pointer rounded-btn bg-ink text-base font-medium text-bg"
                     >
                       Pulsuz qeydiyyat
                     </button>
@@ -199,9 +196,9 @@ export default function Navbar() {
                   <SignInButton mode="modal">
                     <button
                       onClick={close}
-                      className="min-h-12 w-full cursor-pointer text-note text-bg/70"
+                      className="min-h-12 w-full cursor-pointer text-note text-ink/70"
                     >
-                      Hesabınız var? <span className="text-bg underline underline-offset-4">Daxil olun</span>
+                      Hesabınız var? <span className="text-ink underline underline-offset-4">Daxil olun</span>
                     </button>
                   </SignInButton>
                 </div>
@@ -209,7 +206,7 @@ export default function Navbar() {
                 <Link
                   href="/dashboard"
                   onClick={close}
-                  className="flex min-h-13 w-full items-center justify-center rounded-full bg-bg text-base font-medium text-ink"
+                  className="flex min-h-13 w-full items-center justify-center rounded-btn bg-ink text-base font-medium text-bg"
                 >
                   Kabinetim →
                 </Link>

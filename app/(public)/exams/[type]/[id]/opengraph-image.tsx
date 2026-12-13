@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { BRAND_BONE, LOGO_PATH, LOGO_VIEWBOX, logoWidth } from '@/lib/shared/brand';
 import { notFound } from 'next/navigation';
 import { getActiveExamsForPrerender, getExamById } from '@/lib/db/exams';
 import { examTypeLabel } from '@/lib/domain/exam-types';
@@ -108,9 +109,8 @@ export default async function Image({ params }: { params: Promise<{ type: string
       >
         {/* Brand row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <svg viewBox="0 0 200 180" width="44" height="40">
-            <polygon points="100,105 15,30 40,30 100,82 160,30 185,30" fill="#fafaf6" />
-            <polygon points="100,150 15,75 40,75 100,127 160,75 185,75" fill="#fafaf6" />
+          <svg viewBox={LOGO_VIEWBOX} width={logoWidth(44)} height={44}>
+            <path fillRule="evenodd" d={LOGO_PATH} fill={BRAND_BONE} />
           </svg>
           <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: '#fafaf6', letterSpacing: '-0.02em' }}>
             Testcentre

@@ -170,7 +170,7 @@ export default function MyExamsList({ exams }: { exams: MyExamRow[] }) {
                     key={t.value}
                     onClick={() => setType(t.value)}
                     aria-pressed={active}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                    className={`cursor-pointer rounded-btn border px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
                       active
                         ? 'border-ink bg-ink text-bg'
                         : 'border-rule bg-surface text-ink-soft hover:border-ink-faint hover:text-ink'

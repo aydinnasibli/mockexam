@@ -47,11 +47,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local dev artifacts
-/exam_parts/
-/read.md
-/templates/
-
 # playwright
 .playwright-mcp/
 

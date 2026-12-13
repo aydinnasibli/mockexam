@@ -110,7 +110,7 @@ export default function CookieNotice() {
               /* p-1.5, not p-1: the 15px glyph plus 4px padding gave a 23px
                  target, 1px under the WCAG 2.5.8 minimum. The inset drops by
                  the same 2px, so the ✕ sits exactly where it did. */
-              className="absolute top-2.5 right-2.5 rounded-lg p-1.5 text-ink-mute transition-colors hover:bg-surface-2"
+              className="absolute top-2.5 right-2.5 rounded-btn p-1.5 text-ink-mute transition-colors hover:bg-surface-2"
             >
               <X size={15} aria-hidden="true" />
             </button>
@@ -124,7 +124,7 @@ export default function CookieNotice() {
               .
             </p>
 
-            <Button size="none" className="gap-2.5 rounded-xl px-4 py-2 text-sm"
+            <Button size="none" className="gap-2.5 px-4 py-2 text-sm"
               onClick={dismiss}
             >
               Anladım

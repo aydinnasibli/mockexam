@@ -23,7 +23,7 @@ Live at [testcentre.az](https://www.testcentre.az).
 | Framework | Next.js 16 (App Router) |
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
-| Database | MongoDB via Mongoose |
+| Database | Neon Postgres via Drizzle ORM |
 | Auth | Clerk |
 | Payments | Epoint.az |
 | AI | OpenAI API |
@@ -45,16 +45,15 @@ app/
 lib/
   domain/               # pure rules, no I/O: exam types, module validation, grading, scoring,
                         #   exam-session crash recovery. Unit-testable without a database.
-  db/                   # server-only Data Access Layer (incl. entitlements.ts)
-  models/               # Mongoose schemas (Exam, Question, ExamSession, ExamResult, Purchase, UserSettings)
+  db/                   # server-only Data Access Layer: Drizzle schema, queries, entitlements, exam import
   actions/              # Server actions (session, questions, results, checkout, AI eval, audio, import)
   payments/             # Epoint: request signing, callback decoding, webhook-miss reconciliation
-  infra/                # I/O and cross-cutting: mongodb, rate-limit, observability, analytics, admin auth
+  infra/                # I/O and cross-cutting: Postgres client, mail, rate-limit, observability, analytics, admin auth
   shared/               # client-safe helpers used by both server render and browser: seo, render-math, media
   posthog/              # server-side PostHog client factory
 components/
-  layout/               # Navbar, Footer, Sidebar
-  ui/                   # Animation wrappers (FadeUp, StaggerChildren, PageTransition)
+  layout/               # Navbar, Footer, SignedInOnly
+  ui/                   # Shared UI: Button, Tag, CookieNotice, skeletons, animation wrappers
 proxy.ts                # Clerk session resolution only; auth checks live in each page, route and action
 ```
 
@@ -85,46 +84,11 @@ npm install
 
 **2. Configure environment variables**
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` and fill it in. Every variable is
+documented there, with where to get it and whether it is optional.
 
-```env
-# Clerk — https://dashboard.clerk.com
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_...
-CLERK_SECRET_KEY=sk_...
-# Signing secret of the webhook endpoint that keeps `users` in sync
-# (see "User sync" below)
-CLERK_WEBHOOK_SIGNING_SECRET=whsec_...
-
-# MongoDB Atlas connection string
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/mockexam
-
-# Epoint.az — get from epoint.az dashboard > API idarəetmə
-EPOINT_PUBLIC_KEY=...
-EPOINT_PRIVATE_KEY=...
-
-# OpenAI
-OPENAI_API_KEY=sk-...
-
-# Upstash Redis — rate limiting (checkout, contact form, submissions)
-UPSTASH_REDIS_REST_URL=...
-UPSTASH_REDIS_REST_TOKEN=...
-
-# Contact form — Resend (https://resend.com/api-keys)
-# (sender and inbox addresses live in lib/actions/contact.ts)
-RESEND_API_KEY=re_...
-
-# PostHog — product analytics + error tracking (EU cloud)
-NEXT_PUBLIC_POSTHOG_KEY=phc_...
-NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
-
-# PostHog source-map upload — OPTIONAL, for readable stack traces. Without
-# both, the build skips the upload. https://eu.posthog.com/settings/user-api-keys
-# (scope: error_tracking:write); project ID is the number in the dashboard URL.
-POSTHOG_PERSONAL_API_KEY=phx_...
-POSTHOG_PROJECT_ID=...
-
-# Public app URL (used for OG tags, sitemaps and payment redirect URLs)
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+```bash
+cp .env.example .env.local
 ```
 
 > **Admin access** is granted through Clerk, not an environment variable. Set
@@ -172,6 +136,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | Run TypeScript with no emit |
 | `npm test` | Run the unit tests (Vitest) |
 | `npm run verify` | Typecheck + lint + test — what CI runs |
+| `npm run exams:push` | Import exams from `content/exams/` and upload their media to Vercel Blob |
 | `node --env-file=.env.local scripts/sync-clerk-users.mjs` | Copy Clerk accounts into `users` (dry run; `--confirm` writes) |
 
 ## Exam & Module Types

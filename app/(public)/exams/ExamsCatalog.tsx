@@ -214,7 +214,7 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
                             )}
                           </div>
 
-                          <span className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 text-sm font-medium text-ink transition-colors duration-200 group-hover:bg-ink group-hover:text-bg">
+                          <span className="inline-flex min-h-11 items-center rounded-btn border border-ink px-5 text-sm font-medium text-ink transition-colors duration-200 group-hover:bg-ink group-hover:text-bg">
                             Pulsuz başla <span aria-hidden className="ml-2 transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                           </span>
                         </Link>
@@ -238,7 +238,7 @@ export default function ExamsCatalog({ exams, activeType = 'all', demoteHeadline
                       <Link
                         key={type}
                         href={typePath(type)}
-                        className="inline-flex min-h-11 items-center rounded-full border border-ink px-5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-ink hover:text-bg"
+                        className="inline-flex min-h-11 items-center rounded-btn border border-ink px-5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-ink hover:text-bg"
                       >
                         {tileName(type)} sınaqları
                       </Link>

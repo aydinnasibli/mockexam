@@ -259,7 +259,7 @@ export default function AboutPage() {
             </div>
             <Link
               href="/exams"
-              className="group inline-flex shrink-0 items-center gap-2.5 rounded-full bg-ink px-6.5 py-3.75 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px"
+              className="group inline-flex shrink-0 items-center gap-2.5 rounded-btn bg-ink px-6.5 py-3.75 text-sm font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px"
             >
               Kataloq <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
             </Link>

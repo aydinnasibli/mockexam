@@ -68,7 +68,7 @@ ${examLines || '- Hazırda açıq sınaq yoxdur.'}
 - [Ana səhifə](${BASE_URL}/): platformanın icmalı, metod və nümunə sual.
 - [Bütün sınaqlar](${BASE_URL}/exams): tam kataloq.
 - [Haqqımızda](${BASE_URL}/about): nə etdiyimiz və nə etmədiyimiz.
-- [Əlaqə](${BASE_URL}/contact): testcentreaz@proton.me, 24 saat ərzində insan cavabı.
+- [Əlaqə](${BASE_URL}/contact): info@testcentre.az, 24 saat ərzində insan cavabı.
 
 ## Qeydlər
 

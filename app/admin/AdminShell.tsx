@@ -49,7 +49,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           <Link href="/admin" className="-my-1 flex items-center gap-2.25 py-1">
-            <Image src="/logo.svg" alt="Testcentre" width={20} height={18} className="shrink-0" />
+            <Image src="/logo.svg" alt="Testcentre" width={18} height={20} className="shrink-0" />
             <span className="text-lg leading-none font-medium tracking-tight text-ink">
               Test<span className="font-light text-ink-soft">centre</span>
             </span>

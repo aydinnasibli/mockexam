@@ -1,16 +1,26 @@
 /**
  * The homepage FAQ, in one place.
  *
- * Lifted out of `HomeContent.tsx` because it is now read twice: the client
- * component renders it as <details>, and the server component wraps it in
- * FAQPage JSON-LD. Keeping one array means the markup can never describe a
- * question the page does not display — which is the rule that makes FAQ
- * structured data legitimate rather than a violation.
+ * Read twice: the home page renders it as <details>, and the page's server
+ * component wraps it in FAQPage JSON-LD. One array means the markup can never
+ * describe a question the page does not display, which is the rule that makes
+ * FAQ structured data legitimate rather than a violation.
  */
 export const HOME_FAQ = [
-  { q: 'Bal necə hesablanır?',      a: 'Rəsmi çevirmə cədvəli ilə — SAT-da şkala, IELTS-də band.' },
-  { q: 'Təkrar cəhd olur?',         a: 'Limitsiz. Hər cəhd ayrı hesabatla saxlanılır.' },
-  { q: 'Pulludur?',                 a: 'Yox. Bütün sınaqlar pulsuzdur — yalnız qeydiyyat lazımdır.' },
-  { q: 'Sınaq yarımçıq qalarsa?',   a: 'Sessiya serverdə qalır, vaxt rəsmi qaydada davam edir.' },
-  { q: 'Yazı hissəsi qiymətlənir?', a: 'Rəsmi rubrika üzrə, hər kriteriya ayrı balla.' },
+  {
+    q: 'Pulsuzdur?',
+    a: 'Bəli, bütün sınaq imtahanları tam pulsuzdur. Yalnız hesab yaratmaq lazımdır, heç bir kart məlumatı tələb olunmur.',
+  },
+  {
+    q: 'Bal necə hesablanır?',
+    a: 'Sınağı təslim etdikdən dərhal sonra balınız rəsmi çevirmə cədvəlləri ilə hesablanır. IELTS Writing esseləri isə 4 rəsmi meyarın hər biri üzrə ayrı bal və qısa rəy alır.',
+  },
+  {
+    q: 'Sınağı neçə dəfə verə bilərəm?',
+    a: 'Məhdudiyyət yoxdur. İstədiyiniz qədər təkrar verə bilərsiniz və hər bir cəhdiniz hesabınızda yadda saxlanılır.',
+  },
+  {
+    q: 'İnternet kəsilsə nə olur?',
+    a: 'Cavablarınız avtomatik yadda saxlanılır. İnternet bərpa olduqdan sonra imtahana qaldığınız yerdən davam edə bilərsiniz.',
+  },
 ] as const;

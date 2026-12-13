@@ -1652,7 +1652,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
               /* The urgent tint is `rgba(162,58,46,.08)` verbatim, not `bg-error/8`:
                  --color-error is #8C3A2B (140,58,43), a different red, so a token
                  swap here would silently restyle the last five minutes of an exam. */
-              className={`flex items-center gap-1.5 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 border rounded-full transition-colors ${
+              className={`flex items-center gap-1.5 md:gap-2 px-3 py-1.5 md:px-4 md:py-2 border rounded-btn transition-colors ${
                 displayRemaining < 300
                   ? 'animate-pulse border-error bg-[rgba(162,58,46,0.08)]'
                   : 'border-rule bg-surface'
@@ -1688,7 +1688,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   onClick={() => setShowCalculator(v => !v)}
                   aria-label="Kalkulyator"
                   aria-pressed={showCalculator}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors md:px-4 md:py-2 md:text-sm ${
+                  className={`flex items-center gap-1.5 rounded-btn border px-3 py-1.5 text-xs font-medium transition-colors md:px-4 md:py-2 md:text-sm ${
                     showCalculator ? 'border-ink bg-ink text-bg' : 'border-rule bg-surface text-ink hover:bg-surface-2'
                   }`}
                 >
@@ -1698,7 +1698,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 <button
                   onClick={() => setShowReference(true)}
                   aria-label="Düstur vərəqi"
-                  className="flex items-center gap-1.5 rounded-full border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-2 md:px-4 md:py-2 md:text-sm"
+                  className="flex items-center gap-1.5 rounded-btn border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-2 md:px-4 md:py-2 md:text-sm"
                 >
                   <Sigma size={14} aria-hidden="true" />
                   <span className="hidden sm:inline">Düstur</span>
@@ -1820,7 +1820,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
               <div className="flex items-center gap-2">
                 <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">{currentModule?.name ?? 'Modul'}</span>
                 {exam.modules.length > 1 && current && (
-                  <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-surface-3 text-ink-soft">
+                  <span className="text-xs font-medium px-1.5 py-0.5 rounded-btn bg-surface-3 text-ink-soft">
                     {current.moduleIndex + 1}/{exam.modules.length}
                   </span>
                 )}
@@ -2071,7 +2071,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   <div className="flex items-center gap-2 mb-3 md:hidden">
                     <span className="font-sans text-xs leading-normal font-medium tracking-[0.08em] uppercase text-ink-mute">{currentModule.name}</span>
                     {exam.modules.length > 1 && (
-                      <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-surface-2 text-ink-soft">
+                      <span className="text-xs font-medium px-1.5 py-0.5 rounded-btn bg-surface-2 text-ink-soft">
                         {(current?.moduleIndex ?? 0) + 1}/{exam.modules.length}
                       </span>
                     )}
@@ -2100,7 +2100,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                 {currentScreen?.questionIndices.length === 1 && passageGroup && passageGroup.size > 1 && (
                   <div className="mb-4">
                     <span
-                      className="shrink-0 font-mono text-xs px-2 py-0.5 rounded-full bg-surface-2 text-ink-soft"
+                      className="shrink-0 font-mono text-xs px-2 py-0.5 rounded-btn bg-surface-2 text-ink-soft"
                       title={`Bu mətnə aid ${passageGroup.size} sualdan ${passageGroup.position}-cisi`}
                     >
                       Mətn {passageGroup.position}/{passageGroup.size}
@@ -2176,7 +2176,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
               </div>
 
               {atLastScreen && !schedule ? (
-                <Button size="none" className="gap-1.5 rounded-xl px-4 py-2 text-sm md:gap-2 md:px-6"
+                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
                   onClick={() => setShowConfirm(true)}
                   aria-label="İmtahanı bitir"
                 >
@@ -2205,7 +2205,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   exactly the scheduled time. The confirmation spells out that
                   the remaining minutes are forfeited rather than carried over.
                 */
-                <Button size="none" className="gap-1.5 rounded-xl px-4 py-2 text-sm md:gap-2 md:px-6"
+                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
                   onClick={() => setShowFinishModule(true)}
                   aria-label="Bölməni bitir və növbəti bölməyə keç"
                 >
@@ -2222,7 +2222,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
                   <FastForward size={17} aria-hidden="true" />
                 </Button>
               ) : (
-                <Button size="none" className="gap-1.5 rounded-xl px-4 py-2 text-sm md:gap-2 md:px-6"
+                <Button size="none" className="gap-1.5 px-4 py-2 text-sm md:gap-2 md:px-6"
                   onClick={() => goToScreen(1)}
                   aria-label={isBlockScreen ? 'Növbəti hissə' : 'Növbəti sual'}
                 >

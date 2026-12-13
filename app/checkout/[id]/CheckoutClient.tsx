@@ -124,7 +124,7 @@ export default function CheckoutClient({ exam }: Props) {
                   <h3 className="font-bold text-ink text-lg mt-3 mb-2">Hesaba daxil olmaq lazımdır</h3>
                   <p className="text-sm text-ink-soft mb-6 leading-relaxed">Ödəniş etmək üçün əvvəlcə hesabınıza daxil olun.</p>
                   <SignInButton mode="modal">
-                    <button className="w-full py-3 bg-ink text-bg rounded-xl font-bold shadow hover:bg-ink-hover transition-colors">Daxil ol / Qeydiyyat</button>
+                    <button className="w-full py-3 bg-ink text-bg rounded-btn font-bold shadow hover:bg-ink-hover transition-colors">Daxil ol / Qeydiyyat</button>
                   </SignInButton>
                 </div>
               )}

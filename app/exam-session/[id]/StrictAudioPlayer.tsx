@@ -168,7 +168,7 @@ export default function StrictAudioPlayer(
       {/* Ready state */}
       {status === 'ready' && (
         <>
-          <Button size="none" className="w-full justify-center gap-2.5 rounded-xl px-5.5 py-3 text-sm disabled:opacity-60"
+          <Button size="none" className="w-full justify-center gap-2.5 px-5.5 py-3 text-sm disabled:opacity-60"
             onClick={handlePlay}
             disabled={claiming}
           >

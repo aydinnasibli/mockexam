@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Archivo, Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import { ClerkProvider } from '@clerk/nextjs'
 import { PostHogProvider, PostHogPageView } from '@posthog/next';
 import { Toaster } from 'sonner';
@@ -29,7 +29,7 @@ import "./globals.css";
  * next/font resolves these options at build time and rejects a spread.
  */
 /*
- * One family for both headings and body. The site previously paired a display
+ * Archivo is the heading face (body text is Source Sans 3, below). The site previously paired a display
  * serif (Newsreader) with a body sans (Geist), then collapsed both roles onto
  * Roboto. Roboto is Android's system UI font: on a page carrying no imagery,
  * where an 88px headline is the entire visual argument, it reads as the absence
@@ -55,9 +55,17 @@ const archivo = Archivo({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+/* Body text and figures. Both carry the full latin-ext set Azerbaijani needs
+   (Ə ə Ğ ğ Ş ş İ ı Ç ç Ö ö Ü ü). Archivo above stays the heading face. */
+const sans = Source_Sans_3({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-source-sans",
+  display: "swap",
+});
+
+const mono = Source_Code_Pro({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-source-code",
   display: "swap",
 });
 
@@ -163,7 +171,7 @@ const organizationSchema = {
   image: `${BASE_URL}/opengraph-image`,
   description:
     'Azərbaycanın onlayn sınaq imtahanı platforması: IELTS, TOEFL, SAT, GRE və ingilis dili səviyyə imtahanları üçün real formatda pulsuz sınaqlar.',
-  email: 'testcentreaz@proton.me',
+  email: 'info@testcentre.az',
   sameAs: SAME_AS,
   knowsAbout: CONTENT_TYPES.map((type) => entitySchema(EXAM_CONTENT[type]!.entity)),
   knowsLanguage: 'az',
@@ -182,7 +190,7 @@ const organizationSchema = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
-    email: 'testcentreaz@proton.me',
+    email: 'info@testcentre.az',
     availableLanguage: ['az'],
   },
 };
@@ -198,7 +206,7 @@ export default function RootLayout({
   return (
     <ClerkProvider telemetry={false}>
       {/* Next 16 only overrides scroll-behavior on navigation when this attribute is set. */}
-      <html lang="az" data-scroll-behavior="smooth" className={`${archivo.variable} ${mono.variable}`}>
+      <html lang="az" data-scroll-behavior="smooth" className={`${archivo.variable} ${sans.variable} ${mono.variable}`}>
         <head>
           {/*
             Kept in <head> rather than as a child of <body>: Clerk and PostHog

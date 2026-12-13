@@ -18,11 +18,11 @@ import type { ReactNode } from 'react';
 
 export type TagTone = 'default' | 'accent' | 'ink' | 'ok' | 'warn' | 'error';
 
-const BASE = 'inline-flex items-center rounded-full px-2.5 py-1 text-xs leading-normal font-medium';
+const BASE = 'inline-flex items-center rounded-btn px-2.5 py-1 text-xs leading-normal font-medium';
 
 const TONE: Record<TagTone, string> = {
   default: 'bg-surface-2 text-ink-soft',
-  accent:  'bg-accent-soft text-accent',
+  accent:  'bg-accent-soft text-accent-deep',
   ink:     'bg-ink text-bg',
   ok:      'bg-ok/10 text-ok',
   warn:    'bg-warn/10 text-warn',

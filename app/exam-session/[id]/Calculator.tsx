@@ -144,7 +144,7 @@ export default function Calculator({ onClose }: Props) {
         >
           {angleMode.toUpperCase()}
         </button>
-        <button onClick={onClose} aria-label="Kalkulyatoru bağla" className="rounded-lg p-1 text-ink-soft hover:bg-surface-2">
+        <button onClick={onClose} aria-label="Kalkulyatoru bağla" className="rounded-btn p-1 text-ink-soft hover:bg-surface-2">
           <X size={15} />
         </button>
       </div>

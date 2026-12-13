@@ -53,11 +53,11 @@ export default function AnalyticsLoading() {
           <div  key={i} className="rounded-panel border border-rule bg-surface">
             <div className="flex items-center justify-between gap-4 p-6">
               <div className="min-w-0 flex-1 space-y-2.5">
-                <Skeleton className="h-5 w-20 rounded-full bg-surface-3" />
+                <Skeleton className="h-5 w-20 rounded-btn bg-surface-3" />
                 <Skeleton className="h-6 w-2/3 rounded bg-surface-3" />
                 <Skeleton className="h-2.5 w-40 max-w-full rounded bg-surface-3" />
               </div>
-              <Skeleton className="h-9 w-24 shrink-0 rounded-full bg-surface-3" />
+              <Skeleton className="h-9 w-24 shrink-0 rounded-btn bg-surface-3" />
             </div>
             <div className="border-t border-rule bg-surface-2 px-6 py-2.5">
               <Skeleton className="h-2.5 w-full rounded bg-surface-3" />

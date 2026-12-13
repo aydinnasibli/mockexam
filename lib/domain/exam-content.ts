@@ -108,7 +108,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       'IELTS imtahanına hazırlıq üçün rəsmi formata uyğun onlayn sınaqlar. Dinləmə, oxu və yazı modulları, vaxt limiti, band hesablanması və hər sual üçün izahat.',
     intro: [
       'IELTS (International English Language Testing System) dünyada ən geniş tanınan ingilis dili imtahanlarından biridir və universitetlər, işəgötürənlər və miqrasiya orqanları tərəfindən qəbul edilir. Nəticə keçdi/keçmədi şəklində deyil, 0-dan 9-a qədər band şkalası ilə verilir.',
-      'Testcentre-dəki IELTS sınaqları rəsmi imtahanın quruluşunu təkrarlayır: hər modul öz vaxt limiti ilə işləyir, dinləmə materialı bir dəfə səslənir və nəticə rəsmi çevirmə cədvəli ilə banda çevrilir — faizlə deyil.',
+      'Testcentre-dəki IELTS sınaqları rəsmi imtahanın quruluşunu təkrarlayır: hər modul öz vaxt limiti ilə işləyir, dinləmə materialı bir dəfə səslənir və nəticə rəsmi çevirmə cədvəli ilə banda çevrilir, faizə yox.',
     ],
     facts: [
       { label: 'Şkala', value: '0–9 band, yarım bandlarla' },
@@ -119,18 +119,18 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       { label: 'Növ', value: 'Academic və General Training' },
     ],
     scoring: [
-      'Listening və Reading modullarında 40 sualdan neçəsinə düzgün cavab verdiyiniz rəsmi çevirmə cədvəli ilə banda çevrilir. Academic və General Training Reading üçün cədvəllər FƏRQLİDİR — General Training-də eyni band üçün daha çox düzgün cavab tələb olunur.',
+      'Listening və Reading modullarında 40 sualdan neçəsinə düzgün cavab verdiyiniz rəsmi çevirmə cədvəli ilə banda çevrilir. Academic və General Training Reading üçün cədvəllər fərqlidir: General Training-də eyni band üçün daha çox düzgün cavab tələb olunur.',
       'Writing-də iki tapşırıq ayrı-ayrılıqda qiymətləndirilir və Task 2 iki dəfə çox çəkiyə malikdir: yekun band (Task 1 + 2 × Task 2) / 3 düsturu ilə hesablanır.',
       'Ümumi band modul bandlarının ortalamasıdır və ən yaxın yarım banda yuvarlaqlaşdırılır. 0.25 yuxarı, 0.75 isə növbəti tam banda yuvarlaqlaşır.',
     ],
     faq: [
       {
         q: 'Academic və General Training arasında fərq nədir?',
-        a: 'Listening və Speaking hər ikisində eynidir. Reading və Writing fərqlənir, həmçinin Reading üçün band cədvəlləri fərqlidir — General Training-də eyni band üçün daha çox düzgün cavab lazımdır.',
+        a: 'Listening və Speaking hər ikisində eynidir. Reading və Writing fərqlənir, həmçinin Reading üçün band cədvəlləri də fərqlidir. General Training-də eyni band üçün daha çox düzgün cavab lazımdır.',
       },
       {
         q: 'Sınaqda dinləmə materialını təkrar dinləyə bilərəmmi?',
-        a: 'Xeyr. Rəsmi imtahandakı kimi hər yazı yalnız bir dəfə səslənir — bu qayda sınaqda da tətbiq olunur.',
+        a: 'Xeyr. Rəsmi imtahandakı kimi hər yazı yalnız bir dəfə səslənir. Sınaqda da belədir.',
       },
       {
         q: 'Band necə hesablanır?',
@@ -158,7 +158,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
     metaDescription:
       'SAT imtahanına hazırlıq üçün rəsmi formata uyğun onlayn sınaqlar. Adaptiv modullar, vaxt limiti, 400–1600 şkalası üzrə bal və hər sual üçün izahat.',
     intro: [
-      'SAT ABŞ və digər ölkələrin universitetlərinə qəbul üçün istifadə olunan standartlaşdırılmış imtahandır. Yekun bal 400–1600 aralığındadır və iki bölmənin — Reading & Writing və Math — şkala ballarının cəmindən ibarətdir.',
+      'SAT ABŞ və digər ölkələrin universitetlərinə qəbul üçün istifadə olunan standartlaşdırılmış imtahandır. Yekun bal 400–1600 aralığındadır və iki bölmənin, Reading & Writing və Math-in şkala ballarının cəmidir.',
       'Testcentre-dəki SAT sınaqları rəsmi rəqəmsal formatı təkrarlayır: hər bölmə modullara bölünür, modullar arasında keçid qaydaları imtahandakı kimi işləyir və nəticə faizlə deyil, şkala balı ilə verilir.',
     ],
     facts: [
@@ -169,7 +169,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
     ],
     scoring: [
       'Hər bölmədə düzgün cavabların sayı 200–800 aralığında şkala balına çevrilir. İki bölmənin şkala balı toplanaraq 400–1600 aralığında yekun balı verir.',
-      'Səhv cavab üçün bal silinmir — cavabsız buraxmaqla səhv cavab vermək arasında bal fərqi yoxdur.',
+      'Səhv cavab üçün bal silinmir. Cavabsız buraxmaqla səhv cavab vermək arasında bal fərqi yoxdur.',
     ],
     faq: [
       {
@@ -182,7 +182,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       },
       {
         q: 'Kalkulyatordan istifadə edə bilərəmmi?',
-        a: 'Math bölməsində sınaq daxilində kalkulyator mövcuddur — rəsmi imtahandakı kimi.',
+        a: 'Math bölməsində sınaq daxilində kalkulyator var, rəsmi imtahandakı kimi.',
       },
     ],
     entity: {
@@ -232,7 +232,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       },
       {
         q: 'TOEFL, yoxsa IELTS?',
-        a: 'Hər ikisi eyni məqsədlə tanınır. Seçim müraciət etdiyiniz qurumun tələbindən və hansı formatın sizə daha rahat gəldiyindən asılıdır — hər ikisinin sınağını keçərək müqayisə edə bilərsiniz.',
+        a: 'Hər ikisi eyni məqsədlə tanınır. Seçim müraciət etdiyiniz qurumun tələbindən və hansı formatın sizə daha rahat gəldiyindən asılıdır. Hər ikisinin sınağını verib müqayisə edə bilərsiniz.',
       },
     ],
     entity: {
@@ -257,8 +257,8 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
     ],
     facts: [
       { label: 'Şkala', value: 'A1, A2, B1, B2, C1, C2' },
-      { label: 'Başlanğıc', value: 'A1 — ilkin səviyyə' },
-      { label: 'Ən yüksək', value: 'C2 — ana dili səviyyəsinə yaxın' },
+      { label: 'Başlanğıc', value: 'A1, ilkin səviyyə' },
+      { label: 'Ən yüksək', value: 'C2, ana dili səviyyəsinə yaxın' },
     ],
     scoring: [
       'Nəticə faizlə göstərilir və uyğun CEFR səviyyəsi ilə birlikdə verilir, beləliklə hansı materialdan davam etməli olduğunuz aydın olur.',
@@ -266,7 +266,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
     faq: [
       {
         q: 'Səviyyəmi bilmirəm, haradan başlamalıyam?',
-        a: 'Pulsuz qiymətləndirmə testindən başlayın — nəticə CEFR səviyyənizi göstərir və hansı sınaqların sizə uyğun olduğunu müəyyən edir.',
+        a: 'Pulsuz qiymətləndirmə testindən başlayın: nəticə CEFR səviyyənizi göstərir və hansı sınaqların sizə uyğun olduğunu müəyyən edir.',
       },
       {
         q: 'CEFR səviyyəsi IELTS bandına necə uyğun gəlir?',
@@ -299,14 +299,14 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       'Buraxılış və qəbul imtahanlarına hazırlıq üçün onlayn sınaqlar. Vaxt limitli bloklar, dərhal nəticə və hər sual üçün izahat.',
     intro: [
       'Buraxılış imtahanı məktəbi bitirmək, qəbul imtahanı isə ali təhsil müəssisəsinə daxil olmaq üçün keçirilən imtahanlardır. Hər ikisi Dövlət İmtahan Mərkəzi tərəfindən təşkil olunur.',
-      'Testcentre-dəki sınaqlar imtahanın blok quruluşunu və vaxt limitini təkrarlayır: cavabları göndərdikdən sonra hər sual üçün izahat və mövzu üzrə zəif nöqtələrin təhlili açılır.',
+      'Testcentre-dəki sınaqlar imtahanın blok quruluşunu və vaxt limitini təkrarlayır: cavabları göndərdikdən sonra hər sual üçün izahat açılır.',
     ],
     facts: [],
     scoring: [],
     faq: [
       {
         q: 'Sınaq nəticəsi necə göstərilir?',
-        a: 'Hər cəhd üçün düzgün və səhv cavablar, mövzu üzrə bölgü və hər sual üçün ayrıca izahat verilir.',
+        a: 'Hər cəhd üçün düzgün və səhv cavablar, bölmələr üzrə nəticə və hər sual üçün ayrıca izahat verilir.',
       },
       {
         q: 'Sınağı təkrar edə bilərəmmi?',
@@ -336,7 +336,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       },
       {
         q: 'Nəticəni nə vaxt görürəm?',
-        a: 'Sınağı göndərdikdən dərhal sonra — hər sual üçün izahat və mövzu üzrə zəif nöqtələrlə birlikdə.',
+        a: 'Sınağı göndərdikdən dərhal sonra, hər sualın izahatı ilə birlikdə.',
       },
     ],
     entity: { name: 'Magistratura qəbul imtahanı' },
@@ -351,7 +351,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       'Sürücülük vəsiqəsi nəzəri imtahanına hazırlıq üçün onlayn sınaq testləri. Yol hərəkəti qaydaları üzrə suallar, vaxt limiti və hər sual üçün izahat.',
     intro: [
       'Sürücülük vəsiqəsi almaq üçün nəzəri imtahan yol hərəkəti qaydaları, yol nişanları və təhlükəsizlik üzrə bilikləri yoxlayır.',
-      'Testcentre-dəki sınaqlar imtahanın vaxt rejimini təkrarlayır və hər səhv cavab üçün qaydanın izahatını göstərir — beləliklə səhvi yadda saxlamaq əvəzinə səbəbini başa düşürsünüz.',
+      'Testcentre-dəki sınaqlar imtahanın vaxt rejimini təkrarlayır və hər səhv cavab üçün qaydanın izahatını göstərir. Cavabı əzbərləmirsiniz, səbəbini görürsünüz.',
     ],
     facts: [],
     scoring: [],
@@ -362,7 +362,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       },
       {
         q: 'Səhv cavablarımı necə təhlil edə bilərəm?',
-        a: 'Hər cəhddən sonra səhv cavablar mövzu üzrə qruplaşdırılır və hər biri üçün qaydanın izahatı verilir.',
+        a: 'Hər cəhddən sonra hər səhv cavab üçün qaydanın izahatı verilir.',
       },
     ],
     entity: { name: 'Sürücülük vəsiqəsi imtahanı' },

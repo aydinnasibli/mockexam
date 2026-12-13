@@ -65,7 +65,7 @@ export default function QuestionGrid({
               {flagged.size > 0 && ` · ${flagged.size} işarəli`}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Sual siyahısını bağla" className="p-1.5 rounded-lg transition-colors">
+          <button onClick={onClose} aria-label="Sual siyahısını bağla" className="p-1.5 rounded-btn transition-colors">
             <X size={16} aria-hidden="true" />
           </button>
         </div>

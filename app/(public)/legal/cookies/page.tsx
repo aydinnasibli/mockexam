@@ -173,7 +173,7 @@ export default function CookiesPage() {
                 bağlamadığınız müddətdə sessiya təkrarı qeydə alınmır.
               </p>
               <p className="text-base leading-[1.75]">
-                Artıq toplanmış analitik məlumatların silinməsini testcentreaz@proton.me ünvanına yazaraq tələb edə bilərsiniz.
+                Artıq toplanmış analitik məlumatların silinməsini info@testcentre.az ünvanına yazaraq tələb edə bilərsiniz.
               </p>
             </Section>
 
@@ -186,7 +186,7 @@ export default function CookiesPage() {
 
             <Section n={6} title="Əlaqə">
               <p className="text-base leading-[1.75]">
-                Cookie qaydaları ilə bağlı suallarınız üçün: testcentreaz@proton.me
+                Cookie qaydaları ilə bağlı suallarınız üçün: info@testcentre.az
               </p>
             </Section>
 

@@ -153,7 +153,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="rounded-full bg-bg/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-bg/70">
+                <span className="rounded-btn bg-bg/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-bg/70">
                   {exam.tag}
                 </span>
                 <span className="text-bg/55 text-xs">·</span>
@@ -185,10 +185,10 @@ export default function ReviewClient({ exam, questions, result }: Props) {
           {/* SAT scaled section scores */}
           {result.examType === 'sat' && typeof result.rwScaled === 'number' && (
             <div className="flex flex-wrap gap-2 mt-5">
-              <span className="text-xs font-bold px-3 py-1 rounded-full border bg-bg/10 text-bg/80 border-bg/20">
+              <span className="text-xs font-bold px-3 py-1 rounded-btn border bg-bg/10 text-bg/80 border-bg/20">
                 Reading & Writing: {result.rwScaled}
               </span>
-              <span className="text-xs font-bold px-3 py-1 rounded-full border bg-bg/10 text-bg/80 border-bg/20">
+              <span className="text-xs font-bold px-3 py-1 rounded-btn border bg-bg/10 text-bg/80 border-bg/20">
                 Math: {result.mathScaled}
               </span>
             </div>
@@ -210,7 +210,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                   ? 'bg-warn/10 text-warn border-warn/25'
                   : 'bg-error/10 text-error border-error/25';
                 return (
-                  <span key={ms.moduleIndex} className={`text-xs font-bold px-3 py-1 rounded-full border ${c}`}>
+                  <span key={ms.moduleIndex} className={`text-xs font-bold px-3 py-1 rounded-btn border ${c}`}>
                     {ms.moduleName}: {formatModuleScore(result.examType, ms)}
                   </span>
                 );
@@ -271,7 +271,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                   >
                     {mod.name}
                     {moduleScore && (
-                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
+                      <span className={`text-xs font-bold px-1.5 py-0.5 rounded-btn ${
                         activeModule === modIdx ? 'bg-bg/20 text-bg' : 'bg-surface-2 text-ink-mute'
                       }`}>
                         {moduleScore.pending
@@ -349,7 +349,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                           alone would report that as a flat wrong answer.
                         */}
                         {answer.marks > 1 && (
-                          <span className="rounded-full bg-surface-2 px-2 py-0.5 font-mono text-xs tabular-nums text-ink-soft">
+                          <span className="rounded-btn bg-surface-2 px-2 py-0.5 font-mono text-xs tabular-nums text-ink-soft">
                             {answer.earnedMarks} / {answer.marks} bal
                           </span>
                         )}
@@ -612,7 +612,7 @@ export default function ReviewClient({ exam, questions, result }: Props) {
                                   <div className="space-y-2 mb-3">
                                     {criteria.map((c, ci) => (
                                       <div key={ci} className="flex items-start gap-2">
-                                        <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${
+                                        <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-btn ${
                                           c.score >= 7 ? 'bg-correct/10 text-correct' : c.score >= 5 ? 'bg-warn/10 text-warn' : 'bg-error/10 text-error'
                                         }`}>
                                           {c.score}

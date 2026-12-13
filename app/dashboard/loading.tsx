@@ -28,7 +28,7 @@ export default function DashboardLoading() {
                 <Skeleton className="h-4 w-44 rounded bg-surface-3" />
                 <Skeleton className="h-3.5 w-64 max-w-full rounded bg-surface-3" />
               </div>
-              <Skeleton className="h-9 w-28 shrink-0 rounded-full bg-surface-3" />
+              <Skeleton className="h-9 w-28 shrink-0 rounded-btn bg-surface-3" />
             </div>
 
             {/* Figure row */}
@@ -46,7 +46,7 @@ export default function DashboardLoading() {
               <Skeleton className="h-3 w-36 rounded bg-surface-3" />
               {Array.from({ length: 2 }).map((_, i) => (
                 <div key={i} className="rounded-panel border border-rule bg-surface px-5 py-4.5">
-                  <Skeleton className="mb-3 h-5 w-20 rounded-full bg-surface-3" />
+                  <Skeleton className="mb-3 h-5 w-20 rounded-btn bg-surface-3" />
                   <Skeleton className="h-5 w-2/3 rounded bg-surface-3" />
                   <Skeleton className="mt-2.5 h-2.5 w-32 rounded bg-surface-3" />
                   <div className="mt-4 border-t border-rule-soft pt-4">
@@ -74,7 +74,7 @@ export default function DashboardLoading() {
                     <Skeleton className="h-3.5 w-3/4 rounded bg-surface-3" />
                     <Skeleton className="h-2.5 w-1/2 rounded bg-surface-3" />
                   </div>
-                  <Skeleton className="h-5 w-12 shrink-0 rounded-full bg-surface-3" />
+                  <Skeleton className="h-5 w-12 shrink-0 rounded-btn bg-surface-3" />
                 </div>
               ))}
             </div>

@@ -23,14 +23,14 @@ type Variant = 'primary' | 'ghost';
 type Size = 'md' | 'sm' | 'xs' | 'none';
 
 const BASE =
-  'group inline-flex cursor-pointer items-center rounded-full font-sans font-medium no-underline';
+  'group inline-flex cursor-pointer items-center rounded-btn font-sans font-medium no-underline';
 
 const VARIANT: Record<Variant, string> = {
   // Per-property transition durations have no utility form, so the shorthand
   // stays as one arbitrary declaration.
   primary:
-    'border border-ink bg-ink text-bg tracking-[-0.005em] ' +
-    'hover:bg-ink-hover active:translate-y-px [transition:background_.2s,transform_.15s]',
+    'border border-primary bg-primary text-on-primary tracking-[-0.005em] ' +
+    'hover:bg-primary-hover active:translate-y-px [transition:background_.2s,transform_.15s]',
   ghost:
     'border border-rule bg-transparent text-ink ' +
     'hover:border-ink-faint hover:bg-surface [transition:background_.2s,border-color_.2s]',

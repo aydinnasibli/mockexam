@@ -45,7 +45,7 @@ export default function DashboardSidebar({ viewer, isOpen = false, onClose }: Pr
       {/* Brand — the public navbar's lockup at the public navbar's size. */}
       <div className="border-b border-rule px-5 py-5">
         <Link href="/" onClick={onClose} className="-my-1 flex items-center gap-2.25 py-1">
-          <Image src="/logo.svg" alt="Testcentre" width={22} height={20} className="shrink-0" />
+          <Image src="/logo.svg" alt="Testcentre" width={20} height={22} className="shrink-0" />
           <span className="text-subhead leading-none font-medium tracking-tight text-ink">
             Test<span className="font-light text-ink-soft">centre</span>
           </span>

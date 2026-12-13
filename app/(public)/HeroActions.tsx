@@ -1,55 +1,54 @@
 'use client';
 
 import Link from 'next/link';
-import { useAuth, SignInButton, SignUpButton } from '@clerk/nextjs';
+import { useAuth, SignUpButton } from '@clerk/nextjs';
 
-/**
- * The home hero's call to action, which depends on the session.
+/*
+ * The home page's session-dependent calls to action.
  *
- * A client component for the reason `SignedInOnly` gives: the home page is
- * prerendered (ISR), and reading the session on the server would make it
- * dynamic. The signed-out version is what the prerendered HTML carries, so
- * crawlers and first paint see the sign-up offer; a signed-in visitor gets
- * the dashboard link once Clerk resolves. Both versions have the same two
- * rows, so the swap does not move anything below.
+ * Client components because the home page is prerendered (ISR): reading the
+ * session on the server would make it dynamic. The signed-out version is what
+ * the prerendered HTML carries, so crawlers and first paint see the sign-up
+ * offer; a signed-in visitor gets the dashboard link once Clerk resolves. Both
+ * versions keep the same size, so the swap moves nothing.
  */
+
+const PRIMARY =
+  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-btn bg-primary px-8 text-[15px] font-semibold text-on-primary transition-colors duration-150 hover:bg-primary-hover';
+const SECONDARY =
+  'inline-flex min-h-12 items-center justify-center rounded-btn border border-ink-mute bg-surface px-8 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2';
+const ON_NAVY =
+  'inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center rounded-btn bg-bg px-8 text-[15px] font-semibold text-ink transition-colors duration-150 hover:bg-surface-2';
+
+/** Hero: sign up (or open the dashboard) plus a jump to the exam list. */
 export default function HeroActions() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const signedIn = isLoaded && isSignedIn;
+
+  return (
+    <div className="flex flex-wrap items-center gap-4 pt-1">
+      {signedIn ? (
+        <Link href="/dashboard" className={PRIMARY}>Kabinetə keçin</Link>
+      ) : (
+        <SignUpButton mode="modal">
+          <button type="button" className={PRIMARY}>Pulsuz qeydiyyat</button>
+        </SignUpButton>
+      )}
+      <a href="#sinaqlar" className={SECONDARY}>Sınaqlara baxın</a>
+    </div>
+  );
+}
+
+/** The closing navy band's button. */
+export function ClosingAction() {
   const { isLoaded, isSignedIn } = useAuth();
 
   if (isLoaded && isSignedIn) {
-    return (
-      <div>
-        <Link
-          href="/dashboard"
-          className="group inline-flex min-h-13 items-center gap-2.5 rounded-full bg-ink px-7 text-body font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px"
-        >
-          Kabinetə keç <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-        </Link>
-        <p className="m-0 mt-4 text-sm text-ink-mute">
-          Yeni sınaq lazımdır?{' '}
-          <Link href="/exams" className="inline-flex min-h-11 items-center text-ink underline underline-offset-4 hover:no-underline">
-            Sınaqlara baxın
-          </Link>
-        </p>
-      </div>
-    );
+    return <a href="#sinaqlar" className={ON_NAVY}>Sınaq seçin</a>;
   }
-
   return (
-    <div>
-      <SignUpButton mode="modal">
-        <button className="inline-flex min-h-13 cursor-pointer items-center rounded-full bg-ink px-7 text-body font-medium text-bg transition-colors duration-150 hover:bg-ink-hover active:translate-y-px">
-          Pulsuz qeydiyyat
-        </button>
-      </SignUpButton>
-      <p className="m-0 mt-4 text-sm text-ink-mute">
-        Hesabınız var?{' '}
-        <SignInButton mode="modal">
-          <button className="inline-flex min-h-11 cursor-pointer items-center text-ink underline underline-offset-4 hover:no-underline">
-            Daxil olun
-          </button>
-        </SignInButton>
-      </p>
-    </div>
+    <SignUpButton mode="modal">
+      <button type="button" className={ON_NAVY}>Pulsuz qeydiyyat</button>
+    </SignUpButton>
   );
 }

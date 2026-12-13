@@ -27,14 +27,14 @@ Satın almadan əvvəl hər imtahan səhifəsində onun strukturu, sual sayı, m
     title: 'İstisna: texniki xəta',
     content: `Ödəniş uğurla başa çatdı, lakin texniki problem səbəbindən imtahana giriş açılmadısa — bu istisnadır.
 
-Belə vəziyyətdə ödənişdən sonrakı 72 (yetmiş iki) saat ərzində testcentreaz@proton.me ünvanına ödəniş əməliyyatının nömrəsini (bank çıxarışındakı əməliyyat ID-si) qeyd edərək müraciət edin. Məsələ araşdırılıb həll ediləcək.`,
+Belə vəziyyətdə ödənişdən sonrakı 72 (yetmiş iki) saat ərzində info@testcentre.az ünvanına ödəniş əməliyyatının nömrəsini (bank çıxarışındakı əməliyyat ID-si) qeyd edərək müraciət edin. Məsələ araşdırılıb həll ediləcək.`,
   },
   {
     id: 'exception-duplicate',
     title: 'İstisna: eyni imtahanın təkrar alışı',
     content: `Artıq aktiv girişiniz olan imtahanı səhvən ikinci dəfə satın aldıysanız — bu istisnadır.
 
-Belə vəziyyətdə alışdan sonrakı 72 (yetmiş iki) saat ərzində testcentreaz@proton.me ünvanına hər iki ödəniş əməliyyatının nömrəsini qeyd edərək müraciət edin. Təkrar ödəniş geri qaytarılır.`,
+Belə vəziyyətdə alışdan sonrakı 72 (yetmiş iki) saat ərzində info@testcentre.az ünvanına hər iki ödəniş əməliyyatının nömrəsini qeyd edərək müraciət edin. Təkrar ödəniş geri qaytarılır.`,
   },
   {
     id: 'dispute',
@@ -46,7 +46,7 @@ Belə vəziyyətdə alışdan sonrakı 72 (yetmiş iki) saat ərzində testcentr
   {
     id: 'contact',
     title: 'Əlaqə',
-    content: `Suallarınız üçün: testcentreaz@proton.me — hər müraciətə 24 saat ərzində cavab verilir.`,
+    content: `Suallarınız üçün: info@testcentre.az — hər müraciətə 24 saat ərzində cavab verilir.`,
   },
 ];
 

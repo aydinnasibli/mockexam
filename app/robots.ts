@@ -14,7 +14,6 @@ const DISALLOW = [
   '/checkout/',
   '/exam-session/',
   '/api/',
-  '/testpayment',
   '/relay/',
 ];
 

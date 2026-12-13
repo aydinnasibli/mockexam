@@ -11,7 +11,7 @@ const sections = [
   {
     id: 'controller',
     title: 'Məlumat nəzarətçisi',
-    content: `Testcentre platformasının sahibi və məlumat nəzarətçisi: Aydin Vaqif oğlu Nasibli, fiziki şəxs (VÖEN: 1309635092). Hüquqi ünvan: AZ, Bakı şəhəri, Yasamal rayonu, Zahid Xəlilov küçəsi, Məhəllə 586, Mənzil 15, Azərbaycan Respublikası. Əlaqə: testcentreaz@proton.me
+    content: `Testcentre platformasının sahibi və məlumat nəzarətçisi: Aydin Vaqif oğlu Nasibli, fiziki şəxs (VÖEN: 1309635092). Hüquqi ünvan: AZ, Bakı şəhəri, Yasamal rayonu, Zahid Xəlilov küçəsi, Məhəllə 586, Mənzil 15, Azərbaycan Respublikası. Əlaqə: info@testcentre.az
 
 Bu Məxfilik Siyasəti 11 may 2010-cu il tarixli "Fərdi məlumatlar haqqında" Azərbaycan Respublikasının Qanununa (№ 998-IIIQD) uyğun olaraq hazırlanmışdır.`,
   },
@@ -82,7 +82,7 @@ Hər bir alt-emalçı öz fəaliyyəti çərçivəsində fərdi məlumatların m
 
 Ötürülmə zamanı hər bir alt-emalçının öz məxfilik siyasəti və müştəri məlumatlarının mühafizəsinə dair müqavilə öhdəlikləri tətbiq edilir.
 
-Beynəlxalq ötürülmə ilə bağlı suallarınız üçün: testcentreaz@proton.me`,
+Beynəlxalq ötürülmə ilə bağlı suallarınız üçün: info@testcentre.az`,
   },
   {
     id: 'retention',
@@ -96,7 +96,7 @@ Sorğu tezliyi sayğacları: bir neçə dəqiqə.
 
 Hesabınız silindikdə sınaq nəticələriniz, cavablarınız, imtahan sessiyalarınız və parametrləriniz dərhal silinir; bizim verilənlər bazamızdakı ad, e-poçt və profil şəkli də təmizlənir. Ödəniş qeydləri qanunla tələb olunan müddət ərzində ad və e-poçt ünvanı olmadan saxlanılır. Ehtiyat nüsxələrdən silinmə 30 (otuz) gün ərzində tamamlanır. Clerk hesab məlumatlarını öz siyasətinə uyğun silir; PostHog-dakı psevdonim analitika məlumatlarının silinməsini ayrıca tələb edə bilərsiniz.
 
-Hesabınızı silmək üçün testcentreaz@proton.me ünvanına müraciət edin.`,
+Hesabınızı silmək üçün info@testcentre.az ünvanına müraciət edin.`,
   },
   {
     id: 'security',
@@ -110,7 +110,7 @@ Hesabınızı silmək üçün testcentreaz@proton.me ünvanına müraciət edin.
 — Analitika hadisələrinə və xəta hesabatlarına e-poçt ünvanı göndərilmir; sessiya təkrarlarında daxil etdiyiniz bütün məlumatlar və imtahan məzmunu gizlədilir.
 — Daxili sistemlərə giriş hüququ "minimum imtiyaz" prinsipinə uyğun məhdudlaşdırılır.
 
-Heç bir texniki sistem mütləq mühafizəni zəmanət verə bilməz. Hesabınızda şübhəli fəaliyyət aşkar etsəniz, dərhal testcentreaz@proton.me ünvanına məlumat verin.`,
+Heç bir texniki sistem mütləq mühafizəni zəmanət verə bilməz. Hesabınızda şübhəli fəaliyyət aşkar etsəniz, dərhal info@testcentre.az ünvanına məlumat verin.`,
   },
   {
     id: 'rights',
@@ -124,7 +124,7 @@ Heç bir texniki sistem mütləq mühafizəni zəmanət verə bilməz. Hesabın�
 — Məlumat portabilitəsi: məlumatlarınızı oxunaqlı formatda (JSON) almaq — bu imkan Testcentre tərəfindən könüllü olaraq təqdim edilir.
 — Hüquqi müdafiə: hüquqlarınız pozulduqda Azərbaycan Respublikasının müvafiq məhkəməsinə müraciət etmək.
 
-Bu hüquqları həyata keçirmək üçün testcentreaz@proton.me ünvanına müraciət edin. Sorğularınıza 30 (otuz) gün ərzində cavab verilir.`,
+Bu hüquqları həyata keçirmək üçün info@testcentre.az ünvanına müraciət edin. Sorğularınıza 30 (otuz) gün ərzində cavab verilir.`,
   },
   {
     id: 'children',
@@ -144,7 +144,7 @@ Bu hüquqları həyata keçirmək üçün testcentreaz@proton.me ünvanına mür
   {
     id: 'contact',
     title: 'Əlaqə',
-    content: `Məxfilik siyasəti ilə bağlı hər hansı sualınız üçün: testcentreaz@proton.me`,
+    content: `Məxfilik siyasəti ilə bağlı hər hansı sualınız üçün: info@testcentre.az`,
   },
 ];
 

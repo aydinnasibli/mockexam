@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ORGANIZATION_REF, jsonLd, pageMetadata, webPageSchema } from '@/lib/shared/seo';
 
 const DESCRIPTION =
-  'Testcentre ilə əlaqə saxlayın — testcentreaz@proton.me. Sual, geri bildirim və tərəfdaşlıq müraciətlərinizə 24 saat ərzində insan cavab verir.';
+  'Testcentre ilə əlaqə saxlayın — info@testcentre.az. Sual, geri bildirim və tərəfdaşlıq müraciətlərinizə 24 saat ərzində insan cavab verir.';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Əlaqə',
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 /*
  * `ContactPage`, pointing at the organisation whose `contactPoint` the root
  * layout already declares. Rendered here rather than in `page.tsx` because the
- * page is a client component, and this layout is the server file that owns the
+ * page used to be a client component, and this layout is the server file that owns the
  * route's metadata anyway.
  */
 const contactSchema = webPageSchema({

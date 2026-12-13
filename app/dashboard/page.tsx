@@ -228,7 +228,9 @@ export default async function DashboardPage({
       {/* Masthead. Flat ink, exactly like the §03 and CTA bands on the home
           page — the two blurred white blobs that used to float behind it were
           the only gradient artefact anywhere in the product. */}
-      <FadeUp y={10} className="shrink-0 bg-ink px-8 py-11">
+      {/* Not wrapped in FadeUp: this is the first thing on screen, and a
+          reveal would keep it at opacity 0 until the bundle hydrates. */}
+      <header className="shrink-0 bg-ink px-8 py-11">
         <div className="mb-6 flex items-center gap-3">
           <span className="h-1.75 w-1.75 rounded-full bg-bg/70" aria-hidden />
           {/* NOTE: the original was `mono-label mono-label-lg text-bg/55 capitalize`, but
@@ -245,7 +247,7 @@ export default async function DashboardPage({
             ? 'Başlamaq üçün bir sınaq əldə edin.'
             : `${purchasedExams.length} aktiv sınaq · ${results.length} tamamlanan cəhd`}
         </p>
-      </FadeUp>
+      </header>
 
       <div className="flex-1 px-8 py-8">
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]">
@@ -408,7 +410,7 @@ export default async function DashboardPage({
                 {countdown.days <= 14 && (
                   <Link
                     href={typePath(countdown.type)}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-bg px-5 py-3 text-note font-medium text-ink transition-colors duration-150 hover:bg-surface active:translate-y-px"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-btn bg-bg px-5 py-3 text-note font-medium text-ink transition-colors duration-150 hover:bg-surface active:translate-y-px"
                   >
                     Sınaqlara bax <span aria-hidden>→</span>
                   </Link>

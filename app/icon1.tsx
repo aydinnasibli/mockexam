@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { BRAND_BONE, LOGO_PATH, LOGO_VIEWBOX, logoWidth } from '@/lib/shared/brand';
 
 /*
  * The large icon, 512×512, served at `/icon1`.
@@ -17,7 +18,7 @@ import { ImageResponse } from 'next/og';
  * any cached `<link>` already point at. Numbered files are Next's documented
  * way to add a size without touching the ones that exist.
  *
- * Same mark and proportions as `apple-icon.tsx`, scaled.
+ * Same mark as `apple-icon.tsx` (see `lib/shared/brand.ts`), scaled.
  */
 export const size = { width: 512, height: 512 };
 export const contentType = 'image/png';
@@ -36,9 +37,8 @@ export default function LargeIcon() {
           borderRadius: 102,
         }}
       >
-        <svg viewBox="0 0 200 180" width="340" height="306">
-          <polygon points="100,105 15,30 40,30 100,82 160,30 185,30" fill="#fafaf6" />
-          <polygon points="100,150 15,75 40,75 100,127 160,75 185,75" fill="#fafaf6" />
+        <svg viewBox={LOGO_VIEWBOX} width={logoWidth(318)} height={318}>
+          <path fillRule="evenodd" d={LOGO_PATH} fill={BRAND_BONE} />
         </svg>
       </div>
     ),
