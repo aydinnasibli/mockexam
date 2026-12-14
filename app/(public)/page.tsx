@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
-import { getActiveExamsForPrerender } from '@/lib/db/exams';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
+import { getActiveExamsForPrerender, getPlacementExam } from '@/lib/db/exams';
+import { LEVEL_TESTS, levelTestPath } from '@/lib/domain/placement';
 import { examPath } from '@/lib/domain/exam-content';
-import { PUBLIC_EXAM_TYPE_VALUES, examTypeLabel } from '@/lib/domain/exam-types';
+import { PUBLIC_EXAM_TYPE_VALUES, examTypeLabel, isPlacementExamType } from '@/lib/domain/exam-types';
 import {
   HOME_URL, ORGANIZATION_REF, SITE_ALTERNATE_NAME, SITE_NAME, WEBSITE_ID, faqSchema, jsonLd,
   pageMetadata,
 } from '@/lib/shared/seo';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
-import HomeContent, { type UpcomingProgram } from './HomeContent';
+import HomeContent, { type HomeLevelTest, type UpcomingProgram } from './HomeContent';
 import type { HomePaper, HomeProgram } from './ProgramCard';
 
 // The per-type exam counts are read at build time. Without this the page is
@@ -128,6 +130,9 @@ export default async function Page() {
   const programs: HomeProgram[] = [];
   const upcoming: UpcomingProgram[] = [];
   for (const type of PUBLIC_EXAM_TYPE_VALUES) {
+    // Placement tests have their own band below, never a programme card or a
+    // "coming soon" row: the catalog read above leaves them out on purpose.
+    if (isPlacementExamType(type)) continue;
     const papers = (byType.get(type) ?? []).sort((a, b) => a.title.localeCompare(b.title, 'az'));
     const label = examTypeLabel(type);
     if (papers.length === 0) {
@@ -149,6 +154,29 @@ export default async function Page() {
     });
   }
 
+  /*
+   * The level-test band shows the first language with an active placement
+   * paper, with its real size; no active paper, no band. Same build-time rule
+   * as the catalog above: a database blip during `next build` drops the band,
+   * at request time it throws so ISR keeps the last good page.
+   */
+  let levelTest: HomeLevelTest | null = null;
+  for (const test of LEVEL_TESTS) {
+    const exam = await getPlacementExam(test.type).catch((err) => {
+      if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return null;
+      throw err;
+    });
+    if (!exam) continue;
+    levelTest = {
+      language: test.language,
+      path: levelTestPath(test),
+      skills: test.skills.map((s) => s.name),
+      tasks: exam.totalQuestions,
+      minutes: exam.durationMinutes,
+    };
+    break;
+  }
+
   return (
     <>
       <script
@@ -160,7 +188,7 @@ export default async function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(HOME_FAQ)) }}
       />
-      <HomeContent programs={programs} upcoming={upcoming} />
+      <HomeContent programs={programs} upcoming={upcoming} levelTest={levelTest} />
     </>
   );
 }
