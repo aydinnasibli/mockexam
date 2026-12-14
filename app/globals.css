@@ -526,11 +526,13 @@ html[data-nav-slow] .nav-progress {
    is a timed-exam product, so users navigate long sessions by keyboard and may
    sit with the UI for hours. */
 
-/* Visible focus ring for keyboard users only — mouse clicks stay unchanged. */
+/* Visible focus ring for keyboard users only — mouse clicks stay unchanged.
+   No border-radius here: being unlayered, it overrode every element's own
+   rounding, so rounded fields and buttons went square the moment they took
+   focus. The outline follows whatever radius the element already has. */
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 /* An ink ring is invisible on an ink band, so anything focusable inside one
