@@ -1,0 +1,1545 @@
+{
+  "examId": "placement-english",
+  "title": "İngilis dili səviyyə testi",
+  "type": "placement_english",
+  "description": "Səviyyənizi tapın: qrammatika, lüğət, oxu, dinləmə və yazı üzrə 111 tapşırıq. Nəticə hər bacarıq üzrə və ümumi təxmini səviyyəni (Pre-A1-dən B2-yə) göstərir.",
+  "tag": "Səviyyə",
+  "features": [
+    "5 bacarıq",
+    "Təxmini CEFR səviyyəsi",
+    "Pulsuz"
+  ],
+  "isActive": true,
+  "modules": [
+    {
+      "name": "Grammar",
+      "type": "grammar",
+      "durationMinutes": 30,
+      "questions": 50,
+      "breakAfterMinutes": 0,
+      "layout": "single",
+      "instructions": "Hər sual üçün ən uyğun cavabı seçin. Çətin sualı keçib sonra qayıda bilərsiniz."
+    },
+    {
+      "name": "Vocabulary",
+      "type": "general",
+      "durationMinutes": 15,
+      "questions": 30,
+      "breakAfterMinutes": 0,
+      "layout": "single",
+      "instructions": "Hər sual üçün ən uyğun cavabı seçin."
+    },
+    {
+      "name": "Reading",
+      "type": "reading",
+      "durationMinutes": 20,
+      "questions": 15,
+      "breakAfterMinutes": 0,
+      "layout": "block",
+      "instructions": "Mətni oxuyun və ən uyğun cavabı seçin."
+    },
+    {
+      "name": "Listening",
+      "type": "listening",
+      "durationMinutes": 10,
+      "questions": 15,
+      "breakAfterMinutes": 0,
+      "layout": "block",
+      "instructions": "Hər hissə bir dəfə başladılır və mətn iki dəfə səslənir. Dinləməzdən əvvəl sualları oxuyun."
+    },
+    {
+      "name": "Writing",
+      "type": "writing",
+      "durationMinutes": 30,
+      "questions": 1,
+      "breakAfterMinutes": 0,
+      "layout": "single",
+      "instructions": "İki tapşırıqdan birini seçin və ingilis dilində yazın."
+    }
+  ],
+  "questions": [
+    {
+      "moduleIndex": 0,
+      "order": 0,
+      "type": "mcq",
+      "stem": "How _____ her name? S–U–S–I–E.",
+      "options": [
+        "is she spell",
+        "she spells",
+        "does she spell",
+        "does she spells"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 1,
+      "type": "mcq",
+      "stem": "_____ is this television? It’s £200.",
+      "options": [
+        "How often",
+        "How many",
+        "How long",
+        "How much"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 2,
+      "type": "mcq",
+      "stem": "She can _____ you with your homework.",
+      "options": [
+        "helping",
+        "to help",
+        "help",
+        "helps"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 3,
+      "type": "mcq",
+      "stem": "Anna and John have one sister, Leyla. Leyla is _____ sister.",
+      "options": [
+        "hers",
+        "their",
+        "her",
+        "theirs"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 4,
+      "type": "mcq",
+      "stem": "I take the train _____ Mondays.",
+      "options": [
+        "on",
+        "by",
+        "at",
+        "in"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 5,
+      "type": "mcq",
+      "stem": "Baku is a city. _____ is in Azerbaijan.",
+      "options": [
+        "They",
+        "He",
+        "It",
+        "We"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 6,
+      "type": "mcq",
+      "stem": "There _____ a cinema opposite our school.",
+      "options": [
+        "has",
+        "is",
+        "are",
+        "have"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 7,
+      "type": "mcq",
+      "stem": "Michael usually _____ five kilometres before breakfast.",
+      "options": [
+        "is run",
+        "runs",
+        "running",
+        "run"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 8,
+      "type": "mcq",
+      "stem": "I have _____ orange and two bananas in my bag.",
+      "options": [
+        "any",
+        "a",
+        "some",
+        "an"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 9,
+      "type": "mcq",
+      "stem": "Where _____ your parents live?",
+      "options": [
+        "are",
+        "does",
+        "do",
+        "is"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 10,
+      "type": "mcq",
+      "stem": "Look! The children _____ football in the park.",
+      "options": [
+        "playing",
+        "plays",
+        "are playing",
+        "play"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 11,
+      "type": "mcq",
+      "stem": "I never eat vegetables. I don’t eat _____ at all.",
+      "options": [
+        "them",
+        "their",
+        "they",
+        "theirs"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 12,
+      "type": "mcq",
+      "stem": "My birthday is _____ 5 October.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "from"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 13,
+      "type": "mcq",
+      "stem": "There isn’t _____ milk left. Could you buy some?",
+      "options": [
+        "a",
+        "much",
+        "many",
+        "a few"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 14,
+      "type": "mcq",
+      "stem": "This bag is _____ than mine.",
+      "options": [
+        "heavier",
+        "heavy",
+        "heaviest",
+        "more heavy"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 15,
+      "type": "mcq",
+      "stem": "We _____ in Italy five years ago.",
+      "options": [
+        "were",
+        "are",
+        "have been",
+        "was"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 16,
+      "type": "mcq",
+      "stem": "I’ve bought the ingredients. I’m going _____ a cake tonight.",
+      "options": [
+        "baking",
+        "baked",
+        "bake",
+        "to bake"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 17,
+      "type": "mcq",
+      "stem": "If it rains tomorrow, we _____ at home.",
+      "options": [
+        "would stay",
+        "stayed",
+        "have stayed",
+        "will stay"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 18,
+      "type": "mcq",
+      "stem": "There are only _____ seats left, so let’s book now.",
+      "options": [
+        "a little",
+        "a few",
+        "much",
+        "any"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 19,
+      "type": "mcq",
+      "stem": "You _____ touch that wire. It’s dangerous.",
+      "options": [
+        "don’t have to",
+        "mustn’t",
+        "wouldn’t",
+        "needn’t"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 20,
+      "type": "mcq",
+      "stem": "Stephen has lived in this town _____ three years.",
+      "options": [
+        "from",
+        "since",
+        "during",
+        "for"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 21,
+      "type": "mcq",
+      "stem": "My mother _____ dinner when the phone rang.",
+      "options": [
+        "is cooking",
+        "has cooked",
+        "cooks",
+        "was cooking"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 22,
+      "type": "mcq",
+      "stem": "We _____ work in that factory, but it closed in 2018.",
+      "options": [
+        "use to",
+        "are used to",
+        "used to",
+        "get used to"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 23,
+      "type": "mcq",
+      "stem": "I’d _____ play volleyball than stay at home.",
+      "options": [
+        "rather",
+        "like",
+        "better",
+        "prefer"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 24,
+      "type": "mcq",
+      "stem": "Do you know what _____?",
+      "options": [
+        "is the time",
+        "it time is",
+        "time is it",
+        "time it is"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 25,
+      "type": "mcq",
+      "stem": "Football _____ in most countries around the world.",
+      "options": [
+        "has played",
+        "is played",
+        "is playing",
+        "plays"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 26,
+      "type": "mcq",
+      "stem": "I _____ here since 2020, and I still enjoy my job.",
+      "options": [
+        "worked",
+        "am working",
+        "have worked",
+        "work"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 27,
+      "type": "mcq",
+      "stem": "My brother gave up _____ the guitar last year.",
+      "options": [
+        "to play",
+        "played",
+        "play",
+        "playing"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 28,
+      "type": "mcq",
+      "stem": "If I _____ closer to the office, I’d walk to work.",
+      "options": [
+        "lived",
+        "live",
+        "would live",
+        "will live"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 29,
+      "type": "mcq",
+      "stem": "My aunt, _____ lives in Leeds, has just retired.",
+      "options": [
+        "which",
+        "who",
+        "whose",
+        "that"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 30,
+      "type": "mcq",
+      "stem": "She suggested _____ to the exhibition, and he offered _____ the tickets.",
+      "options": [
+        "to go / to buy",
+        "going / to buy",
+        "to go / buying",
+        "going / buying"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 31,
+      "type": "mcq",
+      "stem": "We went for a picnic _____ the awful weather conditions.",
+      "options": [
+        "despite",
+        "although",
+        "even though",
+        "however"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 32,
+      "type": "mcq",
+      "stem": "If you had left earlier, you _____ the train.",
+      "options": [
+        "would have caught",
+        "had caught",
+        "would catch",
+        "will have caught"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 33,
+      "type": "mcq",
+      "stem": "The tickets were free, so we _____ pay for them.",
+      "options": [
+        "couldn’t have",
+        "shouldn’t",
+        "mustn’t",
+        "didn’t have to"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 34,
+      "type": "mcq",
+      "stem": "By the time we got to the cinema, the film _____ already started.",
+      "options": [
+        "would",
+        "was",
+        "had",
+        "has"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 35,
+      "type": "mcq",
+      "stem": "I started painting at nine. It’s noon and I’m still painting. I _____ for three hours.",
+      "options": [
+        "have been painting",
+        "painted",
+        "had painted",
+        "am painting"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 36,
+      "type": "mcq",
+      "stem": "He said, ‘I’ve been offered a job.’ Which sentence reports this correctly?",
+      "options": [
+        "He told us he would offer someone a job.",
+        "He informed us that he had refused a job.",
+        "He said he had offered a job.",
+        "He said he had been offered a job."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 37,
+      "type": "mcq",
+      "stem": "I saw Mia in Leeds at noon. She _____ have been in Rome at the same time.",
+      "options": [
+        "may",
+        "must",
+        "can’t",
+        "could"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 38,
+      "type": "mcq",
+      "stem": "My glasses broke, so I had them _____ by an optician.",
+      "options": [
+        "repair",
+        "repaired",
+        "to repair",
+        "repairing"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 39,
+      "type": "mcq",
+      "stem": "Halfway through her run, she stopped _____ a loose shoelace and then set off again.",
+      "options": [
+        "tie",
+        "to tying",
+        "to tie",
+        "tied"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 40,
+      "type": "mcq",
+      "stem": "I wish I _____ the instructions more carefully before yesterday’s exam.",
+      "options": [
+        "read",
+        "have read",
+        "had read",
+        "would read"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 41,
+      "type": "mcq",
+      "stem": "I remember _____ the front door. I can still picture myself turning the key.",
+      "options": [
+        "to lock",
+        "locked",
+        "lock",
+        "locking"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 42,
+      "type": "mcq",
+      "stem": "The old theatre is expected _____ by the end of next year.",
+      "options": [
+        "being restored",
+        "to have restoring",
+        "having restored",
+        "to have been restored"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 0,
+      "order": 43,
+      "type": "mcq",
+      "stem": "Had I known about the delay, I _____ home later yesterday.",
+      "options": [
+        "would have left",
+        "will have left",
+        "would leave",
+        "had left"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 44,
+      "type": "mcq",
+      "stem": "Only after the meeting _____ how serious the problem was.",
+      "options": [
+        "we realised",
+        "did we realise",
+        "we had realised",
+        "we did realise"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 45,
+      "type": "mcq",
+      "stem": "This time tomorrow, we _____ over the Atlantic. Our flight lasts eight hours.",
+      "options": [
+        "had flown",
+        "will be flying",
+        "have flown",
+        "would have flown"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 46,
+      "type": "mcq",
+      "stem": "By next Friday, the team _____ all six interviews. The last one is on Thursday.",
+      "options": [
+        "would complete",
+        "will have completed",
+        "has completed",
+        "had completed"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 0,
+      "order": 47,
+      "type": "mcq",
+      "stem": "If I’d accepted the job in May, I _____ in Bristol now.",
+      "options": [
+        "would be living",
+        "will have lived",
+        "had lived",
+        "will be living"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 0,
+      "order": 48,
+      "type": "mcq",
+      "stem": "The documents are believed _____ during last year’s move.",
+      "options": [
+        "having lost",
+        "to be losing",
+        "to have been lost",
+        "to lose"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 0,
+      "order": 49,
+      "type": "mcq",
+      "stem": "You _____ any bread. I’d already bought some, so now we have two loaves.",
+      "options": [
+        "mustn’t buy",
+        "can’t have bought",
+        "ought to buy",
+        "needn’t have bought"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 0,
+      "type": "mcq",
+      "stem": "Fred is married to Susie. Susie is Fred’s _____.",
+      "options": [
+        "cousin",
+        "aunt",
+        "niece",
+        "wife"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 1,
+      "type": "mcq",
+      "stem": "This jacket usually costs £100. Today it’s only £15. It’s very _____.",
+      "options": [
+        "cheap",
+        "expensive",
+        "dark",
+        "heavy"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 2,
+      "type": "mcq",
+      "stem": "We need some new shoes. Let’s _____ shopping.",
+      "options": [
+        "take",
+        "go",
+        "make",
+        "have"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 3,
+      "type": "mcq",
+      "stem": "I need to collect my medicine. Is there a _____ nearby?",
+      "options": [
+        "bakery",
+        "pharmacy",
+        "station",
+        "library"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 4,
+      "type": "mcq",
+      "stem": "You look tired. Why don’t you _____ a rest?",
+      "options": [
+        "do",
+        "have",
+        "go",
+        "make"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 5,
+      "type": "mcq",
+      "stem": "I don’t go to _____ at the weekend. My office is closed.",
+      "options": [
+        "work",
+        "job",
+        "factory",
+        "office"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 6,
+      "type": "mcq",
+      "stem": "They hardly _____ study together. Perhaps once a year.",
+      "options": [
+        "usually",
+        "ever",
+        "always",
+        "often"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 7,
+      "type": "mcq",
+      "stem": "‘I’ll give you a lift to the station.’ What is the speaker offering to do?",
+      "options": [
+        "Buy a ticket",
+        "Drive you there",
+        "Meet you there",
+        "Lend you a car"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 8,
+      "type": "mcq",
+      "stem": "Can I _____ your pen? I’ll give it back after class.",
+      "options": [
+        "borrow",
+        "lend",
+        "bring",
+        "owe"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 9,
+      "type": "mcq",
+      "stem": "We need to _____ a decision before Friday.",
+      "options": [
+        "do",
+        "make",
+        "take up",
+        "set"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 10,
+      "type": "mcq",
+      "stem": "My sister _____ our grandmother. They have the same smile.",
+      "options": [
+        "takes up",
+        "takes after",
+        "takes over",
+        "takes off"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 11,
+      "type": "mcq",
+      "stem": "While clearing the loft, they _____ an old photograph by chance.",
+      "options": [
+        "came down with",
+        "came up with",
+        "came round",
+        "came across"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 12,
+      "type": "mcq",
+      "stem": "‘Which film shall we watch?’ ‘It’s up to you.’ What does the reply mean?",
+      "options": [
+        "You must hurry.",
+        "You decide.",
+        "You’re next.",
+        "You’re right."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 13,
+      "type": "mcq",
+      "stem": "I’m keen _____ cycling and good _____ fixing bikes.",
+      "options": [
+        "in / on",
+        "on / at",
+        "on / for",
+        "at / in"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 14,
+      "type": "mcq",
+      "stem": "I felt _____ when I forgot my lines. It was so _____.",
+      "options": [
+        "embarrassing / embarrassed",
+        "embarrassed / embarrassing",
+        "embarrassing / embarrassing",
+        "embarrassed / embarrassed"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 15,
+      "type": "mcq",
+      "stem": "The committee rejected the plan. Which verb means the opposite here?",
+      "options": [
+        "postponed",
+        "discussed",
+        "reviewed",
+        "approved"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 16,
+      "type": "mcq",
+      "stem": "It can take a while to _____ a serious illness.",
+      "options": [
+        "come up with",
+        "get over",
+        "get by",
+        "look after"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 17,
+      "type": "mcq",
+      "stem": "I often _____ the train if I leave home late.",
+      "options": [
+        "lose",
+        "drop",
+        "miss",
+        "fail"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 1,
+      "order": 18,
+      "type": "mcq",
+      "stem": "Could you _____ me to call Anna? I might forget.",
+      "options": [
+        "recognise",
+        "remember",
+        "remind",
+        "recall"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 1,
+      "order": 19,
+      "type": "mcq",
+      "stem": "The new rule will _____ everyone who parks here.",
+      "options": [
+        "affect",
+        "cause",
+        "result",
+        "effect"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 20,
+      "type": "mcq",
+      "stem": "The team is committed _____ protecting wildlife _____ pollution.",
+      "options": [
+        "to / from",
+        "at / against",
+        "with / to",
+        "on / of"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 21,
+      "type": "mcq",
+      "stem": "The project was _____ more challenging than we had anticipated.",
+      "options": [
+        "far",
+        "very",
+        "so",
+        "too"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 22,
+      "type": "mcq",
+      "stem": "The board decided to _____ its decision until it had more evidence.",
+      "options": [
+        "confer",
+        "defer",
+        "infer",
+        "refer"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 23,
+      "type": "mcq",
+      "stem": "Her explanation was clear and left no room for _____.",
+      "options": [
+        "ambiguity",
+        "ambiguous",
+        "disambiguate",
+        "ambiguously"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 24,
+      "type": "mcq",
+      "stem": "Given the limited sample, the findings should be treated with _____.",
+      "options": [
+        "precision",
+        "caution",
+        "certainty",
+        "confidence"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 25,
+      "type": "mcq",
+      "stem": "Please _____ an eye on my bag while I buy a ticket.",
+      "options": [
+        "set",
+        "make",
+        "hold",
+        "keep"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 26,
+      "type": "mcq",
+      "stem": "The match was _____ because the pitch was flooded.",
+      "options": [
+        "called off",
+        "turned down",
+        "taken off",
+        "put up"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 1,
+      "order": 27,
+      "type": "mcq",
+      "stem": "The report draws attention _____ a gap in the evidence.",
+      "options": [
+        "at",
+        "for",
+        "on",
+        "to"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 1,
+      "order": 28,
+      "type": "mcq",
+      "stem": "His account of the event was at odds _____ the video evidence.",
+      "options": [
+        "by",
+        "with",
+        "for",
+        "to"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 1,
+      "order": 29,
+      "type": "mcq",
+      "stem": "The argument rests on a _____ assumption that demand will never fall. The author never states it explicitly.",
+      "options": [
+        "frank",
+        "literal",
+        "vocal",
+        "tacit"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "moduleIndex": 2,
+      "order": 0,
+      "blockId": "r1",
+      "type": "mcq",
+      "passage": "A day at the film festival\n\nEvery May, people come to Cannes in France for a film festival. It lasts about two weeks. Visitors can see films from many countries. Some of the films are new and people can watch them for the first time here.\n\nBefore a film starts, actors often walk on a red carpet. Fans wait outside and photographers take pictures. A group of judges watches the films in the main competition. The judges give the best film a prize called the Palme d’Or.\n\nSome people also come to Cannes to talk about work. They meet other people and make plans for new films.",
+      "stem": "The festival takes place in France every year.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 2,
+      "order": 1,
+      "blockId": "r1",
+      "type": "mcq",
+      "passage": "A day at the film festival\n\nEvery May, people come to Cannes in France for a film festival. It lasts about two weeks. Visitors can see films from many countries. Some of the films are new and people can watch them for the first time here.\n\nBefore a film starts, actors often walk on a red carpet. Fans wait outside and photographers take pictures. A group of judges watches the films in the main competition. The judges give the best film a prize called the Palme d’Or.\n\nSome people also come to Cannes to talk about work. They meet other people and make plans for new films.",
+      "stem": "The festival lasts for more than a month.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 2,
+      "blockId": "r1",
+      "type": "mcq",
+      "passage": "A day at the film festival\n\nEvery May, people come to Cannes in France for a film festival. It lasts about two weeks. Visitors can see films from many countries. Some of the films are new and people can watch them for the first time here.\n\nBefore a film starts, actors often walk on a red carpet. Fans wait outside and photographers take pictures. A group of judges watches the films in the main competition. The judges give the best film a prize called the Palme d’Or.\n\nSome people also come to Cannes to talk about work. They meet other people and make plans for new films.",
+      "stem": "Photographers take pictures of stars on the red carpet.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 2,
+      "order": 3,
+      "blockId": "r1",
+      "type": "mcq",
+      "passage": "A day at the film festival\n\nEvery May, people come to Cannes in France for a film festival. It lasts about two weeks. Visitors can see films from many countries. Some of the films are new and people can watch them for the first time here.\n\nBefore a film starts, actors often walk on a red carpet. Fans wait outside and photographers take pictures. A group of judges watches the films in the main competition. The judges give the best film a prize called the Palme d’Or.\n\nSome people also come to Cannes to talk about work. They meet other people and make plans for new films.",
+      "stem": "Fans outside the cinema choose the winner of the Palme d’Or.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 4,
+      "blockId": "r1",
+      "type": "mcq",
+      "passage": "A day at the film festival\n\nEvery May, people come to Cannes in France for a film festival. It lasts about two weeks. Visitors can see films from many countries. Some of the films are new and people can watch them for the first time here.\n\nBefore a film starts, actors often walk on a red carpet. Fans wait outside and photographers take pictures. A group of judges watches the films in the main competition. The judges give the best film a prize called the Palme d’Or.\n\nSome people also come to Cannes to talk about work. They meet other people and make plans for new films.",
+      "stem": "Why do some people meet at the festival?",
+      "options": [
+        "To learn French",
+        "To plan future films",
+        "To buy cameras"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 5,
+      "blockId": "r2",
+      "type": "mcq",
+      "passage": "A garden above the library\n\nWhen the council offered neighbours the flat roof of a library for a community garden, most volunteers imagined taking home baskets of vegetables. A year later, the harvest was modest, yet membership had doubled. What kept people coming back?\n\nAt first, everyone looked after a separate box of plants. During a hot spell, several members went on holiday and their plants dried out. The group then drew up a watering rota. Members who could spare only ten minutes on a weekday took short turns, while others handled heavier jobs at weekends. The change meant that even people with irregular working hours could contribute.\n\nAs the garden became increasingly popular, the library began holding informal sessions there. A retired gardener showed children how to grow beans. In return, a teenager designed labels that visitors could read on their phones. For some members, this interaction was the first real conversation they had had with a neighbour in months.\n\nThe group now records the number of people who return each month as well as the weight of the produce. Both figures matter, says the organiser, but only one explains why the waiting list keeps growing.",
+      "stem": "What had volunteers originally hoped for?",
+      "options": [
+        "A new library",
+        "Plenty of produce",
+        "Regular lessons"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 6,
+      "blockId": "r2",
+      "type": "mcq",
+      "passage": "A garden above the library\n\nWhen the council offered neighbours the flat roof of a library for a community garden, most volunteers imagined taking home baskets of vegetables. A year later, the harvest was modest, yet membership had doubled. What kept people coming back?\n\nAt first, everyone looked after a separate box of plants. During a hot spell, several members went on holiday and their plants dried out. The group then drew up a watering rota. Members who could spare only ten minutes on a weekday took short turns, while others handled heavier jobs at weekends. The change meant that even people with irregular working hours could contribute.\n\nAs the garden became increasingly popular, the library began holding informal sessions there. A retired gardener showed children how to grow beans. In return, a teenager designed labels that visitors could read on their phones. For some members, this interaction was the first real conversation they had had with a neighbour in months.\n\nThe group now records the number of people who return each month as well as the weight of the produce. Both figures matter, says the organiser, but only one explains why the waiting list keeps growing.",
+      "stem": "What did the new system allow members to do?",
+      "options": [
+        "Work whenever they had time",
+        "Avoid watering in summer",
+        "Keep their own boxes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 2,
+      "order": 7,
+      "blockId": "r2",
+      "type": "mcq",
+      "passage": "A garden above the library\n\nWhen the council offered neighbours the flat roof of a library for a community garden, most volunteers imagined taking home baskets of vegetables. A year later, the harvest was modest, yet membership had doubled. What kept people coming back?\n\nAt first, everyone looked after a separate box of plants. During a hot spell, several members went on holiday and their plants dried out. The group then drew up a watering rota. Members who could spare only ten minutes on a weekday took short turns, while others handled heavier jobs at weekends. The change meant that even people with irregular working hours could contribute.\n\nAs the garden became increasingly popular, the library began holding informal sessions there. A retired gardener showed children how to grow beans. In return, a teenager designed labels that visitors could read on their phones. For some members, this interaction was the first real conversation they had had with a neighbour in months.\n\nThe group now records the number of people who return each month as well as the weight of the produce. Both figures matter, says the organiser, but only one explains why the waiting list keeps growing.",
+      "stem": "What does ‘this interaction’ refer to?",
+      "options": [
+        "Exchanging skills",
+        "Recording the harvest",
+        "Buying plants"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 2,
+      "order": 8,
+      "blockId": "r2",
+      "type": "mcq",
+      "passage": "A garden above the library\n\nWhen the council offered neighbours the flat roof of a library for a community garden, most volunteers imagined taking home baskets of vegetables. A year later, the harvest was modest, yet membership had doubled. What kept people coming back?\n\nAt first, everyone looked after a separate box of plants. During a hot spell, several members went on holiday and their plants dried out. The group then drew up a watering rota. Members who could spare only ten minutes on a weekday took short turns, while others handled heavier jobs at weekends. The change meant that even people with irregular working hours could contribute.\n\nAs the garden became increasingly popular, the library began holding informal sessions there. A retired gardener showed children how to grow beans. In return, a teenager designed labels that visitors could read on their phones. For some members, this interaction was the first real conversation they had had with a neighbour in months.\n\nThe group now records the number of people who return each month as well as the weight of the produce. Both figures matter, says the organiser, but only one explains why the waiting list keeps growing.",
+      "stem": "Which figure does the organiser link to the garden’s popularity?",
+      "options": [
+        "Kilos harvested",
+        "Returning members",
+        "Boxes planted"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 9,
+      "blockId": "r2",
+      "type": "mcq",
+      "passage": "A garden above the library\n\nWhen the council offered neighbours the flat roof of a library for a community garden, most volunteers imagined taking home baskets of vegetables. A year later, the harvest was modest, yet membership had doubled. What kept people coming back?\n\nAt first, everyone looked after a separate box of plants. During a hot spell, several members went on holiday and their plants dried out. The group then drew up a watering rota. Members who could spare only ten minutes on a weekday took short turns, while others handled heavier jobs at weekends. The change meant that even people with irregular working hours could contribute.\n\nAs the garden became increasingly popular, the library began holding informal sessions there. A retired gardener showed children how to grow beans. In return, a teenager designed labels that visitors could read on their phones. For some members, this interaction was the first real conversation they had had with a neighbour in months.\n\nThe group now records the number of people who return each month as well as the weight of the produce. Both figures matter, says the organiser, but only one explains why the waiting list keeps growing.",
+      "stem": "Which title best captures the writer’s main point?",
+      "options": [
+        "A library short of space",
+        "How to grow more beans",
+        "More than a harvest"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 2,
+      "order": 10,
+      "blockId": "r3",
+      "type": "mcq",
+      "passage": "What an empty seat can tell us\n\nWhen a theatre began releasing unsold seats for a pound on the afternoon of each performance, the results seemed unequivocal. Within a month, attendance had risen sharply. The theatre’s directors had set out to attract people who had never been to a play, and the photographs of packed rows were persuasive enough to secure another year of funding.\n\nA survey complicated that account. Many buyers were regulars who had quietly stopped booking in advance. Others were students who had previously relied on a different concession. Neither group was doing anything unreasonable. The difficulty lay in treating a change in the way tickets were bought as evidence of a change in who was buying them.\n\nThe survey itself had a blind spot. It was emailed to customers with online accounts, whereas anyone paying cash at the door could remain anonymous. An usher recognised few of the people queuing at the door on wet Wednesday afternoons. Her impression was hardly conclusive, but it made the survey’s omissions harder to dismiss.\n\nThe directors now propose setting aside a small number of seats for local groups to distribute, while retaining the afternoon offer. They will also ask a sample of visitors at the exit whether they have attended before. The experiment may yet vindicate the original policy. Its most useful result so far, however, has been to force the theatre to decide what it means by success.",
+      "stem": "What was the directors’ original aim?",
+      "options": [
+        "To increase advance sales",
+        "To attract new theatregoers",
+        "To reduce the cost of each show"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 11,
+      "blockId": "r3",
+      "type": "mcq",
+      "passage": "What an empty seat can tell us\n\nWhen a theatre began releasing unsold seats for a pound on the afternoon of each performance, the results seemed unequivocal. Within a month, attendance had risen sharply. The theatre’s directors had set out to attract people who had never been to a play, and the photographs of packed rows were persuasive enough to secure another year of funding.\n\nA survey complicated that account. Many buyers were regulars who had quietly stopped booking in advance. Others were students who had previously relied on a different concession. Neither group was doing anything unreasonable. The difficulty lay in treating a change in the way tickets were bought as evidence of a change in who was buying them.\n\nThe survey itself had a blind spot. It was emailed to customers with online accounts, whereas anyone paying cash at the door could remain anonymous. An usher recognised few of the people queuing at the door on wet Wednesday afternoons. Her impression was hardly conclusive, but it made the survey’s omissions harder to dismiss.\n\nThe directors now propose setting aside a small number of seats for local groups to distribute, while retaining the afternoon offer. They will also ask a sample of visitors at the exit whether they have attended before. The experiment may yet vindicate the original policy. Its most useful result so far, however, has been to force the theatre to decide what it means by success.",
+      "stem": "What does ‘that account’ refer to?",
+      "options": [
+        "A customer’s online profile",
+        "The calculation of lost revenue",
+        "The initial reading of the results"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 2,
+      "order": 12,
+      "blockId": "r3",
+      "type": "mcq",
+      "passage": "What an empty seat can tell us\n\nWhen a theatre began releasing unsold seats for a pound on the afternoon of each performance, the results seemed unequivocal. Within a month, attendance had risen sharply. The theatre’s directors had set out to attract people who had never been to a play, and the photographs of packed rows were persuasive enough to secure another year of funding.\n\nA survey complicated that account. Many buyers were regulars who had quietly stopped booking in advance. Others were students who had previously relied on a different concession. Neither group was doing anything unreasonable. The difficulty lay in treating a change in the way tickets were bought as evidence of a change in who was buying them.\n\nThe survey itself had a blind spot. It was emailed to customers with online accounts, whereas anyone paying cash at the door could remain anonymous. An usher recognised few of the people queuing at the door on wet Wednesday afternoons. Her impression was hardly conclusive, but it made the survey’s omissions harder to dismiss.\n\nThe directors now propose setting aside a small number of seats for local groups to distribute, while retaining the afternoon offer. They will also ask a sample of visitors at the exit whether they have attended before. The experiment may yet vindicate the original policy. Its most useful result so far, however, has been to force the theatre to decide what it means by success.",
+      "stem": "Why does the writer mention regular customers?",
+      "options": [
+        "To suggest a rival explanation for sales",
+        "To criticise their use of cheap seats",
+        "To justify ending all concessions"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 2,
+      "order": 13,
+      "blockId": "r3",
+      "type": "mcq",
+      "passage": "What an empty seat can tell us\n\nWhen a theatre began releasing unsold seats for a pound on the afternoon of each performance, the results seemed unequivocal. Within a month, attendance had risen sharply. The theatre’s directors had set out to attract people who had never been to a play, and the photographs of packed rows were persuasive enough to secure another year of funding.\n\nA survey complicated that account. Many buyers were regulars who had quietly stopped booking in advance. Others were students who had previously relied on a different concession. Neither group was doing anything unreasonable. The difficulty lay in treating a change in the way tickets were bought as evidence of a change in who was buying them.\n\nThe survey itself had a blind spot. It was emailed to customers with online accounts, whereas anyone paying cash at the door could remain anonymous. An usher recognised few of the people queuing at the door on wet Wednesday afternoons. Her impression was hardly conclusive, but it made the survey’s omissions harder to dismiss.\n\nThe directors now propose setting aside a small number of seats for local groups to distribute, while retaining the afternoon offer. They will also ask a sample of visitors at the exit whether they have attended before. The experiment may yet vindicate the original policy. Its most useful result so far, however, has been to force the theatre to decide what it means by success.",
+      "stem": "What gives the usher’s observation particular relevance?",
+      "options": [
+        "She counted every new visitor.",
+        "She saw people the survey may have missed.",
+        "She could verify online booking records."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 2,
+      "order": 14,
+      "blockId": "r3",
+      "type": "mcq",
+      "passage": "What an empty seat can tell us\n\nWhen a theatre began releasing unsold seats for a pound on the afternoon of each performance, the results seemed unequivocal. Within a month, attendance had risen sharply. The theatre’s directors had set out to attract people who had never been to a play, and the photographs of packed rows were persuasive enough to secure another year of funding.\n\nA survey complicated that account. Many buyers were regulars who had quietly stopped booking in advance. Others were students who had previously relied on a different concession. Neither group was doing anything unreasonable. The difficulty lay in treating a change in the way tickets were bought as evidence of a change in who was buying them.\n\nThe survey itself had a blind spot. It was emailed to customers with online accounts, whereas anyone paying cash at the door could remain anonymous. An usher recognised few of the people queuing at the door on wet Wednesday afternoons. Her impression was hardly conclusive, but it made the survey’s omissions harder to dismiss.\n\nThe directors now propose setting aside a small number of seats for local groups to distribute, while retaining the afternoon offer. They will also ask a sample of visitors at the exit whether they have attended before. The experiment may yet vindicate the original policy. Its most useful result so far, however, has been to force the theatre to decide what it means by success.",
+      "stem": "Which judgement best reflects the writer’s view?",
+      "options": [
+        "The policy has clearly failed.",
+        "Full houses prove the scheme worked.",
+        "The outcome depends on better evidence."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 0,
+      "blockId": "part1",
+      "type": "mcq",
+      "audioUrl": "media/listening-part1.mp3",
+      "passage": "Part 1: A Saturday outing",
+      "stem": "Where is the group going?",
+      "options": [
+        "A theatre",
+        "A museum",
+        "A park"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 3,
+      "order": 1,
+      "blockId": "part1",
+      "type": "mcq",
+      "audioUrl": "media/listening-part1.mp3",
+      "passage": "Part 1: A Saturday outing",
+      "stem": "What time should the group meet?",
+      "options": [
+        "9.00",
+        "9.30",
+        "9.15"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 2,
+      "blockId": "part1",
+      "type": "mcq",
+      "audioUrl": "media/listening-part1.mp3",
+      "passage": "Part 1: A Saturday outing",
+      "stem": "Where will Lucy wait?",
+      "options": [
+        "At the school gate",
+        "At the bus stop",
+        "At the station"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 3,
+      "order": 3,
+      "blockId": "part1",
+      "type": "mcq",
+      "audioUrl": "media/listening-part1.mp3",
+      "passage": "Part 1: A Saturday outing",
+      "stem": "How much will each pupil pay for transport?",
+      "options": [
+        "£3",
+        "£4",
+        "£9"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 3,
+      "order": 4,
+      "blockId": "part1",
+      "type": "mcq",
+      "audioUrl": "media/listening-part1.mp3",
+      "passage": "Part 1: A Saturday outing",
+      "stem": "What must pupils bring?",
+      "options": [
+        "A notebook",
+        "A worksheet",
+        "A packed lunch"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 5,
+      "blockId": "part2",
+      "type": "mcq",
+      "audioUrl": "media/listening-part2.mp3",
+      "passage": "Part 2: A change of plan",
+      "stem": "Why has the venue changed?",
+      "options": [
+        "Bad weather is likely",
+        "The market is closed",
+        "The tutor is ill"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 3,
+      "order": 6,
+      "blockId": "part2",
+      "type": "mcq",
+      "audioUrl": "media/listening-part2.mp3",
+      "passage": "Part 2: A change of plan",
+      "stem": "Where will the class take place?",
+      "options": [
+        "In the square",
+        "In a bookshop café",
+        "In a studio"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 7,
+      "blockId": "part2",
+      "type": "mcq",
+      "audioUrl": "media/listening-part2.mp3",
+      "passage": "Part 2: A change of plan",
+      "stem": "What has changed about the timing?",
+      "options": [
+        "It starts later",
+        "It finishes earlier",
+        "It lasts longer"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 3,
+      "order": 8,
+      "blockId": "part2",
+      "type": "mcq",
+      "audioUrl": "media/listening-part2.mp3",
+      "passage": "Part 2: A change of plan",
+      "stem": "What should the two photographs show?",
+      "options": [
+        "Different towns",
+        "Two people",
+        "The same place"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 9,
+      "blockId": "part2",
+      "type": "mcq",
+      "audioUrl": "media/listening-part2.mp3",
+      "passage": "Part 2: A change of plan",
+      "stem": "When should files for printing arrive?",
+      "options": [
+        "By Tuesday lunchtime",
+        "On Wednesday evening",
+        "By Monday morning"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 3,
+      "order": 10,
+      "blockId": "part3",
+      "type": "mcq",
+      "audioUrl": "media/listening-part3.mp3",
+      "passage": "Part 3: Learning on my own",
+      "stem": "What held the speaker back at first?",
+      "options": [
+        "Poor attendance",
+        "Too much choice",
+        "A lack of textbooks"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 3,
+      "order": 11,
+      "blockId": "part3",
+      "type": "mcq",
+      "audioUrl": "media/listening-part3.mp3",
+      "passage": "Part 3: Learning on my own",
+      "stem": "Which concern turned out to be unfounded?",
+      "options": [
+        "Losing motivation",
+        "Sounding unnatural",
+        "Getting useful feedback"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 3,
+      "order": 12,
+      "blockId": "part3",
+      "type": "mcq",
+      "audioUrl": "media/listening-part3.mp3",
+      "passage": "Part 3: Learning on my own",
+      "stem": "What proved difficult?",
+      "options": [
+        "Studying regularly",
+        "Recording messages",
+        "Judging natural usage"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "moduleIndex": 3,
+      "order": 13,
+      "blockId": "part3",
+      "type": "mcq",
+      "audioUrl": "media/listening-part3.mp3",
+      "passage": "Part 3: Learning on my own",
+      "stem": "What was distinctive about the friend’s help?",
+      "options": [
+        "She set written tests.",
+        "She modelled alternatives.",
+        "She explained each error."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "moduleIndex": 3,
+      "order": 14,
+      "blockId": "part3",
+      "type": "mcq",
+      "audioUrl": "media/listening-part3.mp3",
+      "passage": "Part 3: Learning on my own",
+      "stem": "What does the speaker imply about the textbook?",
+      "options": [
+        "It still gives structure.",
+        "It replaced conversations.",
+        "It was too advanced."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "moduleIndex": 4,
+      "order": 0,
+      "type": "writing",
+      "writingTaskType": "general",
+      "imageUrl": "media/writing-pictures.jpg",
+      "stem": "Tapşırıqlardan BİRİNİ seçin. Səviyyəniz imkan verirsə, esseni (Task B) yazın: qısa təsvir (Task A) yazı səviyyənizi ən çox A2 kimi göstərə bilər.",
+      "passage": "Choose ONE task and write your answer in English.\n\nTask A — Picture description (50–70 words)\nChoose one of the two pictures (1: a family picnic in a park, 2: a girl reading in a living room with her pets) and describe it. Write about the place, the people, the objects and what is happening.\n\nTask B — Essay (150–190 words)\nSome people believe that studying independently is more effective than learning with a teacher. Do you agree or disagree? Discuss the advantages and disadvantages of self-study. Give your opinion and support it with relevant examples.\n\nStart your answer with \"Task A\" or \"Task B\".",
+      "minWords": 50,
+      "maxWords": 190,
+      "rubric": "This is a placement test answer. The candidate chose EITHER Task A (a 50–70 word description of a picture you cannot see: judge only the language, never the picture's content) OR Task B (a 150–190 word opinion essay on self-study). Identify which task was attempted from the answer itself. For Task A, judge whether the language describes a place, people, objects and actions in simple connected sentences; a strong Task A answer still shows only basic writing range. For Task B, look for advantages AND drawbacks, a clear opinion and supporting examples. Judge length against the chosen task (Task A ~50–70 words; Task B ~150–190 words), not against the other task."
+    }
+  ]
+}

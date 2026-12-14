@@ -11,6 +11,7 @@ import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from "@/lib/shared/brand";
 
 const BASE_LINKS = [
   { href: "/exams",   label: "Sınaqlar" },
+  { href: "/level-test", label: "Səviyyə testi" },
   { href: "/about",   label: "Haqqımızda" },
   { href: "/contact", label: "Əlaqə" },
 ];
@@ -41,7 +42,7 @@ function LogoMark({ className }: { className?: string }) {
  * reading it here would show the link in production to a blog of drafts.
  */
 export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
-  const navLinks = showBlog ? [BASE_LINKS[0], BLOG_LINK, ...BASE_LINKS.slice(1)] : BASE_LINKS;
+  const navLinks = showBlog ? [...BASE_LINKS.slice(0, 2), BLOG_LINK, ...BASE_LINKS.slice(2)] : BASE_LINKS;
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const pathname = usePathname();
@@ -56,7 +57,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileOpen(false); };
-    const wide = window.matchMedia("(min-width: 48rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onWide = () => { if (wide.matches) setMobileOpen(false); };
     window.addEventListener("keydown", onKey);
     wide.addEventListener("change", onWide);
@@ -86,7 +87,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
         {/* ── Links (desktop). `nav-link` (globals.css) animates the underline.
             `role="list"` restores the semantics Safari drops from a list whose
             style preflight has stripped. */}
-        <ul role="list" className="hidden items-center gap-7 md:flex">
+        <ul role="list" className="hidden items-center gap-7 lg:flex">
           {navLinks.map(({ href, label }) => {
             const active = isActive(href);
             return (
@@ -108,7 +109,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
           {/* Signed-out buttons are the default, so the prerendered page and
               first paint carry them (as the home hero's do); a signed-in
               visitor gets the dashboard link once Clerk resolves. */}
-          <div className="hidden items-center justify-end gap-2 md:flex">
+          <div className="hidden items-center justify-end gap-2 lg:flex">
             {!isLoaded || !isSignedIn ? (
               <>
                 <SignInButton mode="modal">
@@ -143,7 +144,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
           </div>
 
           <button
-            className="-mr-2.5 flex size-11 items-center justify-center text-ink md:hidden"
+            className="-mr-2.5 flex size-11 items-center justify-center text-ink lg:hidden"
             onClick={() => setMobileOpen(o => !o)}
             aria-label={mobileOpen ? "Menyu bağla" : "Menyu aç"}
             aria-expanded={mobileOpen}
@@ -158,7 +159,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
       {mobileOpen && (
           <div
             id="mobile-menu"
-            className="enter fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-bg [--rise:-8px] [animation-duration:200ms] md:hidden"
+            className="enter fixed inset-x-0 top-16 bottom-0 flex flex-col overflow-y-auto bg-bg [--rise:-8px] [animation-duration:200ms] lg:hidden"
           >
             <ul role="list" className="shell pt-6">
               {navLinks.map(({ href, label }) => {

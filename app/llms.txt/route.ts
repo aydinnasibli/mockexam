@@ -2,6 +2,7 @@ import { getActiveExamsForPrerender } from '@/lib/db/exams';
 import { BASE_URL } from '@/lib/shared/seo';
 import { CONTENT_TYPES, EXAM_CONTENT, examPath, typePath } from '@/lib/domain/exam-content';
 import { visiblePosts } from '@/lib/domain/blog-posts';
+import { LEVEL_TESTS, levelTestPath } from '@/lib/domain/placement';
 
 /**
  * /llms.txt — a plain-text map of the site for language models.
@@ -72,6 +73,8 @@ ${postLines ? `## Bələdçilər\n\n${postLines}\n\n` : ''}## Sayt haqqında
 
 - [Ana səhifə](${BASE_URL}/): platformanın icmalı, metod və nümunə sual.
 - [Bütün sınaqlar](${BASE_URL}/exams): tam kataloq.
+- [Səviyyə testləri](${BASE_URL}/level-test): dil səviyyəsini tapmaq üçün pulsuz test; nəticə hər bacarıq üzrə təxmini səviyyədir (Pre-A1–B2), rəsmi sertifikat deyil.
+${LEVEL_TESTS.map((t) => `- [${t.language} səviyyə testi](${BASE_URL}${levelTestPath(t)})`).join('\n')}
 - [Haqqımızda](${BASE_URL}/about): nə etdiyimiz və nə etmədiyimiz.
 - [Əlaqə](${BASE_URL}/contact): info@testcentre.az, 24 saat ərzində insan cavabı.
 

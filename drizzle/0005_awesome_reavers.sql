@@ -1,0 +1,4 @@
+ALTER TABLE "exams" DROP CONSTRAINT "exams_type_check";--> statement-breakpoint
+ALTER TABLE "user_settings" DROP CONSTRAINT "user_settings_target_exam_type_check";--> statement-breakpoint
+ALTER TABLE "exams" ADD CONSTRAINT "exams_type_check" CHECK ("exams"."type" IN ('sat', 'ielts', 'toefl', 'dim', 'masters', 'driving', 'gre', 'general_english', 'placement_english'));--> statement-breakpoint
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_target_exam_type_check" CHECK ("user_settings"."target_exam_type" IS NULL OR "user_settings"."target_exam_type" IN ('sat', 'ielts', 'toefl', 'dim', 'masters', 'driving', 'gre', 'general_english', 'placement_english'));

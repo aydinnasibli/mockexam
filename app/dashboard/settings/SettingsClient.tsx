@@ -7,7 +7,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { saveUserSettings, setResultEmails } from '@/lib/actions/settings';
-import { EXAM_TYPES } from '@/lib/domain/exam-types';
+import { EXAM_TYPES, isPlacementExamType } from '@/lib/domain/exam-types';
 import { formatAzDate, todayIsoUtc } from '@/lib/shared/az-date';
 import { BTN_PRIMARY_SM, BTN_SECONDARY_SM, LABEL } from '@/components/ui/type-styles';
 import { DashBody, DashHeader, Panel } from '../ui';
@@ -15,7 +15,9 @@ import { DashBody, DashHeader, Panel } from '../ui';
 const FIELD =
   'block h-12 w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
 
-const examTypeOptions = EXAM_TYPES;
+// A placement test is something you take to find your level, not an exam you
+// prepare for, so it is never offered as a target.
+const examTypeOptions = EXAM_TYPES.filter((t) => !isPlacementExamType(t.value));
 
 /** A full-width row that opens something (Clerk's profile dialog). */
 function RowLink({ label, onClick }: { label: string; onClick: () => void }) {

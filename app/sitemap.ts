@@ -3,6 +3,7 @@ import { getActiveExamsForPrerender, type PublicExam } from '@/lib/db/exams';
 import { absoluteUrl } from '@/lib/shared/seo';
 import { CONTENT_TYPES, examPath, typePath } from '@/lib/domain/exam-content';
 import { visiblePosts } from '@/lib/domain/blog-posts';
+import { LEVEL_TESTS, levelTestPath } from '@/lib/domain/placement';
 
 /**
  * sitemap.ts is a Route Handler, and Next caches it indefinitely unless it uses
@@ -113,6 +114,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/exams', catalogUpdated),
     ...hubUrls,
     ...examUrls,
+    // Level tests: the pages exist (and explain the test) whether or not the
+    // paper is published yet, so they carry no date claim.
+    entry('/level-test'),
+    ...LEVEL_TESTS.map((t) => entry(levelTestPath(t))),
     ...blogUrls,
     entry('/about'),
     entry('/contact'),

@@ -4,7 +4,7 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { and, desc, eq, notInArray } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import { exams, type Exam, type ExamModule } from '@/lib/db/schema';
-import { HIDDEN_EXAM_TYPES, type ExamVariant } from '@/lib/domain/exam-types';
+import { HIDDEN_EXAM_TYPES, isPlacementExamType, type ExamType, type ExamVariant } from '@/lib/domain/exam-types';
 
 /** Shape exposed to all public-facing pages — no database internals. */
 export interface PublicExam {
@@ -134,10 +134,28 @@ export const getActiveExams = cache(async function getActiveExams(): Promise<Pub
  * wrong. See `buildCatalog` below for why it must not read the catalog itself.
  */
 export async function getActiveExamsForPrerender(): Promise<PublicExam[]> {
-  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) return getActiveExams();
+  // The practice catalog only: placement tests are public but live at
+  // /level-test, never in the register, the home programmes or the sitemap's
+  // paper list. (`getActiveExams` keeps them, for the dashboard's history.)
+  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) return notPlacement(await getActiveExams());
   buildCatalog ??= readBuildCatalog();
   return buildCatalog;
 }
+
+function notPlacement(list: PublicExam[]): PublicExam[] {
+  return list.filter((e) => !isPlacementExamType(e.type));
+}
+
+/** The active placement test of a type, or null. Not cached across requests. */
+export const getPlacementExam = cache(async function getPlacementExam(type: ExamType): Promise<PublicExam | null> {
+  const [e] = await db
+    .select()
+    .from(exams)
+    .where(and(eq(exams.type, type), eq(exams.isActive, true)))
+    .orderBy(desc(exams.createdAt))
+    .limit(1);
+  return e ? toPublicExam(e) : null;
+});
 
 /**
  * The catalog as one BUILD process sees it: read once, shared by every page
@@ -174,7 +192,9 @@ export async function getActiveExamsForPrerender(): Promise<PublicExam[]> {
 let buildCatalog: Promise<PublicExam[]> | undefined;
 
 function readBuildCatalog(): Promise<PublicExam[]> {
-  return getActiveExams().catch((err: unknown) => {
+  // Filtered once, inside the cached promise: every page of a build shares
+  // one snapshot of the catalog, the same array.
+  return getActiveExams().then(notPlacement).catch((err: unknown) => {
     /*
      * `console.error`, NOT `captureException`.
      *

@@ -3,6 +3,7 @@
 
 import { isExamType, isPublicExamType, type ExamType } from './exam-types';
 import type { Entity } from '../shared/seo';
+import { levelTestForType, levelTestPath } from './placement';
 
 /**
  * The editorial record behind one exam type's hub page.
@@ -444,5 +445,9 @@ export interface ExamRef {
  * `/exams/sat/ielts` and shadows nothing.
  */
 export function examPath(exam: ExamRef): string {
+  // A placement test's page is its language's level-test page, not a catalog
+  // paper: there is one per language and it is never listed under /exams.
+  const levelTest = levelTestForType(exam.type);
+  if (levelTest) return levelTestPath(levelTest);
   return `${typePath(exam.type)}/${exam.id}`;
 }

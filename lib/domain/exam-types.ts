@@ -29,6 +29,13 @@ export const EXAM_TYPES = [
   { value: 'driving',          label: 'Sürücülük vəsiqəsi' },
   { value: 'gre',              label: 'GRE' },
   { value: 'general_english',  label: 'General English (CEFR)' },
+  /*
+   * Placement ("find my level") tests: one per language. Not practice papers,
+   * so they live outside the catalog at /level-test/<language> (see
+   * `PLACEMENT_EXAM_TYPES` and lib/domain/placement.ts), but they are ordinary
+   * exams to the engine: same session, grading and results.
+   */
+  { value: 'placement_english', label: 'Səviyyə testi — İngilis dili' },
 ] as const;
 
 export type ExamType = typeof EXAM_TYPES[number]['value'];
@@ -57,6 +64,17 @@ export function isExamType(value: unknown): value is ExamType {
  * `exam-content.ts` is kept.
  */
 export const HIDDEN_EXAM_TYPES: readonly ExamType[] = ['dim', 'masters', 'driving', 'gre'];
+
+/**
+ * Placement test types. Public (anyone signed in can sit one) but never listed
+ * in the practice catalog, the home page programmes or the type hubs: they
+ * have their own section at /level-test.
+ */
+export const PLACEMENT_EXAM_TYPES: readonly ExamType[] = ['placement_english'];
+
+export function isPlacementExamType(type: string): boolean {
+  return (PLACEMENT_EXAM_TYPES as readonly string[]).includes(type);
+}
 
 /** True when the public site offers this type. */
 export function isPublicExamType(type: string): boolean {

@@ -6,6 +6,7 @@ import { getResultDetail } from '@/lib/db/results';
 import { getExamByIdAdmin } from '@/lib/db/exams';
 import { getExamQuestionsForReview } from '@/lib/actions/questions';
 import ReviewClient from './ReviewClient';
+import { estimatePlacement, levelTestForType } from '@/lib/domain/placement';
 
 /**
  * Server Actions on this page grade essays with OpenAI (and, on submit, in the
@@ -57,5 +58,27 @@ export default async function ReviewPage({ params }: Props) {
 
   if (!exam || !result) notFound();
 
-  return <ReviewClient exam={exam} questions={questions} result={result} />;
+  /*
+   * A placement attempt also gets its estimated level. Worked out here, from
+   * the stored answers and each question's position, rather than stored: the
+   * rule lives in one pure function, and changing it re-reads every past
+   * attempt consistently.
+   */
+  const levelTest = levelTestForType(exam.type);
+  const orderOf = new Map(questions.map((q) => [q.id, q.order]));
+  const placement = levelTest
+    ? estimatePlacement(levelTest, result.answers.flatMap((a) => {
+        const order = orderOf.get(a.questionId);
+        return order === undefined ? [] : [{
+          moduleIndex: a.moduleIndex,
+          order,
+          isCorrect: a.isCorrect,
+          writingScore: a.writingScore,
+          writingWordCount: a.writingWordCount,
+          writingPending: a.writingPending,
+        }];
+      }))
+    : undefined;
+
+  return <ReviewClient exam={exam} questions={questions} result={result} placement={placement} />;
 }

@@ -38,6 +38,7 @@ const COLUMNS: Array<{ id: string; title: string; links: FooterLink[] }> = [
     title: "Platforma",
     links: [
       { label: "Sınaqlar", href: "/exams" },
+      { label: "Səviyyə testi", href: "/level-test" },
       /*
        * Account pages, for a signed-in visitor only. To anyone else both links
        * are a detour through Clerk's sign-in, and to a crawler two links on

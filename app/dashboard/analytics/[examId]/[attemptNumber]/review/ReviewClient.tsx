@@ -21,11 +21,15 @@ import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
 import { DASH_H1 } from '../../../../ui';
 import type { QuestionData } from '@/lib/actions/questions';
 import type { ResultDetail } from '@/lib/db/results';
+import type { PlacementEstimate } from '@/lib/domain/placement';
+import PlacementResultCard from '@/components/placement/PlacementResultCard';
 
 interface Props {
   exam: PublicExam;
   questions: QuestionData[];
   result: ResultDetail;
+  /** Set for placement tests: the estimated level, shown above the answers. */
+  placement?: PlacementEstimate;
 }
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -37,7 +41,7 @@ function formatTime(secs: number) {
 }
 
 
-export default function ReviewClient({ exam, questions, result }: Props) {
+export default function ReviewClient({ exam, questions, result, placement }: Props) {
   const router = useRouter();
   const [activeModule, setActiveModule] = useState(0);
   const [expandedPassages, setExpandedPassages] = useState<Set<string>>(new Set());
@@ -215,6 +219,8 @@ export default function ReviewClient({ exam, questions, result }: Props) {
 
       <div className="flex-1 bg-surface-2 py-8 lg:py-10">
       <div className="shell"><div className="max-w-4xl">
+
+        {placement && <PlacementResultCard estimate={placement} />}
 
         {/* Writing still being graded (auto — no manual action for the student) */}
         {hasPendingWriting && (
