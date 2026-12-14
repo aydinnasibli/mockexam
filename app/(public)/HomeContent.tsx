@@ -49,8 +49,6 @@ const SAMPLE_SKILL_LEVELS: PlacementLevel[] = ['B1', 'B1+', 'B1', 'A2', 'B1'];
  * the task's rubric with feedback, per-question explanations).
  */
 export default function HomeContent({ programs, upcoming, levelTest }: Props) {
-  const liveLabels = programs.map((p) => p.label);
-
   return (
     <>
       {/* ── HERO ── */}
@@ -61,8 +59,9 @@ export default function HomeContent({ programs, upcoming, levelTest }: Props) {
               Azərbaycanın onlayn sınaq imtahanı platforması
             </h1>
             <p className="m-0 max-w-[60ch] text-pretty text-lg leading-[1.55] text-ink-soft">
-              {liveLabels.length > 0 && <>{liveLabels.join(', ')} və digər imtahanlara real formatda, real vaxt limiti ilə hazırlaşın{levelTest ? ', səviyyənizi bilmirsinizsə səviyyə testindən başlayın' : ''}. </>}
-              Bütün sınaqlar pulsuzdur, qeydiyyat üçün kart məlumatı tələb olunmur.
+              Sınaqları real imtahan formatında və vaxt limiti ilə işləyin, nəticənizi dərhal görün.
+              {levelTest && <> Səviyyənizi bilmirsinizsə, səviyyə testindən başlayın.</>}
+              {' '}Bütün sınaqlar tam pulsuzdur.
             </p>
             <HeroActions />
           </FadeUp>
