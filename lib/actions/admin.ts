@@ -56,7 +56,9 @@ function parseBaseFields(formData: FormData) {
     variant:     (formData.get('variant') as string) || 'academic',
     description: (formData.get('description') as string)?.trim(),
     tag:         (formData.get('tag') as string)?.trim(),
-    price:       parseFloat(formData.get('price') as string),
+    // No price field while payments are off (the form omits it): every paper
+    // is free, so a missing price is 0, not an error.
+    price:       formData.get('price') == null || formData.get('price') === '' ? 0 : parseFloat(formData.get('price') as string),
     features:    (formData.getAll('features') as string[]).filter(f => f.trim()).slice(0, 20),
     isActive:    formData.get('isActive') === 'true',
     modulesJson: formData.get('modulesJson') as string,

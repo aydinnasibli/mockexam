@@ -6,6 +6,8 @@ import { purchases as purchasesTable, users } from '@/lib/db/schema';
 import AdminPageHeader from '../PageHeader';
 import PurchaserLabel from '../PurchaserLabel';
 import { requireAdminPage } from '@/lib/infra/admin';
+import { redirect } from 'next/navigation';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 
 export const metadata = { title: 'Satışlar — Admin' };
 
@@ -17,6 +19,9 @@ interface Props {
 
 export default async function AdminPurchasesPage({ searchParams }: Props) {
   await requireAdminPage();
+  // Parked with checkout. The records stay in the database (kept 5 years, per
+  // the privacy policy); the admin just has no sales to look at.
+  if (!PAYMENTS_ENABLED) redirect('/admin');
   const { page: pageStr = '1' } = await searchParams;
   // `Math.max(1, NaN)` is NaN, which reached the query as an invalid OFFSET
   // and crashed the page on `?page=abc`.

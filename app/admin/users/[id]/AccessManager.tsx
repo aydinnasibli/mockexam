@@ -10,8 +10,8 @@ import Button from '@/components/ui/Button';
 interface GrantableExam {
   examId: string;
   title: string;
-  price: number;
-  isActive: boolean;
+  /** Why the paper is closed to everyone else: shown beside its title. */
+  reason: string;
 }
 
 export function GrantAccessForm({ userId, exams }: { userId: string; exams: GrantableExam[] }) {
@@ -22,7 +22,7 @@ export function GrantAccessForm({ userId, exams }: { userId: string; exams: Gran
   if (exams.length === 0) {
     return (
       <p className="m-0 text-sm text-ink-soft">
-        Bu istifadəçinin bütün imtahanlara girişi var.
+        Bağlı imtahan yoxdur: bütün imtahanlar hamı üçün açıqdır.
       </p>
     );
   }
@@ -34,7 +34,7 @@ export function GrantAccessForm({ userId, exams }: { userId: string; exams: Gran
       if ('error' in result) {
         toast.error(result.error);
       } else {
-        toast.success('Giriş verildi — istifadəçi imtahana ödənişsiz başlaya bilər.');
+        toast.success('Giriş verildi: istifadəçi bu imtahana başlaya bilər.');
         setSelected('');
         router.refresh();
       }
@@ -53,7 +53,7 @@ export function GrantAccessForm({ userId, exams }: { userId: string; exams: Gran
         <option value="">İmtahan seçin...</option>
         {exams.map((e) => (
           <option key={e.examId} value={e.examId}>
-            {e.title} — {e.price} AZN{e.isActive ? '' : ' (deaktiv)'}
+            {e.title} ({e.reason})
           </option>
         ))}
       </select>
@@ -62,7 +62,7 @@ export function GrantAccessForm({ userId, exams }: { userId: string; exams: Gran
         disabled={!selected || pending}
       >
         {pending && <Loader2 size={15} className="animate-spin" />}
-        Ödənişsiz giriş ver
+        Giriş ver
       </Button>
     </div>
   );

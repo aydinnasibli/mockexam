@@ -6,7 +6,7 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { and, asc, avg, count, desc, eq, gt, sum } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import { exams as examsTable, examSessions, examResults, purchases as purchasesTable } from '@/lib/db/schema';
-import { ADMIN_GRANT_PREFIX } from '@/lib/domain/exam-types';
+import { ADMIN_GRANT_PREFIX, isPublicExamType } from '@/lib/domain/exam-types';
 import { GrantAccessForm, RevokeAccessButton } from './AccessManager';
 import { requireAdminPage } from '@/lib/infra/admin';
 import Tag, { scoreTone } from '@/components/ui/Tag';
@@ -93,7 +93,7 @@ export default async function AdminUserDetailPage({ params }: Props) {
     db.select({
         examId: examsTable.id,
         title: examsTable.title,
-        price: examsTable.price,
+        type: examsTable.type,
         isActive: examsTable.isActive,
       })
       .from(examsTable)
@@ -125,9 +125,17 @@ export default async function AdminUserDetailPage({ params }: Props) {
   const ownedExamIds = new Set(
     purchases.filter((p) => p.status === 'COMPLETED').map((p) => p.examId),
   );
+  /*
+   * Only CLOSED papers can be granted. Every active paper of an offered type is
+   * already open to every signed-in user for free, so a grant on one changes
+   * nothing; the grant is what lets one person into a deactivated paper or one
+   * of a paused programme (`HIDDEN_EXAM_TYPES`).
+   */
   const grantableExams = allExams
     .filter((e) => !ownedExamIds.has(e.examId))
-    .map((e) => ({ examId: e.examId, title: e.title, price: Number(e.price), isActive: e.isActive }));
+    .filter((e) => !e.isActive || !isPublicExamType(e.type))
+    .map((e) => ({ examId: e.examId, title: e.title, reason: !e.isActive ? 'deaktiv' : 'dayandırılmış proqram' }));
+  const lastAttempt = results[0]?.completedAt ?? null;
 
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Ad yoxdur';
   const email = user.emailAddresses[0]?.emailAddress ?? '—';
@@ -138,8 +146,8 @@ export default async function AdminUserDetailPage({ params }: Props) {
   const totalTimeSeconds = totals.totalSeconds;
 
   const stats = [
-    { label: 'İmtahan girişi', value: String(ownedExamIds.size) },
     { label: 'Cəhdlər',        value: String(totals.count) },
+    { label: 'Son cəhd',       value: lastAttempt ? new Date(lastAttempt).toLocaleDateString('az-AZ') : '—' },
     { label: 'Orta bal',       value: avgScore !== null ? `${avgScore}%` : '—' },
     { label: 'Ümumi vaxt',     value: totalTimeSeconds > 0 ? formatDuration(totalTimeSeconds) : '—' },
   ];
@@ -233,11 +241,12 @@ export default async function AdminUserDetailPage({ params }: Props) {
       {/* ── Grant access ── */}
       <div className="rounded-panel border border-rule bg-surface mb-6">
         <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
-          <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Ödənişsiz giriş ver</h2>
+          <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Bağlı imtahana giriş ver</h2>
         </div>
         <div className="p-5">
           <p className="m-0 mb-4 text-sm text-ink-soft">
-            Seçilmiş imtahana ödəniş olmadan tam giriş verilir. Qrant istənilən vaxt geri alına bilər.
+            Açıq imtahanlar hamı üçün pulsuzdur. Burada bu istifadəçiyə deaktiv və ya dayandırılmış proqramın imtahanına
+            giriş açılır. Qrant istənilən vaxt geri alına bilər.
           </p>
           <GrantAccessForm userId={user.id} exams={grantableExams} />
         </div>
@@ -246,11 +255,11 @@ export default async function AdminUserDetailPage({ params }: Props) {
       {/* ── Purchases / access ── */}
       <div className="rounded-panel border border-rule bg-surface mb-6 overflow-hidden">
         <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
-          <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">İmtahan girişləri</h2>
+          <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Xüsusi girişlər</h2>
         </div>
         {purchases.length === 0 ? (
           <p className="m-0 px-5 py-8 text-sm text-ink-soft">
-            Hələ heç bir alış və ya qrant yoxdur.
+            Xüsusi giriş yoxdur.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -278,7 +287,9 @@ export default async function AdminUserDetailPage({ params }: Props) {
                         {isGrant ? (
                           <Tag tone="accent" className="whitespace-nowrap">Admin qrantı</Tag>
                         ) : (
-                          <span className="num text-ink">{(p.amountCents / 100).toFixed(2)} {p.currency}</span>
+                          // Bought before checkout was parked. No amount: the
+                          // admin has no money view while payments are off.
+                          <Tag className="whitespace-nowrap">Köhnə alış</Tag>
                         )}
                       </td>
                       <td className="text-ink-soft">

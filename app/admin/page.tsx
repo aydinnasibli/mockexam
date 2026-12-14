@@ -2,64 +2,63 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { clerkClient } from '@clerk/nextjs/server';
 
-import { count, desc, eq, getTableColumns, sum } from 'drizzle-orm';
+import { count, desc, eq, gte } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
-import { exams as examsTable, purchases as purchasesTable, users } from '@/lib/db/schema';
+import { examAnswers, examResults, exams as examsTable, users } from '@/lib/db/schema';
 import SeedButton from './SeedButton';
 import ResyncTotalsButton from './ResyncTotalsButton';
 import AdminPageHeader from './PageHeader';
-import PurchaserLabel from './PurchaserLabel';
 import { requireAdminPage } from '@/lib/infra/admin';
+import { formatOverallScore } from '@/lib/domain/scoring';
 import Button, { ButtonArrow } from '@/components/ui/Button';
 
 export const metadata = { title: 'Admin Paneli' };
 
+/*
+ * The overview of a FREE platform: who signed up, what is on offer, and what
+ * candidates are actually doing with it. Revenue and sales figures left with
+ * checkout (lib/shared/payments.ts); the purchase records themselves are kept
+ * in the database, they are just not what this page is for any more.
+ */
 async function getStats() {
-  const [
-    completedPurchases,
-    totalPurchases,
-    activeExams,
-    totalExams,
-    revenueAgg,
-    recentPurchases,
-  ] = await Promise.all([
-    db.select({ n: count() }).from(purchasesTable).where(eq(purchasesTable.status, 'COMPLETED')).then(r => r[0].n),
-    db.select({ n: count() }).from(purchasesTable).then(r => r[0].n),
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  const [activeExams, totalExams, attempts, attemptsWeek, pendingEssays, recentAttempts] = await Promise.all([
     db.select({ n: count() }).from(examsTable).where(eq(examsTable.isActive, true)).then(r => r[0].n),
     db.select({ n: count() }).from(examsTable).then(r => r[0].n),
-    db.select({ total: sum(purchasesTable.amountCents) })
-      .from(purchasesTable)
-      .where(eq(purchasesTable.status, 'COMPLETED')),
+    db.select({ n: count() }).from(examResults).then(r => r[0].n),
+    db.select({ n: count() }).from(examResults).where(gte(examResults.completedAt, weekAgo)).then(r => r[0].n),
+    db.select({ n: count() }).from(examAnswers).where(eq(examAnswers.writingPending, true)).then(r => r[0].n),
     db.select({
-      ...getTableColumns(purchasesTable),
+      id: examResults.id,
+      examId: examResults.examId,
+      examTitle: examResults.examTitle,
+      examType: examResults.examType,
+      attemptNumber: examResults.attemptNumber,
+      completedAt: examResults.completedAt,
+      score: examResults.score,
+      overallBand: examResults.overallBand,
+      totalScaled: examResults.totalScaled,
+      moduleScores: examResults.moduleScores,
+      userId: examResults.userId,
       email: users.email,
       userDeletedAt: users.deletedAt,
     })
-      .from(purchasesTable)
-      .leftJoin(users, eq(users.id, purchasesTable.userId))
-      .where(eq(purchasesTable.status, 'COMPLETED'))
-      .orderBy(desc(purchasesTable.createdAt))
-      .limit(5),
+      .from(examResults)
+      .leftJoin(users, eq(users.id, examResults.userId))
+      .orderBy(desc(examResults.completedAt))
+      .limit(8),
   ]);
 
   const clerk = await clerkClient();
   const totalUsers = await clerk.users.getCount();
 
-  return {
-    totalUsers,
-    completedPurchases,
-    totalPurchases,
-    activeExams,
-    totalExams,
-    totalRevenueCents: Number(revenueAgg[0]?.total ?? 0),
-    recentPurchases,
-  };
+  return { totalUsers, activeExams, totalExams, attempts, attemptsWeek, pendingEssays, recentAttempts };
 }
 
 export default async function AdminOverviewPage() {
   await requireAdminPage();
   const stats = await getStats();
-  const revenue = (stats.totalRevenueCents / 100).toFixed(2);
 
   return (
     <div>
@@ -80,10 +79,10 @@ export default async function AdminOverviewPage() {
           land correctly at 1, 2 and 4 columns without any nth-child rules. */}
       <div className="rounded-panel border border-rule bg-surface mb-6 grid grid-cols-1 gap-px overflow-hidden bg-rule sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Ümumi istifadəçi',  value: String(stats.totalUsers) },
-          { label: 'Tamamlanmış satış', value: String(stats.completedPurchases), sub: `Cəmi ${stats.totalPurchases}` },
-          { label: 'Aktiv imtahan',     value: String(stats.activeExams),        sub: `Ümumi ${stats.totalExams}` },
-          { label: 'Ümumi gəlir',       value: `${revenue} ₼` },
+          { label: 'Ümumi istifadəçi', value: String(stats.totalUsers) },
+          { label: 'Aktiv imtahan',    value: String(stats.activeExams),  sub: `Ümumi ${stats.totalExams}` },
+          { label: 'Cəhdlər',          value: String(stats.attempts),     sub: `Son 7 gün: ${stats.attemptsWeek}` },
+          { label: 'Yoxlanılan esse',  value: String(stats.pendingEssays), sub: stats.pendingEssays > 0 ? 'Süni intellekt növbəsində' : 'Növbə boşdur' },
         ].map(({ label, value, sub }) => (
           <div key={label} className="bg-surface px-5 py-5">
             <div className="font-mono font-light tracking-[-0.03em] tabular-nums lining-nums leading-none text-ink text-3xl">{value}</div>
@@ -94,19 +93,19 @@ export default async function AdminOverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Recent purchases */}
+        {/* Recent attempts */}
         <div className="rounded-panel border border-rule bg-surface lg:col-span-2">
           <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
-            <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Son satışlar</h2>
+            <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Son cəhdlər</h2>
             <Link
-              href="/admin/purchases"
+              href="/admin/users"
               className="flex items-center gap-1 text-note font-medium text-ink-soft transition-colors hover:text-ink"
             >
-              Hamısına bax <ArrowRight size={13} />
+              İstifadəçilər <ArrowRight size={13} />
             </Link>
           </div>
-          {stats.recentPurchases.length === 0 ? (
-            <p className="m-0 px-5 py-14 text-center text-sm text-ink-soft">Hələ satış yoxdur</p>
+          {stats.recentAttempts.length === 0 ? (
+            <p className="m-0 px-5 py-14 text-center text-sm text-ink-soft">Hələ cəhd yoxdur</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="app-table">
@@ -114,23 +113,39 @@ export default async function AdminOverviewPage() {
                   <tr>
                     <th>İstifadəçi</th>
                     <th>İmtahan</th>
-                    <th>Məbləğ</th>
+                    <th>Nəticə</th>
                     <th>Tarix</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {stats.recentPurchases.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <PurchaserLabel userId={p.userId} email={p.email} deletedAt={p.userDeletedAt} />
-                      </td>
-                      <td className="font-medium text-ink">{p.examId}</td>
-                      <td className="num text-ink">{(p.amountCents / 100).toFixed(2)} {p.currency}</td>
-                      <td className="num text-xs text-ink-mute">
-                        {new Date(p.createdAt).toLocaleDateString('az-AZ')}
-                      </td>
-                    </tr>
-                  ))}
+                  {stats.recentAttempts.map((a) => {
+                    const shown = formatOverallScore({
+                      examType: a.examType ?? undefined,
+                      score: Number(a.score),
+                      overallBand: a.overallBand == null ? undefined : Number(a.overallBand),
+                      totalScaled: a.totalScaled ?? undefined,
+                      moduleScores: a.moduleScores,
+                    });
+                    return (
+                      <tr key={a.id}>
+                        <td>
+                          <Link href={`/admin/users/${a.userId}`} className="text-ink-soft hover:text-ink hover:underline">
+                            {a.userDeletedAt ? 'Silinmiş hesab' : (a.email ?? a.userId.slice(-10))}
+                          </Link>
+                        </td>
+                        <td className="font-medium text-ink">
+                          {a.examTitle} <span className="font-normal text-ink-mute">#{a.attemptNumber}</span>
+                        </td>
+                        <td className="num text-ink">
+                          {shown.value}{shown.unit === '%' ? '%' : ` ${shown.unit}`}
+                          {shown.provisional && <span className="ml-1 text-xs text-ink-mute">(ilkin)</span>}
+                        </td>
+                        <td className="num text-xs text-ink-mute">
+                          {new Date(a.completedAt).toLocaleDateString('az-AZ')}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -146,9 +161,9 @@ export default async function AdminOverviewPage() {
             </div>
             <div className="px-5">
               {[
-                { href: '/admin/exams',     label: 'İmtahanları idarə et' },
-                { href: '/admin/purchases', label: 'Satışlara bax' },
-                { href: '/admin/users',     label: 'İstifadəçilərə bax' },
+                { href: '/admin/exams',   label: 'İmtahanları idarə et' },
+                { href: '/admin/writing', label: 'Yazı qiymətləndirməsi' },
+                { href: '/admin/users',   label: 'İstifadəçilərə bax' },
               ].map(({ href, label }, i) => (
                 <Link
                   key={href}
@@ -164,14 +179,14 @@ export default async function AdminOverviewPage() {
             </div>
           </div>
 
-          {/* Seed */}
+          {/* Database */}
           <div className="rounded-panel border border-rule bg-surface">
             <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5">
               <h2 className="m-0 text-body font-medium tracking-[-0.01em] text-ink">Verilənlər bazası</h2>
             </div>
             <div className="p-5">
               <p className="m-0 mb-4 text-sm text-ink-soft">
-                Standart imtahan kataloqgunu DB-yə idxal et. Mövcud imtahanlar keçilər.
+                Standart imtahan kataloqunu DB-yə idxal et. Mövcud imtahanlar keçilir.
               </p>
               <SeedButton />
               <ResyncTotalsButton />

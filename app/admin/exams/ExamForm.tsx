@@ -10,6 +10,7 @@ import {
 import { createExam, updateExam, type ActionResult } from '@/lib/actions/admin';
 import type { ParsedModule } from '@/lib/domain/exam-modules';
 import { MODULE_TYPES, EXAM_TYPES, EXAM_VARIANTS, variantAffectsScoring } from '@/lib/domain/exam-types';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 import Button from '@/components/ui/Button';
 import Tag from '@/components/ui/Tag';
 
@@ -390,9 +391,13 @@ export default function ExamForm({ mode, examId, defaultValues }: Props) {
           <Field label="Etiket (Tag) *" htmlFor="exam-tag">
             <input type="text" id="exam-tag" name="tag" value={tag} onChange={e => setTag(e.target.value)} placeholder="SAT" required className="input-field" />
           </Field>
-          <Field label="Qiymət (₼) *" htmlFor="exam-price">
-            <input type="number" id="exam-price" name="price" min="0" step="0.01" defaultValue={defaultValues?.price ?? ''} placeholder="12" required className="input-field" />
-          </Field>
+          {/* Parked with checkout: every paper is free, so there is nothing
+              to price. The server saves 0 when the field is absent. */}
+          {PAYMENTS_ENABLED && (
+            <Field label="Qiymət (₼) *" htmlFor="exam-price">
+              <input type="number" id="exam-price" name="price" min="0" step="0.01" defaultValue={defaultValues?.price ?? ''} placeholder="12" required className="input-field" />
+            </Field>
+          )}
           <Field label="Status" className="sm:col-span-2">
             <label className="flex h-11 cursor-pointer items-center gap-3 select-none">
               <input type="checkbox" name="isActive" value="true" defaultChecked={defaultValues?.isActive !== false} className="h-4 w-4 accent-ink" />

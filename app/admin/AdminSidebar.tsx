@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { SignOutButton } from '@clerk/nextjs';
 import Button from '@/components/ui/Button';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 
 /*
  * Numbered rows rather than an icon column, matching the kabinet sidebar and
@@ -14,12 +15,13 @@ import Button from '@/components/ui/Button';
  * same ink language as everything else.
  */
 const navLinks = [
-  { href: '/admin',           n: '01', label: 'Ümumi Baxış',        exact: true  },
-  { href: '/admin/exams',     n: '02', label: 'İmtahanlar',         exact: false },
-  { href: '/admin/writing',   n: '03', label: 'Yazı Qiymətləndirmə', exact: false },
-  { href: '/admin/purchases', n: '04', label: 'Satışlar',           exact: false },
-  { href: '/admin/users',     n: '05', label: 'İstifadəçilər',      exact: false },
-];
+  { href: '/admin',           label: 'Ümumi Baxış',         exact: true  },
+  { href: '/admin/exams',     label: 'İmtahanlar',          exact: false },
+  { href: '/admin/writing',   label: 'Yazı Qiymətləndirmə', exact: false },
+  // Sales only while payments run (lib/shared/payments.ts).
+  ...(PAYMENTS_ENABLED ? [{ href: '/admin/purchases', label: 'Satışlar', exact: false }] : []),
+  { href: '/admin/users',     label: 'İstifadəçilər',       exact: false },
+].map((link, i) => ({ ...link, n: String(i + 1).padStart(2, '0') }));
 
 interface Props {
   isOpen: boolean;

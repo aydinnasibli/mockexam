@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { desc, ilike, or } from 'drizzle-orm';
+import { count, desc, ilike, or } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
-import { exams as examsTable } from '@/lib/db/schema';
+import { examResults, exams as examsTable } from '@/lib/db/schema';
+import { PAYMENTS_ENABLED } from '@/lib/shared/payments';
 import ExamSearch from './ExamSearch';
 import ExamRowActions from './ExamRowActions';
 import AdminPageHeader from '../PageHeader';
@@ -55,6 +56,14 @@ export default async function AdminExamsPage({ searchParams }: Props) {
     .orderBy(desc(examsTable.createdAt));
   const activeCount = exams.filter((e) => e.isActive).length;
 
+  // Attempts per exam: on a free platform this, not price, is the number that
+  // says whether a paper is being used.
+  const attemptRows = await db
+    .select({ examId: examResults.examId, n: count() })
+    .from(examResults)
+    .groupBy(examResults.examId);
+  const attemptsByExam = new Map(attemptRows.map((r) => [r.examId, r.n]));
+
   return (
     <div>
       <AdminPageHeader
@@ -98,7 +107,8 @@ export default async function AdminExamsPage({ searchParams }: Props) {
                   <th>ID</th>
                   <th>Başlıq</th>
                   <th>Növ</th>
-                  <th>Qiymət</th>
+                  {PAYMENTS_ENABLED && <th>Qiymət</th>}
+                  <th>Cəhdlər</th>
                   <th>Müddət</th>
                   <th>Suallar</th>
                   <th>Status</th>
@@ -115,7 +125,8 @@ export default async function AdminExamsPage({ searchParams }: Props) {
                         the product colour was used decoratively rather than
                         semantically. */}
                     <td className="text-ink-soft"><Tag tone="accent">{exam.tag}</Tag></td>
-                    <td className="num text-ink">{Number(exam.price)} ₼</td>
+                    {PAYMENTS_ENABLED && <td className="num text-ink">{Number(exam.price)} ₼</td>}
+                    <td className="num text-ink">{attemptsByExam.get(exam.id) ?? 0}</td>
                     <td className="num text-ink">{exam.durationMinutes} dəq</td>
                     <td className="num text-ink">{exam.totalQuestions}</td>
                     <td className="text-ink-soft">
