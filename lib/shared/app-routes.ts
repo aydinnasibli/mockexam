@@ -31,3 +31,6 @@ export const EXAM_TYPE_ROUTE = '/(public)/exams/[type]';
 
 /** `app/(public)/exams/[type]/[id]/page.tsx` — one paper. */
 export const EXAM_PAPER_ROUTE = '/(public)/exams/[type]/[id]';
+
+/** `app/(public)/level-test/[language]/page.tsx` — one placement test page. */
+export const LEVEL_TEST_ROUTE = '/(public)/level-test/[language]';

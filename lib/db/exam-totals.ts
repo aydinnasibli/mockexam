@@ -8,7 +8,7 @@ import { buildModuleSchedule, totalScheduledSeconds } from '@/lib/domain/exam-ti
 import { captureException } from '@/lib/infra/observability';
 import { indexNowKey, submitToIndexNow } from '@/lib/infra/indexnow';
 import { absoluteUrl } from '@/lib/shared/seo';
-import { EXAM_PAPER_ROUTE, EXAM_TYPE_ROUTE } from '@/lib/shared/app-routes';
+import { EXAM_PAPER_ROUTE, EXAM_TYPE_ROUTE, LEVEL_TEST_ROUTE } from '@/lib/shared/app-routes';
 import { CONTENT_TYPES, examPath, typePath, type ExamRef } from '@/lib/domain/exam-content';
 
 /**
@@ -173,6 +173,12 @@ export function revalidateExam(exam?: ExamRef | readonly ExamRef[] | null): void
    */
   revalidatePath(EXAM_TYPE_ROUTE, 'page');
   revalidatePath(EXAM_PAPER_ROUTE, 'page');
+
+  // The level-test pages read the same exams table (a placement test is an
+  // exam). Without these, publishing one left /level-test saying "Hazırlanır"
+  // for up to an hour while /admin already showed it active.
+  revalidatePath('/level-test');
+  revalidatePath(LEVEL_TEST_ROUTE, 'page');
 
   pingIndexNow(exam);
 }

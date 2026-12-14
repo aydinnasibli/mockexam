@@ -14,7 +14,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { EXAM_TYPE_ROUTE, EXAM_PAPER_ROUTE } from './app-routes';
+import { EXAM_TYPE_ROUTE, EXAM_PAPER_ROUTE, LEVEL_TEST_ROUTE } from './app-routes';
 
 const APP_DIR = path.join(process.cwd(), 'app');
 
@@ -22,6 +22,7 @@ describe('revalidatePath route patterns', () => {
   it.each([
     ['EXAM_TYPE_ROUTE', EXAM_TYPE_ROUTE],
     ['EXAM_PAPER_ROUTE', EXAM_PAPER_ROUTE],
+    ['LEVEL_TEST_ROUTE', LEVEL_TEST_ROUTE],
   ])('%s names a page that exists on disk', (_name, route) => {
     expect(existsSync(path.join(APP_DIR, route, 'page.tsx'))).toBe(true);
   });
@@ -32,7 +33,7 @@ describe('revalidatePath route patterns', () => {
    * "simplified" the constants by moving the pages out of the route group, and
    * this is the line that then explains why the group mattered.
    */
-  it.each([EXAM_TYPE_ROUTE, EXAM_PAPER_ROUTE])(
+  it.each([EXAM_TYPE_ROUTE, EXAM_PAPER_ROUTE, LEVEL_TEST_ROUTE])(
     '%s keeps the route group Next includes in the cache tag',
     (route) => {
       expect(route.startsWith('/(public)/')).toBe(true);
