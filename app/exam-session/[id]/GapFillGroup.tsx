@@ -77,7 +77,7 @@ const GapRow = memo(function GapRow({
       autoComplete="off"
       autoCapitalize="off"
       spellCheck={false}
-      className={`mx-1 my-0.5 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-ink focus:ring-0 focus-visible:outline-none! ${
+      className={`mx-1 my-0.5 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-ink ${
         filled ? 'border-primary' : 'border-rule'
       }`}
     />

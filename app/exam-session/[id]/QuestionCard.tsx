@@ -131,7 +131,7 @@ function QuestionCard({
             maxLength={MAX_ANSWER_TEXT_CHARS}
             placeholder="Cavabınızı burada yazın..."
             aria-label={`${number}-ci sualın cavabı`}
-            className="w-full resize-none rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary"
+            className="w-full resize-none rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute"
           />
         </div>
       )}
@@ -157,7 +157,7 @@ function QuestionCard({
                     <select
                       value={selectedValue}
                       onChange={e => onMatchingChange(q.id, itemIdx, parseInt(e.target.value))}
-                      className={`w-full rounded-btn border bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-primary focus:ring-1 focus:ring-primary ${
+                      className={`w-full rounded-btn border bg-surface bg-none px-4 py-3.5 font-sans text-base text-ink outline-none transition-[border-color] duration-200 ${
                         selectedValue >= 0 ? 'border-primary' : 'border-rule'
                       }`}
                     >
@@ -205,7 +205,7 @@ function QuestionCard({
               maxLength={MAX_ANSWER_TEXT_CHARS}
               placeholder="Cavabınızı burada yazın..."
               aria-label={`${number}-ci tapşırığın cavabı`}
-              className="w-full resize-y rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base leading-relaxed text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary"
+              className="w-full resize-y rounded-btn border border-rule bg-surface bg-none px-4 py-3.5 font-sans text-base leading-relaxed text-ink outline-none transition-[border-color] duration-200 placeholder:text-ink-mute"
             />
             <div
               className={`flex items-center justify-between px-1 text-xs font-medium ${

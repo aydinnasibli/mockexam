@@ -541,10 +541,30 @@ html[data-nav-slow] .nav-progress {
   outline-color: var(--color-bg);
 }
 
-/* Inputs that null out the default outline still need a keyboard affordance. */
-.input-field:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 1px;
+/*
+  Fields show focus as a darker border, nothing else.
+
+  Browsers treat a click into a text field as :focus-visible, so the ink ring
+  above framed every box on click — and the forms plugin added its own blue
+  ring on top, giving a double outline. The caret and the border already say
+  which field is active, mouse or keyboard. Unlayered so it wins over both the
+  rule above and any focus utility on the field itself.
+*/
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"],
+            [type="button"], [type="submit"], [type="reset"]),
+  textarea,
+  select
+):is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--color-ink);
+}
+
+/* Checkboxes and radios: drop the plugin's blue ring; keyboard focus keeps
+   the ink outline from the rule above. */
+:where(input[type="checkbox"], input[type="radio"]):focus {
+  box-shadow: none;
 }
 
 /*

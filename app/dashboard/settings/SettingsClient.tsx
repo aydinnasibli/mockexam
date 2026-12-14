@@ -13,7 +13,7 @@ import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
 import { DashBody, DashHeader, Panel } from '../ui';
 
 const FIELD =
-  'block h-12 w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+  'block h-12 w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink transition-colors duration-150 focus:outline-none';
 
 // A placement test is something you take to find your level, not an exam you
 // prepare for, so it is never offered as a target.

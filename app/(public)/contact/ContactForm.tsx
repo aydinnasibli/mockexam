@@ -7,7 +7,7 @@ import { BTN_PRIMARY } from '@/components/ui/type-styles';
 
 const FIELD_LABEL = 'mb-2 block text-[13px] font-semibold text-ink';
 const FIELD =
-  'block w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+  'block w-full rounded-btn border border-rule bg-surface px-4 text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:outline-none';
 
 /** Replaces the old <select>: the subject is chosen from pills, and the choice
  *  is submitted through a hidden field so the server action sees the same

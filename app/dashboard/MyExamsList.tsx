@@ -9,7 +9,7 @@ import { PANEL_LINK, ScoreBadge } from './ui';
 
 /** Search and sort controls: the public form fields' box, at 44px. */
 const FIELD =
-  'block h-11 w-full rounded-btn border border-rule bg-surface text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none';
+  'block h-11 w-full rounded-btn border border-rule bg-surface text-base text-ink placeholder:text-ink-mute transition-colors duration-150 focus:outline-none';
 
 /** One of the viewer's exams, flattened by the server for the client list. */
 export interface MyExamRow {
