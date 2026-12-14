@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { clerkClient } from '@clerk/nextjs/server';
 
-import { count, desc, eq, gte } from 'drizzle-orm';
+import { and, count, desc, eq, gte, sql } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import { examAnswers, examResults, exams as examsTable, users } from '@/lib/db/schema';
 import SeedButton from './SeedButton';
 import ResyncTotalsButton from './ResyncTotalsButton';
 import AdminPageHeader from './PageHeader';
 import { requireAdminPage } from '@/lib/infra/admin';
+import { GUEST_PREFIX, isGuestId } from '@/lib/infra/candidate';
 import { formatOverallScore } from '@/lib/domain/scoring';
 import Button, { ButtonArrow } from '@/components/ui/Button';
 
@@ -28,7 +29,11 @@ async function getStats() {
     db.select({ n: count() }).from(examsTable).then(r => r[0].n),
     db.select({ n: count() }).from(examResults).then(r => r[0].n),
     db.select({ n: count() }).from(examResults).where(gte(examResults.completedAt, weekAgo)).then(r => r[0].n),
-    db.select({ n: count() }).from(examAnswers).where(eq(examAnswers.writingPending, true)).then(r => r[0].n),
+    // Guest essays are not queued: they are graded once claimed into an account.
+    db.select({ n: count() }).from(examAnswers)
+      .innerJoin(examResults, eq(examResults.id, examAnswers.resultId))
+      .where(and(eq(examAnswers.writingPending, true), sql`left(${examResults.userId}, ${GUEST_PREFIX.length}) <> ${GUEST_PREFIX}`))
+      .then(r => r[0].n),
     db.select({
       id: examResults.id,
       examId: examResults.examId,
@@ -129,9 +134,14 @@ export default async function AdminOverviewPage() {
                     return (
                       <tr key={a.id}>
                         <td>
-                          <Link href={`/admin/users/${a.userId}`} className="text-ink-soft hover:text-ink hover:underline">
-                            {a.userDeletedAt ? 'Silinmiş hesab' : (a.email ?? a.userId.slice(-10))}
-                          </Link>
+                          {/* A guest has no Clerk account to open. */}
+                          {isGuestId(a.userId) ? (
+                            <span className="text-ink-mute">Qonaq</span>
+                          ) : (
+                            <Link href={`/admin/users/${a.userId}`} className="text-ink-soft hover:text-ink hover:underline">
+                              {a.userDeletedAt ? 'Silinmiş hesab' : (a.email ?? a.userId.slice(-10))}
+                            </Link>
+                          )}
                         </td>
                         <td className="font-medium text-ink">
                           {a.examTitle} <span className="font-normal text-ink-mute">#{a.attemptNumber}</span>

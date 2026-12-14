@@ -24,12 +24,14 @@ interface Props {
   finish: { label: string; disabled: boolean; onClick: () => void };
   /** Share of questions answered, 0–1; null hides the line. */
   progress: number | null;
+  /** Where the brand links when no clock runs. */
+  homeHref: string;
 }
 
 const ON_NAVY_BTN =
   'flex min-h-11 cursor-pointer items-center gap-1.5 rounded-btn border px-3 text-[13px] font-semibold transition-colors duration-150 md:px-4 md:text-sm';
 
-export default function SessionTopBar({ title, running, grid, timer, lowAnnouncement, math, finish, progress }: Props) {
+export default function SessionTopBar({ title, running, grid, timer, lowAnnouncement, math, finish, progress, homeHref }: Props) {
   const brand = (
     <span className="flex shrink-0 items-center gap-2 text-on-primary">
       <svg viewBox={LOGO_VIEWBOX} width={logoWidth(20)} height={20} fill="currentColor" aria-hidden>
@@ -45,7 +47,7 @@ export default function SessionTopBar({ title, running, grid, timer, lowAnnounce
     <header className="fixed top-0 z-50 w-full bg-primary-hover text-on-primary">
       <div className="flex h-14 items-center justify-between gap-3 px-3 md:h-16 md:px-6">
         <div className="flex min-w-0 items-center gap-3 md:gap-4">
-          {running ? brand : <Link href="/dashboard" aria-label="Kabinet">{brand}</Link>}
+          {running ? brand : <Link href={homeHref} aria-label="Geri qayıt">{brand}</Link>}
           <span className="hidden h-6 w-px shrink-0 bg-on-primary/25 sm:block" aria-hidden />
           <div className="flex min-w-0 flex-col">
             <span className="hidden text-[12px] font-semibold text-primary-soft sm:block">İmtahan rejimi</span>

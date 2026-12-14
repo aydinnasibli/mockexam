@@ -30,6 +30,8 @@ interface Props {
   restarting: boolean;
   onContinue: () => void;
   onRestart: () => void;
+  /** Where the brand link goes: the dashboard, or the paper's page for a guest. */
+  home: { href: string; label: string };
 }
 
 function formatClock(seconds: number) {
@@ -40,7 +42,7 @@ function formatClock(seconds: number) {
 }
 
 export default function ResumeScreen({
-  exam, remaining, answeredCount, totalQuestions, restarting, onContinue, onRestart,
+  exam, remaining, answeredCount, totalQuestions, restarting, onContinue, onRestart, home,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
   const expired = remaining <= 0;
@@ -48,7 +50,7 @@ export default function ResumeScreen({
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="flex h-16 shrink-0 items-center border-b border-rule px-4 md:px-8">
-        <Link href="/dashboard" className="flex min-h-11 items-center" aria-label="Kabinet">
+        <Link href={home.href} className="flex min-h-11 items-center" aria-label={home.label}>
           <Wordmark />
         </Link>
       </header>

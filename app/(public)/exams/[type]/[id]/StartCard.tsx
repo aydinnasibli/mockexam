@@ -2,25 +2,27 @@
 
 import Link from 'next/link';
 import { useAuth } from '@clerk/nextjs';
-import { useAuthModal } from '@/components/auth/AuthModal';
 import { BTN_PRIMARY, CARD, LABEL } from '@/components/ui/type-styles';
 
 /**
  * Start rail for an exam: the "Pulsuz" card with the start button, the
  * "Daxildir" list and a one-line note on what is required.
  *
- * Every paper is free; the only requirement is an account. The signed-in
- * check runs on the client so the page can still prerender and sit on the
- * CDN. Reading the session on the server would make the whole route dynamic.
+ * Every paper is free, and anyone can start one without an account. An
+ * account is asked for at the end, to see the full result (see
+ * `lib/infra/candidate.ts`), and the card says so before they start rather
+ * than after. The signed-in check runs on the client so the page can still
+ * prerender and sit on the CDN. Reading the session on the server would make
+ * the whole route dynamic.
  *
  * The signed-out state is what renders on the server and what crawlers see.
- * Both states render the same rows and a CTA of identical size, so nothing
- * shifts when Clerk resolves after first paint. Only the words change.
+ * Both states render the same rows and the same button, so nothing shifts
+ * when Clerk resolves after first paint. Only the words change.
  */
 const TERMS = [
   { label: 'Qiymət',    value: 'pulsuz' },
   { label: 'Cəhd',      value: 'limitsiz' },
-  { label: 'Qeydiyyat', value: 'tələb olunur', signedIn: 'tamamlanıb' },
+  { label: 'Qeydiyyat', value: 'nəticə üçün', signedIn: 'tamamlanıb' },
 ];
 
 /** Same class string for the button and the link, so swapping them moves nothing. */
@@ -33,7 +35,6 @@ interface Props {
 
 export default function StartCard({ examId, features }: Props) {
   const { isSignedIn, isLoaded } = useAuth();
-  const { openSignUp } = useAuthModal();
   const sessionPath = `/exam-session/${encodeURIComponent(examId)}`;
   const signedIn = isLoaded && isSignedIn === true;
 
@@ -58,33 +59,18 @@ export default function StartCard({ examId, features }: Props) {
           ))}
         </dl>
 
-        {signedIn ? (
-          /*
-            prefetch={false}: the session route is auth-gated and loads the
-            paper's skeleton, which is wasted work for a visitor who is only
-            reading the page.
-          */
-          <Link href={sessionPath} prefetch={false} className={CTA_CLASS}>
-            Sınağa başla
-          </Link>
-        ) : (
-          /*
-            Signed-out visitors go to sign-UP, not sign-in: most of them have
-            no account yet. Clerk's sign-up page links to sign-in for those
-            who do, and both return straight into the exam.
-          */
-          <button
-            type="button"
-            disabled={!isLoaded}
-            onClick={() => openSignUp({ redirectTo: sessionPath })}
-            className={`${CTA_CLASS} disabled:opacity-60`}
-          >
-            Qeydiyyatdan keç və başla
-          </button>
-        )}
+        {/*
+          prefetch={false}: the session route loads the paper's skeleton, which
+          is wasted work for a visitor who is only reading the page.
+        */}
+        <Link href={sessionPath} prefetch={false} className={CTA_CLASS}>
+          Sınağa başla
+        </Link>
 
         <p className="m-0 text-sm text-ink-soft">
-          Bütün sınaqlar pulsuzdur. Başlamaq üçün yalnız hesab yaratmaq kifayətdir.
+          {signedIn
+            ? 'Bütün sınaqlar pulsuzdur. Nəticələriniz kabinetinizdə saxlanılır.'
+            : 'Hesab olmadan başlayın. Sonda tam nəticəni görmək üçün pulsuz hesab yaradırsınız.'}
         </p>
       </div>
 

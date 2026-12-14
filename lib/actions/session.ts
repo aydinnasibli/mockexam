@@ -1,6 +1,6 @@
 'use server';
 
-import { auth } from '@clerk/nextjs/server';
+import { headers } from 'next/headers';
 import { and, count, eq, gt, sql } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import {
@@ -20,10 +20,11 @@ import {
   ATTEMPT_IDLE_LIMIT_SECONDS,
 } from '@/lib/domain/exam-timing';
 import { MAX_ANSWER_TEXT_CHARS, MAX_QUESTION_SECONDS } from '@/lib/domain/grading';
-import { isRateLimited, limited } from '@/lib/infra/rate-limit';
+import { clientIp, isRateLimited, limited } from '@/lib/infra/rate-limit';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/infra/analytics';
 import { captureException } from '@/lib/infra/observability';
 import { hasExamAccess } from '@/lib/db/entitlements';
+import { currentCandidate, currentOrNewCandidate, guestIpLimited } from '@/lib/infra/candidate';
 
 /** The candidate's mirrored draft, as the player consumes it. */
 export interface SessionProgress {
@@ -195,8 +196,20 @@ export type SessionPeek =
  * briefing again (which would silently burn exam time).
  */
 export async function peekExamSession(examId: string): Promise<SessionPeek | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+
+  /*
+   * A visitor with no account and no guest cookie has not started anything:
+   * the answer is "no clock yet", which shows the briefing. Their identity is
+   * minted by `beginExamSession`, when they press Start.
+   */
+  if (!me) {
+    if (await limited('publicIp', 'peek', clientIp(await headers()))) {
+      return { error: 'Çox tez-tez sorğu göndərdiniz.' };
+    }
+    return (await hasExamAccess('', examId)) ? { exists: false } : { error: 'Not purchased' };
+  }
+  const userId = me.id;
 
   // Read-only, but it hits the database on every player mount and resume.
   if (await limited('read', 'peek', userId)) {
@@ -240,8 +253,9 @@ export async function peekExamSession(examId: string): Promise<SessionPeek | { e
 export async function getSessionClock(
   examId: string,
 ): Promise<{ elapsed: number; totalSeconds: number } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
   /*
    * The heartbeat runs once a minute per active attempt plus on every
@@ -290,11 +304,17 @@ export async function getSessionClock(
  * This prevents timer manipulation via page refresh or DevTools.
  */
 export async function beginExamSession(examId: string): Promise<SessionInfo | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  // Pressing Start is where a signed-out visitor becomes a guest.
+  const me = await currentOrNewCandidate();
+  if (!me) return { error: 'Çox tez-tez sorğu göndərdiniz. Bir az gözləyin.' };
+  const userId = me.id;
 
-  // 10 session-start calls per user per minute — prevents timer reset abuse
-  if (await isRateLimited(`begin:${userId}`, 10, 60_000)) {
+  // 10 session-start calls per user per minute — prevents timer reset abuse.
+  // Guests also share a per-address budget, since their id is a cookie.
+  if (
+    await isRateLimited(`begin:${userId}`, 10, 60_000)
+    || await guestIpLimited(me, 'begin', 30, 60_000)
+  ) {
     return { error: 'Çox tez-tez sorğu göndərdiniz. Bir az gözləyin.' };
   }
 
@@ -415,8 +435,9 @@ export async function beginExamSession(examId: string): Promise<SessionInfo | { 
  * keeps the track spent while a genuine retake later still gets it back.
  */
 export async function restartExamSession(examId: string): Promise<{ ok: true } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
   // Same budget as beginExamSession: a restart is only useful paired with one.
   if (await isRateLimited(`restart:${userId}`, 10, 60_000)) {
@@ -473,8 +494,9 @@ async function rescheduleSession(
   rateKey: string,
   apply: (schedule: ModuleWindow[], elapsed: number) => ModuleWindow[] | null,
 ): Promise<{ ok: true; schedule: ModuleWindow[]; totalSeconds: number } | { stale: true } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
   // Deliberate, confirmed actions — a handful per attempt at most.
   if (await isRateLimited(`${rateKey}:${userId}`, 30, 60_000)) {
@@ -582,8 +604,9 @@ export async function saveSessionProgress(
    */
   baseUpdatedAt: string | null,
 ): Promise<{ ok: true; updatedAt: string } | { stale: true } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
   // The player debounces to roughly one write every few seconds; this is the
   // ceiling that stops a broken client from hammering the database.

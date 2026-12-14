@@ -82,7 +82,7 @@ const post: Post = {
     { kind: 'h2', text: 'Öz səviyyənizi necə yoxlamaq olar' },
     {
       kind: 'p',
-      text: 'Testcentre-də A1, A2 və B1 səviyyələri üçün ayrıca ingilis dili sınaqları var. Hər biri 45 sual və 45 dəqiqədən ibarətdir və üç hissəyə bölünür: qrammatika, oxu və dinləmə, hər hissədə 15 sual. Sınaqlar pulsuzdur, başlamaq üçün yalnız hesab yaratmaq lazımdır.',
+      text: 'Testcentre-də A1, A2 və B1 səviyyələri üçün ayrıca ingilis dili sınaqları var. Hər biri 45 sual və 45 dəqiqədən ibarətdir və üç hissəyə bölünür: qrammatika, oxu və dinləmə, hər hissədə 15 sual. Sınaqlar pulsuzdur və hesab olmadan başlamaq olar; tam nəticə üçün pulsuz hesab yaradılır.',
     },
     {
       kind: 'p',

@@ -2,6 +2,7 @@ import HeroActions, { ClosingAction } from './HeroActions';
 import ProgramCard, { type HomeProgram } from './ProgramCard';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
 import { FadeUp, Reveal, StaggerContainer } from '@/components/ui/motion';
+import FaqItem from '@/components/ui/FaqItem';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { H2, TEXT_LINK } from '@/components/ui/type-styles';
@@ -336,15 +337,14 @@ export default function HomeContent({ programs, upcoming }: Props) {
           <Reveal className="lg:col-span-4"><h2 className={H2}>Tez-tez verilən suallar</h2></Reveal>
           <Reveal className="border-t border-rule lg:col-span-8">
             {HOME_FAQ.map((item, i) => (
-              <details key={item.q} className="group border-b border-rule" open={i === 0}>
-                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-4">
-                  <span className="text-[17px] font-semibold text-ink">{item.q}</span>
-                  <svg className="h-5 w-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M5 7.5l5 5 5-5" />
-                  </svg>
-                </summary>
+              <FaqItem
+                key={item.q}
+                defaultOpen={i === 0}
+                summaryClassName="min-h-14 py-4"
+                question={<span className="text-[17px] font-semibold text-ink">{item.q}</span>}
+              >
                 <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
-              </details>
+              </FaqItem>
             ))}
           </Reveal>
         </div>

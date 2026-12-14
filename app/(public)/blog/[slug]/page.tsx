@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import ArticleBody from '@/components/blog/ArticleBody';
 import ShareBar from '@/components/blog/ShareBar';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import FaqItem from '@/components/ui/FaqItem';
 import { FadeUp } from '@/components/ui/motion';
 import { LABEL, LEDE, SECTION } from '@/components/ui/type-styles';
 import { BLOG_AUTHOR, formatPostDate, readingMinutes, type Post } from '@/lib/domain/blog';
@@ -125,15 +126,13 @@ export default async function BlogPost({ params }: Props) {
                   <h2 className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-snug font-bold text-ink">Tez-tez verilən suallar</h2>
                   <div className="flex max-w-[65ch] flex-col border-t border-rule">
                     {post.faq.map((item) => (
-                      <details key={item.q} className="group border-b border-rule">
-                        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-semibold text-ink">
-                          {item.q}
-                          <svg className="h-5 w-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                            <path d="M5 7.5l5 5 5-5" />
-                          </svg>
-                        </summary>
+                      <FaqItem
+                        key={item.q}
+                        summaryClassName="min-h-12 py-3 text-base font-semibold text-ink"
+                        question={item.q}
+                      >
                         <p className="m-0 pb-4 text-base leading-[1.7] text-ink-soft">{item.a}</p>
-                      </details>
+                      </FaqItem>
                     ))}
                   </div>
                 </section>

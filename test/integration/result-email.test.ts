@@ -44,8 +44,15 @@ vi.mock('@/lib/infra/writing-eval', () => ({
   }),
 }));
 
+/** Who is signed in; null means a guest, identified by the cookie below. */
+const session: { userId: string | null } = { userId: USER };
+const GUEST = 'guest_5d1c7e2a-3b4f-4a6d-8e9f-0a1b2c3d4e5f';
 vi.mock('@clerk/nextjs/server', () => ({
-  auth: async () => ({ userId: USER, sessionClaims: {} }),
+  auth: async () => ({ userId: session.userId, sessionClaims: {} }),
+}));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ get: (name: string) => (name === 'tc_guest' ? { value: GUEST } : undefined) }),
+  headers: async () => new Headers(),
 }));
 vi.mock('@/lib/infra/rate-limit', () => ({
   isRateLimited: async () => false,
@@ -103,6 +110,7 @@ beforeEach(async () => {
   afterQueue.length = 0;
   sentMail.length = 0;
   grader.pending = false;
+  session.userId = USER;
   await resetDb();
   await seedUser(USER);
   await db.update(users).set({ email: 'candidate@example.org', firstName: 'Aysel' }).where(eq(users.id, USER));
@@ -151,6 +159,22 @@ describe('result email', () => {
     const result = await submit(false);
     if ('error' in result) throw new Error(result.error);
     await drainAfter();
+    expect(sentMail).toHaveLength(0);
+  });
+
+  it('files a guest’s attempt with the essay left for the account, and mails nothing', async () => {
+    session.userId = null;
+    await seedUser(GUEST);
+    await seed(true);
+    const result = await submit(true);
+    if ('error' in result) throw new Error(result.error);
+    expect(result.guest).toBe(true);
+
+    await drainAfter();
+
+    const essay = await db.select().from(examAnswers)
+      .where(eq(examAnswers.resultId, result.resultId));
+    expect(essay.find(a => a.questionId === essayId)?.writingPending).toBe(true);
     expect(sentMail).toHaveLength(0);
   });
 });

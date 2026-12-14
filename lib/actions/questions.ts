@@ -17,7 +17,9 @@ import {
 } from '@/lib/shared/media';
 import { captureException } from '@/lib/infra/observability';
 import { hasExamAccess } from '@/lib/db/entitlements';
-import { isRateLimited, limited } from '@/lib/infra/rate-limit';
+import { clientIp, isRateLimited, limited } from '@/lib/infra/rate-limit';
+import { currentCandidate } from '@/lib/infra/candidate';
+import { headers } from 'next/headers';
 import { syncExamTotals, revalidateExam } from '@/lib/db/exam-totals';
 
 export interface QuestionData {
@@ -210,12 +212,15 @@ async function repackModuleOrders(
  * `getModuleQuestionContent` as each section's clock opens.
  */
 export async function getSessionQuestionMeta(examId: string): Promise<SessionQuestionMeta[]> {
-  const { userId } = await auth();
-  if (!userId) throw new Error('Unauthorized');
+  // A signed-out visitor reading the briefing has no identity yet (one is
+  // minted when they press Start), so they are metered by address instead.
+  const me = await currentCandidate();
+  const userId = me?.id ?? '';
+  const actor = me?.id ?? `ip:${clientIp(await headers())}`;
 
   // Ships the identity, module and block of every question in the paper. Cheap
   // per call, but it is the map of the whole exam, so it is not unmetered.
-  if (await limited('readHeavy', 'meta', userId)) throw new Error('Rate limited');
+  if (await limited('readHeavy', 'meta', actor)) throw new Error('Rate limited');
 
   if (!(await hasExamAccess(userId, examId))) throw new Error('Exam not purchased');
 
@@ -254,7 +259,7 @@ export async function getSessionQuestionMeta(examId: string): Promise<SessionQue
    * what the candidate sees identical to what they were signed up for. Without
    * a session — the pre-start briefing — the live bank is the right answer.
    */
-  const [session] = await db
+  const [session] = userId ? await db
     .select({ moduleSchedule: examSessions.moduleSchedule })
     .from(examSessions)
     .where(and(
@@ -262,7 +267,7 @@ export async function getSessionQuestionMeta(examId: string): Promise<SessionQue
       eq(examSessions.examId, examId),
       gt(examSessions.expiresAt, new Date()),
     ))
-    .limit(1);
+    .limit(1) : [];
   const scheduled = session?.moduleSchedule;
   const scheduledModules = Array.isArray(scheduled) && scheduled.length > 0
     ? new Set(scheduled.map(w => w.moduleIndex))
@@ -317,8 +322,9 @@ export async function getModuleQuestionContent(
   examId: string,
   moduleIndex: number,
 ): Promise<SessionQuestionContent[] | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
   if (!Number.isInteger(moduleIndex) || moduleIndex < 0) return { error: 'Invalid module' };
 
   // A legitimate player asks once per module — a handful of calls per attempt.

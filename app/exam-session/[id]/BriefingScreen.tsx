@@ -36,15 +36,19 @@ interface Props {
   starting: boolean;
   hasNoQuestions: boolean;
   onStart: () => void;
+  /** Signed out: told up front that the result needs a free account. */
+  guest: boolean;
+  /** Where "back" goes: the dashboard, or the paper's page for a guest. */
+  home: { href: string; label: string };
 }
 
 export default function BriefingScreen({
-  exam, questions, questionsByModule, loading, starting, hasNoQuestions, onStart,
+  exam, questions, questionsByModule, loading, starting, hasNoQuestions, onStart, guest, home,
 }: Props) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="flex h-16 shrink-0 items-center border-b border-rule px-4 md:px-8">
-        <Link href="/dashboard" className="flex min-h-11 items-center" aria-label="Kabinet">
+        <Link href={home.href} className="flex min-h-11 items-center" aria-label={home.label}>
           <Wordmark />
         </Link>
       </header>
@@ -145,6 +149,19 @@ export default function BriefingScreen({
                 </ul>
               </section>
 
+              {/* Said before the clock starts, not after the paper is done:
+                  finding out at the end would feel like a trap. */}
+              {guest && (
+                <section className={`${CARD} p-5`}>
+                  <h2 className="m-0 mb-2 text-[17px] font-semibold text-ink">Hesab olmadan başlaya bilərsiniz</h2>
+                  <p className="m-0 max-w-[60ch] text-[15px] leading-relaxed text-ink-soft">
+                    İmtahanı indi keçin. Sonda bölmələr üzrə balınızı görəcəksiniz. Tam nəticə, yəni hər sualın
+                    izahı, yazı hissəsinin qiymətləndirilməsi və tarixçə üçün pulsuz hesab yaratmaq kifayətdir.
+                    Cəhdiniz hesabınıza köçürülür.
+                  </p>
+                </section>
+              )}
+
               <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                 <button
                   type="button"
@@ -154,7 +171,7 @@ export default function BriefingScreen({
                 >
                   {starting ? 'Başladılır…' : 'İmtahana başla'}
                 </button>
-                <Link href="/dashboard" className={BTN_SECONDARY}>Panelə qayıt</Link>
+                <Link href={home.href} className={BTN_SECONDARY}>{home.label}</Link>
               </div>
               {hasNoQuestions && (
                 <p className="m-0 text-[15px] font-semibold text-accent-deep">

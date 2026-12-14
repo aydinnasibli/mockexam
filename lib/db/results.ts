@@ -218,3 +218,31 @@ export async function getResultDetail(
     })),
   };
 }
+
+/**
+ * A result id's shape: a 24-character Mongo ObjectId hex for attempts carried
+ * over from Mongo, a uuid for every attempt filed since. Checked before the id
+ * reaches a query.
+ */
+export function isResultId(id: string): boolean {
+  return /^[0-9a-f]{24}$/i.test(id)
+    || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+/**
+ * One attempt by id, with the id of whoever owns it.
+ *
+ * For the guest result preview, which has only the id from its URL. The caller
+ * decides from `userId` whether the visitor may see it.
+ */
+export async function getResultById(
+  resultId: string,
+): Promise<(ResultSummary & { userId: string }) | null> {
+  if (!isResultId(resultId)) return null;
+  const [row] = await db
+    .select({ ...summaryColumns, userId: examResults.userId })
+    .from(examResults)
+    .where(eq(examResults.id, resultId))
+    .limit(1);
+  return row ? { ...mapSummary(row), userId: row.userId } : null;
+}

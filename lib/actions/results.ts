@@ -12,7 +12,6 @@ import {
   examResults,
   examAnswers,
   purchases,
-  userSettings,
 } from '@/lib/db/schema';
 import { getExamByIdAdmin } from '@/lib/db/exams';
 import { isRateLimited, limited } from '@/lib/infra/rate-limit';
@@ -24,22 +23,9 @@ import { gradeAnswers } from '@/lib/domain/grading';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/infra/analytics';
 import { captureException, captureMessage } from '@/lib/infra/observability';
 import { hasExamAccess } from '@/lib/db/entitlements';
-import { getUserContact } from '@/lib/db/users';
-import { sendMail } from '@/lib/infra/mail';
-import { resultEmail } from '@/lib/domain/emails';
-import { absoluteUrl } from '@/lib/shared/seo';
-
-/**
- * Bounds a result id before it reaches a query.
- *
- * Was `mongoose.isValidObjectId`. Result ids are `text` now: rows carried over
- * from Mongo keep their 24-character ObjectId hex, rows created since take a
- * uuid. Both are accepted, anything else is refused here.
- */
-function validResultId(id: string): boolean {
-  return /^[0-9a-f]{24}$/i.test(id)
-    || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-}
+import { sendResultEmail } from '@/lib/db/result-email';
+import { isResultId } from '@/lib/db/results';
+import { currentCandidate, guestIpLimited, isGuestId, GUEST_PREFIX } from '@/lib/infra/candidate';
 
 type AnswerRecord = {
   questionId: string;
@@ -329,12 +315,17 @@ export async function saveExamResult(data: {
   startedAt: string;
   durationSeconds: number;
   answers: ClientAnswerInput[];
-}): Promise<{ resultId: string; attemptNumber: number } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+}): Promise<{ resultId: string; attemptNumber: number; guest: boolean } | { error: string }> {
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
-  // 5 submissions per user per 5 minutes — prevents spam
-  if (await isRateLimited(`submit:${userId}`, 5, 5 * 60_000)) {
+  // 5 submissions per user per 5 minutes — prevents spam. Guests also share a
+  // per-address budget, since their id is a cookie they can throw away.
+  if (
+    await isRateLimited(`submit:${userId}`, 5, 5 * 60_000)
+    || await guestIpLimited(me, 'submit', 20, 60 * 60_000)
+  ) {
     return { error: 'Çox tez-tez imtahan göndərdiniz. Bir az gözləyin.' };
   }
 
@@ -595,9 +586,15 @@ export async function saveExamResult(data: {
      *     the final band, from `runWritingGrade`. If the review page wins the
      *     race for the grading claim, this pass simply stands down.
      */
+    /*
+     * Not for a guest. Their essays wait, still pending, until the attempt is
+     * claimed into an account: the paid grader runs only for people who signed
+     * up, and an email has nowhere to go yet. The review page grades them when
+     * the new account first opens the attempt.
+     */
     const resultId = result.id;
     const hasPendingWriting = answerRecords.some(a => a.writingPending);
-    after(async () => {
+    if (!me.guest) after(async () => {
       try {
         if (!hasPendingWriting) {
           await sendResultEmail(resultId);
@@ -621,76 +618,10 @@ export async function saveExamResult(data: {
       durationSeconds: safeDurationSeconds,
     });
 
-    return { resultId: result.id, attemptNumber };
+    return { resultId: result.id, attemptNumber, guest: me.guest };
   } catch (err) {
     void captureException(err, { tags: { action: 'saveExamResult' } });
     return { error: 'Server xətası baş verdi.' };
-  }
-}
-
-/**
- * Email a filed result to its candidate, built from the stored row so it shows
- * exactly what the results page shows.
- *
- * Skipped for a candidate who switched result emails off in Settings, and for
- * a deleted account. Never throws: an email must not fail what triggered it.
- * Keyed on the result id, so it reaches each attempt once.
- */
-async function sendResultEmail(resultId: string): Promise<void> {
-  try {
-    const [r] = await db
-      .select({
-        userId:          examResults.userId,
-        examId:          examResults.examId,
-        examTitle:       examResults.examTitle,
-        examType:        examResults.examType,
-        attemptNumber:   examResults.attemptNumber,
-        score:           examResults.score,
-        overallBand:     examResults.overallBand,
-        totalScaled:     examResults.totalScaled,
-        durationSeconds: examResults.durationSeconds,
-        moduleScores:    examResults.moduleScores,
-      })
-      .from(examResults)
-      .where(eq(examResults.id, resultId))
-      .limit(1);
-    if (!r) return;
-
-    const [pref] = await db
-      .select({ emailResults: userSettings.emailResults })
-      .from(userSettings)
-      .where(eq(userSettings.userId, r.userId))
-      .limit(1);
-    if (pref && !pref.emailResults) return;
-
-    const contact = await getUserContact(r.userId);
-    if (!contact) return;
-
-    await sendMail({
-      to: contact.email,
-      idempotencyKey: `result/${resultId}`,
-      ...resultEmail({
-        firstName:       contact.firstName,
-        examTitle:       r.examTitle,
-        examType:        r.examType ?? '',
-        attemptNumber:   r.attemptNumber,
-        scorePercent:    Number(r.score),
-        overallBand:     r.overallBand == null ? undefined : Number(r.overallBand),
-        totalScaled:     r.totalScaled ?? undefined,
-        durationSeconds: r.durationSeconds,
-        modules: r.moduleScores.map(m => ({
-          name:    m.moduleName,
-          correct: m.correct,
-          total:   m.total,
-          percent: m.scorePercent,
-          band:    m.band,
-          pending: m.pending,
-        })),
-        reviewUrl: absoluteUrl(`/dashboard/analytics/${encodeURIComponent(r.examId)}/${r.attemptNumber}/review`),
-      }),
-    });
-  } catch (err) {
-    void captureException(err, { tags: { action: 'sendResultEmail' }, extra: { resultId } });
   }
 }
 
@@ -841,6 +772,12 @@ async function gradePendingWritingOnResult(
    * type-checked filter below still decides what actually gets graded.
    */
   if (!records.some(r => r.writingPending)) return { graded: 0, pending: 0 };
+
+  // A guest's essays wait for the account they are claimed into: the paid
+  // grader is part of what signing up unlocks. See `saveExamResult`.
+  if (isGuestId(result.userId)) {
+    return { graded: 0, pending: records.filter(r => r.writingPending).length };
+  }
 
   // Someone else is already grading this result. Their pass will resolve the
   // same essays, so report them as pending rather than paying to duplicate it.
@@ -1074,6 +1011,12 @@ export async function reevaluatePendingWriting(
 
 // ── Admin: writing-evaluation problems dashboard ────────────────────────────
 
+/**
+ * Guest attempts are not in the writing queue: their essays are graded only
+ * once the attempt is claimed into an account. See `lib/infra/candidate.ts`.
+ */
+const NOT_GUEST_RESULT = sql`left(${examResults.userId}, ${GUEST_PREFIX.length}) <> ${GUEST_PREFIX}`;
+
 export interface WritingEvalProblem {
   resultId: string;
   userId: string;
@@ -1115,7 +1058,7 @@ export async function getWritingEvalProblems(): Promise<WritingEvalProblem[]> {
     })
     .from(examAnswers)
     .innerJoin(examResults, eq(examResults.id, examAnswers.resultId))
-    .where(eq(examAnswers.writingPending, true))
+    .where(and(eq(examAnswers.writingPending, true), NOT_GUEST_RESULT))
     .orderBy(desc(examResults.completedAt))
     .limit(1000);
 
@@ -1153,7 +1096,7 @@ export async function adminRegradeResult(
   if (adminId && await limited('expensive', 'regrade-one', adminId)) {
     return { error: 'Çox tez-tez yenidən qiymətləndirdiniz. Bir az gözləyin.' };
   }
-  if (!validResultId(resultId)) return { error: 'Yanlış nəticə ID.' };
+  if (!isResultId(resultId)) return { error: 'Yanlış nəticə ID.' };
   try {
     const result = await loadGradable(eq(examResults.id, resultId));
     if (!result) return { error: 'Nəticə tapılmadı.' };
@@ -1198,7 +1141,7 @@ export async function adminRegradeAllPending(): Promise<
       .selectDistinct({ id: examResults.id, completedAt: examResults.completedAt })
       .from(examAnswers)
       .innerJoin(examResults, eq(examResults.id, examAnswers.resultId))
-      .where(eq(examAnswers.writingPending, true))
+      .where(and(eq(examAnswers.writingPending, true), NOT_GUEST_RESULT))
       .orderBy(asc(examResults.completedAt))
       .limit(REGRADE_MAX_RESULTS);
 

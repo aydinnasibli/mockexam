@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ExamTypeContent } from '@/lib/domain/exam-content';
 import { formatPostDate, type Post } from '@/lib/domain/blog';
 import { Reveal } from '@/components/ui/motion';
+import FaqItem from '@/components/ui/FaqItem';
 import { CARD, H2, LABEL, SECTION } from '@/components/ui/type-styles';
 
 /**
@@ -86,15 +87,14 @@ export default function TypeContent({ content, posts = [] }: { content: ExamType
             </Reveal>
             <Reveal className="border-t border-rule lg:col-span-8">
               {content.faq.map((item, i) => (
-                <details key={item.q} className="group border-b border-rule" open={i === 0}>
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4">
-                    <span className="text-[17px] font-semibold text-ink">{item.q}</span>
-                    <svg className="h-5 w-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M5 7.5l5 5 5-5" />
-                    </svg>
-                  </summary>
+                <FaqItem
+                  key={item.q}
+                  defaultOpen={i === 0}
+                  summaryClassName="min-h-14 py-4"
+                  question={<span className="text-[17px] font-semibold text-ink">{item.q}</span>}
+                >
                   <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
-                </details>
+                </FaqItem>
               ))}
             </Reveal>
           </div>

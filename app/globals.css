@@ -291,8 +291,8 @@
 
   /* Selection */
   ::selection {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-deep);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
   }
 
   /* Loading UI that waits its turn: invisible for 350ms, so a response that

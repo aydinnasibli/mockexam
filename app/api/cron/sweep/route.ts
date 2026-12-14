@@ -1,8 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { lte } from 'drizzle-orm';
+import { and, lt, lte, sql } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
-import { examSessions, playedAudio } from '@/lib/db/schema';
+import { examSessions, playedAudio, users } from '@/lib/db/schema';
+import { GUEST_LIFETIME_DAYS, GUEST_PREFIX } from '@/lib/infra/candidate';
 import { captureException } from '@/lib/infra/observability';
 
 /**
@@ -57,15 +58,26 @@ export async function GET(request: Request) {
      * of a backlog that is the largest response this app ever produces, on a
      * route with no `maxDuration` set.
      */
-    const [sessions, audio] = await Promise.all([
+    /*
+     * Guests whose work was never claimed into an account. Their cookie lasts
+     * as long as this, so nobody can come back for it afterwards. Deleting the
+     * `users` row cascades to their sessions, audio claims and results.
+     */
+    const guestCutoff = new Date(now.getTime() - GUEST_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
+    const [sessions, audio, guests] = await Promise.all([
       db.delete(examSessions).where(lte(examSessions.expiresAt, now)),
       db.delete(playedAudio).where(lte(playedAudio.expiresAt, now)),
+      db.delete(users).where(and(
+        sql`left(${users.id}, ${GUEST_PREFIX.length}) = ${GUEST_PREFIX}`,
+        lt(users.createdAt, guestCutoff),
+      )),
     ]);
 
     return NextResponse.json({
       sweptAt: now.toISOString(),
       examSessions: sessions.rowCount ?? 0,
       playedAudio: audio.rowCount ?? 0,
+      guests: guests.rowCount ?? 0,
     });
   } catch (err) {
     void captureException(err, { tags: { action: 'cronSweep' } });

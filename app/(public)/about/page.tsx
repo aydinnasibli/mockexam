@@ -31,7 +31,7 @@ const aboutSchema = webPageSchema({
 /** The statement ledger: what the platform refuses, and what it commits to. */
 const REFUSE = [
   { title: "Oyunlaşdırma", line: "Ulduz, seriya, gündəlik bildiriş yoxdur. Ölçü baldır." },
-  { title: "Ödəniş divarı", line: "Bütün sınaqlar pulsuzdur. Yalnız hesab yaratmaq lazımdır." },
+  { title: "Ödəniş divarı", line: "Bütün sınaqlar pulsuzdur. Hesab yalnız tam nəticə üçün lazımdır." },
   { title: "“Qarantili 100 bal”", line: "Nəticəni tələbə yazır — biz ölçü və izahat veririk." },
 ];
 

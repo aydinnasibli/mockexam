@@ -26,7 +26,8 @@ interface CookieEntry {
 
 /*
  * Keep in step with the code that sets these: Clerk (auth), Cloudflare Turnstile
- * behind Clerk's bot protection, and PostHog as configured in
+ * behind Clerk's bot protection, the guest cookie (lib/infra/candidate.ts),
+ * and PostHog as configured in
  * instrumentation-client.ts (`persistence: 'localStorage+cookie'`).
  */
 const COOKIES: CookieEntry[] = [
@@ -37,6 +38,14 @@ const COOKIES: CookieEntry[] = [
     description:
       'Clerk autentifikasiya xidməti tərəfindən yerləşdirilir. Hesabınıza daxil olduğunuzu yadda saxlayır və hər sorğuda girişinizi təsdiqləyir. Bu cookie-lər olmadan hesaba daxil olmaq mümkün deyil, ona görə deaktiv edilə bilmir.',
     duration: '__session — 60 saniyə, avtomatik yenilənir; __client və __client_uat — hesabdan çıxana və ya sessiya bitənə qədər.',
+  },
+  {
+    kind: 'necessary',
+    title: 'Hesabsız sınaq (Testcentre)',
+    names: 'tc_guest',
+    description:
+      'Sınağa hesab olmadan başladıqda yerləşdirilir. Təsadüfi qonaq identifikatorunu saxlayır ki, sınağınız və nəticəniz yalnız bu brauzerdə Sizə görünsün və hesab yaratdıqda hesabınıza köçürülsün. Ad və ya e-poçtla əlaqələndirilmir.',
+    duration: '30 gün, və ya sınaq hesabınıza köçürülənə qədər.',
   },
   {
     kind: 'necessary',

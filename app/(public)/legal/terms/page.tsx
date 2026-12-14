@@ -45,7 +45,7 @@ Hesabınızı silmək istədikdə info@testcentre.az ünvanına müraciət edin.
   {
     id: 'fees',
     title: 'Ödənişsiz xidmət',
-    content: `Platformadakı bütün sınaq imtahanları pulsuzdur. Başlamaq üçün yalnız hesab yaratmaq tələb olunur; kart məlumatı istənilmir, gizli ödəniş və ya avtomatik yenilənən abunəlik yoxdur.
+    content: `Platformadakı bütün sınaq imtahanları pulsuzdur. Sınağa hesab olmadan başlamaq olar; tam nəticəni görmək üçün hesab yaratmaq tələb olunur. Kart məlumatı istənilmir, gizli ödəniş və ya avtomatik yenilənən abunəlik yoxdur.
 
 Gələcəkdə ödənişli xidmət əlavə edilərsə, bu barədə qeydiyyatda olan e-poçt ünvanınıza əvvəlcədən bildiriş göndəriləcək və ödənişli xidmətlər yalnız Sizin ayrıca razılığınızla təqdim ediləcək.
 

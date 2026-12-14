@@ -27,6 +27,8 @@ Bu Məxfilik Siyasəti 11 may 2010-cu il tarixli "Fərdi məlumatlar haqqında" 
 
 İmtahan sessiyası məlumatları: sessiyanın başlanğıc vaxtı, cavabların qaralaması və dinlənilmiş audio yazılarının qeydi.
 
+Hesabsız keçilən sınaqlar: sınağa hesab olmadan başladıqda brauzerinizə təsadüfi qonaq identifikatoru olan cookie yazılır və sessiya, cavablar və nəticə həmin identifikatorla saxlanılır. Bu məlumatlar heç bir ad və ya e-poçtla əlaqələndirilmir. Sonra hesab yaratdıqda və ya hesaba daxil olduqda həmin sınaqlar hesabınıza köçürülür.
+
 Texniki məlumatlar: IP ünvanı, brauzer növü, cihaz tipi. IP ünvanı təhlükəsizlik və sui-istifadənin qarşısını almaq üçün istifadə olunur. PostHog vasitəsilə səhifə baxışları, istifadə hadisələri və texniki xətalar qeydə alınır; hesaba daxil olduqda bu məlumatlar e-poçt ünvanı olmadan, yalnız hesab identifikatorunuzla əlaqələndirilir. Cookie bildirişini bağladıqdan sonra PostHog sessiya təkrarını (session replay) da qeydə ala bilər; təkrarda daxil etdiyiniz bütün məlumatlar, həmçinin suallar, mətnlər və esselər gizlədilir, lakin səhifədə göstərilən digər məlumatlar (məsələn, hesab panelindəki adınız və e-poçt ünvanınız) görünə bilər.
 
 Əlaqə formu: adınız, e-poçt ünvanınız, mövzu və mesajın mətni. Bu məlumatlar verilənlər bazasında saxlanılmır — Resend xidməti vasitəsilə e-poçt kimi bizə çatdırılır, göstərdiyiniz ünvana isə mesajın alındığını təsdiqləyən avtomatik məktub göndərilir.
@@ -86,6 +88,7 @@ Beynəlxalq ötürülmə ilə bağlı suallarınız üçün: info@testcentre.az`
     title: 'Saxlanma müddətləri',
     content: `Hesab və təhsil məlumatları (profil, sınaq nəticələri, cavablar, parametrlər): hesab aktiv olduğu müddətdə.
 İmtahan sessiyası məlumatları: 7 (yeddi) gün — müddətin sonunda avtomatik silinir.
+Hesaba köçürülməmiş qonaq sınaqları: 30 (otuz) gün — müddətin sonunda avtomatik silinir.
 Dinlənilmiş audio qeydləri: 24 (iyirmi dörd) saat — müddətin sonunda avtomatik silinir.
 Əvvəllər edilmiş ödənişlərin qeydləri: vergi və mühasibat qanunvericiliyinə uyğun olaraq 5 (beş) il saxlanılır.
 Sorğu tezliyi sayğacları: bir neçə dəqiqə.

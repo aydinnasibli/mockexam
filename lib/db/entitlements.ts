@@ -9,10 +9,10 @@ import { HIDDEN_EXAM_TYPES } from '@/lib/domain/exam-types';
  *
  * Every gate — pages, server actions, route handlers — must go through here.
  *
- * Test Centre is free: any signed-in account may sit any ACTIVE paper of a
- * type the site currently offers (see `HIDDEN_EXAM_TYPES`). The
- * sign-up is the only requirement, and the caller has already resolved the
- * user id from the session before getting here.
+ * Test Centre is free: anyone, signed in or a guest (see
+ * `lib/infra/candidate.ts`), may sit any ACTIVE paper of a type the site
+ * currently offers (see `HIDDEN_EXAM_TYPES`). An account is needed only to see
+ * the full result.
  *
  * An INACTIVE or hidden-type paper stays open to anyone who bought it while payments were
  * running. Deactivation takes a paper out of the catalog; it must not lock a
@@ -24,7 +24,9 @@ import { HIDDEN_EXAM_TYPES } from '@/lib/domain/exam-types';
  * removed, so payments can be switched back on by changing this function.
  */
 export async function hasExamAccess(userId: string, examId: string): Promise<boolean> {
-  if (!userId || !examId) return false;
+  // An empty `userId` asks about a visitor with no identity yet: only the open
+  // catalog applies, since a purchase can never match it.
+  if (!examId) return false;
   const [row] = await db
     .select({ id: exams.id })
     .from(exams)

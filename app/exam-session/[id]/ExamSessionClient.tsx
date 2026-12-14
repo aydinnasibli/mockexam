@@ -97,6 +97,14 @@ interface Props {
    * `SessionQuestionMeta`.
    */
   questionMeta: SessionQuestionMeta[];
+  /**
+   * Signed out. A guest sits the paper exactly as an account does; only the
+   * ending differs: the result goes to the guest preview at `/results/<id>`,
+   * where a free account unlocks the full review.
+   */
+  guest: boolean;
+  /** Where "back" goes: the dashboard, or the paper's page for a guest. */
+  home: { href: string; label: string };
 }
 
 /**
@@ -133,7 +141,7 @@ function formatTime(seconds: number) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function ExamSessionClient({ exam, questionMeta }: Props) {
+export default function ExamSessionClient({ exam, questionMeta, guest, home }: Props) {
   const router = useRouter();
   const startedAtRef  = useRef<Date | null>(null);
   const currentIdxRef = useRef(0);
@@ -345,7 +353,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
     async function init() {
       const peek = await peekExamSession(exam.id);
       if ('error' in peek) {
-        router.push('/dashboard');
+        router.push(home.href);
         return;
       }
       if (!peek.exists) {
@@ -408,7 +416,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
       clearPersistedSession(exam.id);
       setPhase('briefing');
     });
-  }, [exam.id, router, restoreDraft, syncClock]);
+  }, [exam.id, router, restoreDraft, syncClock, home.href]);
 
   /** Rejoin the running attempt exactly where it was left. */
   const continueExam = useCallback(() => {
@@ -758,7 +766,9 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
       clearPersistedSession(exam.id);
       setSubmitted(true);
       toast.success('İmtahan tamamlandı! Nəticələr hazırlanır...');
-      router.push(`/dashboard/analytics/${exam.id}/${result.attemptNumber}/review`);
+      router.push(result.guest
+        ? `/results/${result.resultId}`
+        : `/dashboard/analytics/${exam.id}/${result.attemptNumber}/review`);
     } catch {
       toast.error('Nəticə göndərilmədi. Yenidən cəhd edin.');
       setSubmitting(false);
@@ -1478,6 +1488,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
         restarting={restarting}
         onContinue={continueExam}
         onRestart={() => void restartExam()}
+        home={home}
       />
     );
   }
@@ -1494,6 +1505,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
         starting={starting}
         hasNoQuestions={hasNoQuestions}
         onStart={startExam}
+        guest={guest}
+        home={home}
       />
     );
   }
@@ -1598,6 +1611,7 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
       {/* ── Top bar ── */}
       <SessionTopBar
         title={exam.title}
+        homeHref={home.href}
         running={phase === 'running'}
         grid={hasNoQuestions ? undefined : {
           open: showGrid,
@@ -1671,8 +1685,8 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
             <p className="text-sm mb-6 leading-relaxed">
               Bu imtahan üçün sual bankı hazırlanır. Tezliklə əlçatan olacaq.
             </p>
-            <Button href="/dashboard">
-              Panelə qayıt
+            <Button href={home.href}>
+              {home.label}
             </Button>
           </div>
         </main>

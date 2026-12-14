@@ -9,7 +9,7 @@
 export const HOME_FAQ = [
   {
     q: 'Pulsuzdur?',
-    a: 'Bəli, bütün sınaq imtahanları tam pulsuzdur. Yalnız hesab yaratmaq lazımdır, heç bir kart məlumatı tələb olunmur.',
+    a: 'Bəli, bütün sınaq imtahanları tam pulsuzdur. Sınağa hesab olmadan başlaya bilərsiniz; tam nəticəni görmək üçün pulsuz hesab yaratmaq kifayətdir. Heç bir kart məlumatı tələb olunmur.',
   },
   {
     q: 'Bal necə hesablanır?',

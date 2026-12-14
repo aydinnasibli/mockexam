@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { auth } from '@clerk/nextjs/server';
+import { currentCandidate } from '@/lib/infra/candidate';
+import { examPath } from '@/lib/domain/exam-content';
 import { getExamByIdAdmin } from '@/lib/db/exams';
 import { getSessionQuestionMeta } from '@/lib/actions/questions';
 import { hasExamAccess } from '@/lib/db/entitlements';
@@ -21,31 +22,40 @@ const PRIVATE = { robots: { index: false, follow: false } };
 
 export async function generateMetadata({ params }: Props) {
   // `getExamByIdAdmin` reads inactive papers too, and `loading.tsx` means this
-  // page streams — so without this check a signed-out visitor would receive the
-  // title of any paper whose id they guessed, before the redirect below lands.
-  const { userId } = await auth();
-  if (!userId) return PRIVATE;
-
+  // page streams — so the title is only given for a paper this visitor may sit,
+  // or anyone could read the title of a withdrawn paper by guessing its id.
   const { id } = await params;
-  const exam = await getExamByIdAdmin(id);
-  if (!exam) return PRIVATE;
+  const me = await currentCandidate();
+  const [exam, hasAccess] = await Promise.all([
+    getExamByIdAdmin(id),
+    hasExamAccess(me?.id ?? '', id),
+  ]);
+  if (!exam || !hasAccess) return PRIVATE;
   return { ...PRIVATE, title: `${exam.title} — İmtahan` };
 }
 
 export default async function ExamSessionPage({ params }: Props) {
   const { id } = await params;
-  const { userId, redirectToSignIn } = await auth();
 
-  if (!userId) return redirectToSignIn();
-
+  /*
+   * No sign-in here. Anyone may sit an open paper: a signed-out visitor becomes
+   * a guest when they press Start (`beginExamSession`), and an account is asked
+   * for only to see the full result. See `lib/infra/candidate.ts`.
+   */
+  const me = await currentCandidate();
   const [exam, hasAccess] = await Promise.all([
     getExamByIdAdmin(id),
-    hasExamAccess(userId, id),
+    hasExamAccess(me?.id ?? '', id),
   ]);
 
-  // Free for every signed-in user; no access here means the paper is not
-  // open (inactive and never bought), which to the candidate is "not found".
+  // No access means the paper is not open (inactive and never bought), which
+  // to the candidate is "not found".
   if (!exam || !hasAccess) notFound();
+
+  const signedIn = !!me && !me.guest;
+  const home = signedIn
+    ? { href: '/dashboard', label: 'Panelə qayıt' }
+    : { href: examPath(exam), label: 'Geri qayıt' };
 
   /*
    * Only the paper's SKELETON is serialised into the page: ids, modules, order,
@@ -56,5 +66,5 @@ export default async function ExamSessionPage({ params }: Props) {
    */
   const questionMeta = await getSessionQuestionMeta(id);
 
-  return <ExamSessionClient exam={exam} questionMeta={questionMeta} />;
+  return <ExamSessionClient exam={exam} questionMeta={questionMeta} guest={!signedIn} home={home} />;
 }

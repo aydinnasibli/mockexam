@@ -58,8 +58,8 @@ export async function GET() {
 > verilir.
 
 Testcentre-də bütün sınaq imtahanları pulsuzdur — kurs və ya abunəlik deyil.
-Başlamaq üçün yalnız hesab yaratmaq lazımdır, cəhdlərin sayı limitsizdir. Bütün
-məzmun Azərbaycan dilindədir.
+Sınağa hesab olmadan başlamaq olar; tam nəticəni görmək üçün pulsuz hesab
+yaradılır. Cəhdlərin sayı limitsizdir. Bütün məzmun Azərbaycan dilindədir.
 
 ## İmtahan növləri
 
@@ -80,7 +80,7 @@ ${LEVEL_TESTS.map((t) => `- [${t.language} səviyyə testi](${BASE_URL}${levelTe
 
 ## Qeydlər
 
-- Bütün sınaqlar pulsuzdur; qeydiyyat tələb olunur.
+- Bütün sınaqlar pulsuzdur; qeydiyyat yalnız tam nəticə üçün tələb olunur.
 - Nəticələr: IELTS üçün 0–9 band, SAT üçün 400–1600 şkala, digərləri üçün faiz.
 - Saytda reklam izləməsi yoxdur.
 `;

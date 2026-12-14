@@ -23,6 +23,7 @@ export const ANALYTICS_EVENTS = {
   examStarted:       'exam_started',
   examSubmitted:     'exam_submitted',
   writingGraded:     'writing_graded',
+  guestResultsClaimed: 'guest_results_claimed',
 } as const;
 
 export type AnalyticsEvent = typeof ANALYTICS_EVENTS[keyof typeof ANALYTICS_EVENTS];

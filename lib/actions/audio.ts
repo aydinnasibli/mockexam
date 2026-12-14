@@ -1,20 +1,21 @@
 'use server';
 
-import { auth } from '@clerk/nextjs/server';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { db } from '@/lib/infra/db';
 import { examSessions, playedAudio } from '@/lib/db/schema';
 import { isRateLimited } from '@/lib/infra/rate-limit';
 import { captureException } from '@/lib/infra/observability';
 import { hasExamAccess } from '@/lib/db/entitlements';
+import { currentCandidate } from '@/lib/infra/candidate';
 
 /** Read-only check — does NOT mark the audio as played. Used on component mount. */
 export async function checkAudioPlayed(
   examId: string,
   audioUrl: string,
 ): Promise<{ alreadyPlayed: boolean } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
   if (!examId || !audioUrl) return { error: 'Invalid params' };
 
   /*
@@ -86,8 +87,9 @@ export async function markAudioPlayed(
   examId: string,
   audioUrl: string,
 ): Promise<{ alreadyPlayed: boolean } | { error: string }> {
-  const { userId } = await auth();
-  if (!userId) return { error: 'Unauthorized' };
+  const me = await currentCandidate();
+  if (!me) return { error: 'Unauthorized' };
+  const userId = me.id;
 
   if (!examId || !audioUrl) return { error: 'Invalid params' };
 

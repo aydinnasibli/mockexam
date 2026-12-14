@@ -48,8 +48,14 @@ describe('hasExamAccess', () => {
     expect(await hasExamAccess(USER, 'hidden')).toBe(false);
   });
 
-  it('refuses a missing user, exam id or exam', async () => {
-    expect(await hasExamAccess('', 'active')).toBe(false);
+  it('opens an active paper to a visitor with no identity yet, and nothing else', async () => {
+    // Anyone may start a paper; the guest id is minted when they press Start.
+    expect(await hasExamAccess('', 'active')).toBe(true);
+    expect(await hasExamAccess('', 'hidden')).toBe(false);
+    expect(await hasExamAccess('', 'hidden-bought')).toBe(false);
+  });
+
+  it('refuses a missing exam id or exam', async () => {
     expect(await hasExamAccess(USER, '')).toBe(false);
     expect(await hasExamAccess(USER, 'nope')).toBe(false);
   });
