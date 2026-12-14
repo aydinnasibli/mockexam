@@ -34,12 +34,33 @@ interface GapFillGroupProps {
   onToggleFlag: (questionId: string) => void;
 }
 
+/**
+ * Reading tasks author their instructions on the task's first question, ahead
+ * of an em dash: "Questions 16-18: Complete the sentences below. … — Clearing
+ * the site … ___". Inside a one-line gap that instruction would run into the
+ * sentence, so it is lifted out as the form's heading. The authored
+ * "Questions 16-18:" prefix is dropped: the screen prints its own numbers, and
+ * the two need not agree.
+ */
+const INSTRUCTION_SPLIT = ' — ';
+const QUESTIONS_PREFIX = /^Questions?\s+\d+(?:\s*[-–]\s*\d+)?\s*:\s*/i;
+
+function splitInstruction(stem: string): { instruction: string; sentence: string } {
+  const at = stem.indexOf(INSTRUCTION_SPLIT);
+  // Only a split whose sentence still holds the blank is an instruction.
+  if (at < 0 || !BLANK.test(stem.slice(at))) return { instruction: '', sentence: stem };
+  return {
+    instruction: stem.slice(0, at).replace(QUESTIONS_PREFIX, '').trim(),
+    sentence: stem.slice(at + INSTRUCTION_SPLIT.length).trim(),
+  };
+}
+
 const GapRow = memo(function GapRow({
-  question: q, number, value, flagged, onOpenChange, onToggleFlag,
-}: GapFillItem & Omit<GapFillGroupProps, 'items'>) {
-  const match = BLANK.exec(q.stem);
-  const before = match ? q.stem.slice(0, match.index) : q.stem;
-  const after = match ? q.stem.slice(match.index + match[0].length) : '';
+  question: q, stem, number, value, flagged, onOpenChange, onToggleFlag,
+}: GapFillItem & { stem: string } & Omit<GapFillGroupProps, 'items'>) {
+  const match = BLANK.exec(stem);
+  const before = match ? stem.slice(0, match.index) : stem;
+  const after = match ? stem.slice(match.index + match[0].length) : '';
   // The word right after the blank ("." or "room.") stays on the box's line,
   // so a narrow screen never strands a lone full stop beneath it.
   const glue = /^\S*/.exec(after)?.[0] ?? '';
@@ -57,7 +78,7 @@ const GapRow = memo(function GapRow({
       autoComplete="off"
       autoCapitalize="off"
       spellCheck={false}
-      className={`mx-1 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-center placeholder:font-mono placeholder:text-[13px] placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary ${
+      className={`mx-1 my-0.5 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-center placeholder:font-mono placeholder:text-[13px] placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary ${
         filled ? 'border-primary' : 'border-rule'
       }`}
     />
@@ -72,7 +93,7 @@ const GapRow = memo(function GapRow({
       <span className="mt-2.5 flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm bg-primary px-1 font-mono text-[12px] font-semibold text-on-primary tabular-nums">
         {number}
       </span>
-      <div className="min-w-0 flex-1 text-base leading-[2.75rem] text-ink md:text-[17px]">
+      <div className="min-w-0 flex-1 py-2 text-base leading-relaxed text-ink md:text-[17px]">
         <MathText text={before} />
         <span className="whitespace-nowrap">
           {input}
@@ -100,16 +121,23 @@ function GapFillGroup({ items, onOpenChange, onToggleFlag }: GapFillGroupProps) 
   if (items.length === 0) return null;
   const first = items[0].number;
   const last = items[items.length - 1].number;
+  const { instruction, sentence: firstStem } = splitInstruction(items[0].question.stem);
   return (
     <section aria-label={`Suallar ${first}–${last}`}>
       <p className="mb-2 text-[13px] font-semibold text-ink-soft">
         {items.length > 1 ? `Suallar ${first}–${last}` : `Sual ${first}`} · Boşluqları doldurun
       </p>
+      {instruction && (
+        <p className="mb-3 text-[15px] leading-relaxed whitespace-pre-line text-ink">
+          <MathText text={instruction} />
+        </p>
+      )}
       <ol className="m-0 list-none rounded-sm border border-rule bg-bg px-4 py-1">
-        {items.map(item => (
+        {items.map((item, i) => (
           <GapRow
             key={item.question.id}
             {...item}
+            stem={i === 0 ? firstStem : item.question.stem}
             onOpenChange={onOpenChange}
             onToggleFlag={onToggleFlag}
           />
