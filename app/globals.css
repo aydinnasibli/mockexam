@@ -4,14 +4,14 @@
 
 @theme {
   /* ── Page width ─────────────────────────────────────────
-     content: the column every page centres on (see `shell`). 90rem fills a
-       1366 laptop edge to edge; it widens to 100rem on 1920+ monitors (below)
-       so large screens do not show a narrow strip between empty margins.
+     content: the column every page centres on (see `shell`). 80rem, the same
+       as Tailwind's max-w-7xl: the owner's choice (2026-12-14), and the width
+       the homepage was designed at. A wider 90/100rem column was tried and
+       reverted; on 1920+ screens the margins either side are deliberate.
      measure: the reading width for running text, whatever the column does.
-       In `ch`, not rem, so it holds at every text size: 44rem was ~100
-       characters a line at 14px and ~88 at 17px. 
+       In `ch`, not rem, so it holds at every text size.
      gutter: side padding, growing with the viewport instead of in one step. */
-  --container-content: 90rem;
+  --container-content: 80rem;
   --container-measure: 65ch;
   --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
 
@@ -138,15 +138,13 @@
    background and rules, and the shell centres the content inside them. */
 
 /* The column every page centres on, sized by the tokens at the top of
-   @theme. Was `mx-auto w-full max-w-320 px-6 lg:px-10` repeated at 25 call
-   sites, then the stock 80rem max-w-7xl, which left 1920 and 2560 screens with
-   content in a strip between wide empty margins. */
+   @theme (80rem = max-w-7xl). Was `mx-auto w-full max-w-320 px-6 lg:px-10`
+   repeated at 25 call sites. */
 @utility shell {
   width: 100%;
   max-width: var(--container-content);
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
-  @media (width >= 120rem) { max-width: 100rem; }
 }
 
 

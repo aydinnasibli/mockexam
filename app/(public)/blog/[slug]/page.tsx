@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ArticleBody from '@/components/blog/ArticleBody';
+import ShareBar from '@/components/blog/ShareBar';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { FadeUp } from '@/components/ui/motion';
 import { LABEL, LEDE, SECTION } from '@/components/ui/type-styles';
@@ -48,6 +49,7 @@ export default async function BlogPost({ params }: Props) {
   if (!post) notFound();
 
   const path = `/blog/${post.slug}`;
+  const others = visiblePosts().filter((p) => p.slug !== post.slug).slice(0, 3);
   const trail: readonly Crumb[] = [
     { name: 'Ana səhifə', short: 'Ana', path: '/' },
     { name: 'Bloq', path: '/blog' },
@@ -108,6 +110,7 @@ export default async function BlogPost({ params }: Props) {
             <p className="m-0 font-mono text-[13px] text-ink-soft">
               {BLOG_AUTHOR} · <time dateTime={post.updated}>{formatPostDate(post.updated)}</time> · {readingMinutes(post)} dəq oxu
             </p>
+            <ShareBar url={absoluteUrl(path)} title={post.title} />
             </div>
           </FadeUp>
         </header>
@@ -136,7 +139,11 @@ export default async function BlogPost({ params }: Props) {
                 </section>
               )}
 
-              <footer className="mt-14 flex max-w-[65ch] flex-col gap-4 rounded-lg border border-rule bg-surface-2 p-6 text-[15px] leading-relaxed text-ink-soft">
+              <div className="mt-14 border-t border-rule pt-8">
+                <ShareBar url={absoluteUrl(path)} title={post.title} label="Yazı faydalı oldusa, paylaşın" />
+              </div>
+
+              <footer className="mt-10 flex max-w-[65ch] flex-col gap-4 rounded-lg border border-rule bg-surface-2 p-6 text-[15px] leading-relaxed text-ink-soft">
                 <div className="flex flex-col gap-1">
                   <p className="m-0 font-semibold text-ink">Bu yazı necə hazırlanıb</p>
                   <p className="m-0">{productionNote(post)}</p>
@@ -146,7 +153,7 @@ export default async function BlogPost({ params }: Props) {
                   <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
                     {post.sources.map((s) => (
                       <li key={s.url}>
-                        <a href={s.url} rel="noopener" className="text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                        <a href={s.url} rel="noopener" className="inline-block py-2.5 text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
                           {s.label}
                         </a>
                       </li>
@@ -162,6 +169,31 @@ export default async function BlogPost({ params }: Props) {
           </div>
         </div>
       </article>
+
+      {/* More posts, so a finished article is not a dead end. */}
+      {others.length > 0 && (
+        <section className={`${SECTION} bg-surface-2`}>
+          <div className="shell">
+            <div className="mx-auto flex max-w-[52rem] flex-col gap-6">
+              <h2 className="m-0 text-[clamp(1.375rem,2vw,1.625rem)] leading-snug font-bold text-ink">Digər yazılar</h2>
+              <ul role="list" className="m-0 flex list-none flex-col border-t border-rule p-0">
+                {others.map((o) => (
+                  <li key={o.slug} className="border-b border-rule">
+                    <Link href={`/blog/${o.slug}`} className="group flex flex-col gap-1 py-5">
+                      <h3 className="m-0 text-lg leading-snug font-semibold text-ink group-hover:underline group-hover:decoration-ink/30 group-hover:underline-offset-4">
+                        {o.title}
+                      </h3>
+                      <span className="font-mono text-[13px] text-ink-soft">
+                        {formatPostDate(o.updated)} · {readingMinutes(o)} dəq oxu
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
