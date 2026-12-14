@@ -67,40 +67,34 @@ export default function HomeContent({ programs, upcoming, levelTest }: Props) {
           </FadeUp>
 
           <FadeUp delay={0.1} className="flex justify-center lg:col-span-5 lg:justify-end">
-            <svg className="h-auto w-full max-w-115" viewBox="0 0 460 360" fill="none" role="img" aria-label="İmtahan vərəqi, qulaqlıq, saniyəölçən və səviyyə pillələri təsviri">
-              <rect x="20" y="20" width="420" height="320" rx="12" fill="#F3F1EA" stroke="#E8E5DC" strokeWidth="1.5" />
-              <rect x="136" y="48" width="196" height="244" rx="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
-              <rect x="156" y="72" width="84" height="10" rx="2" fill="#12354E" />
-              <rect x="156" y="96" width="152" height="6" rx="2" fill="#E8E5DC" />
-              <rect x="156" y="110" width="128" height="6" rx="2" fill="#E8E5DC" />
-              <circle cx="164" cy="146" r="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
-              <rect x="182" y="142" width="110" height="8" rx="2" fill="#E8E5DC" />
-              <circle cx="164" cy="176" r="8" fill="#2F5C3E" />
-              <path d="M160 176l3 3 5-6" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="182" y="172" width="120" height="8" rx="2" fill="#1A1A1A" />
-              <circle cx="164" cy="206" r="8" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
-              <rect x="182" y="202" width="96" height="8" rx="2" fill="#E8E5DC" />
-              <path d="M52 292 H122 V252 H192 V212 H262" stroke="#12354E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="52" cy="292" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
-              <circle cx="122" cy="252" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
-              <circle cx="192" cy="212" r="6" fill="#FFFFFF" stroke="#12354E" strokeWidth="3" />
-              <circle cx="262" cy="212" r="7" fill="#C84B24" />
-              <g fontFamily="var(--font-mono)" fontSize="12" fontWeight="600">
-                <text x="44" y="314" fill="#1A1A1A">A1</text>
-                <text x="114" y="274" fill="#1A1A1A">A2</text>
-                <rect x="180" y="222" width="24" height="16" rx="3" fill="#F3F1EA" /><text x="184" y="234" fill="#1A1A1A">B1</text>
-                <rect x="248" y="184" width="26" height="16" rx="3" fill="#F3F1EA" /><text x="252" y="196" fill="#AA360F">B2</text>
-              </g>
-              <rect x="348" y="42" width="24" height="8" rx="2" fill="#1A1A1A" />
-              <rect x="357" y="50" width="6" height="8" fill="#1A1A1A" />
-              <circle cx="360" cy="100" r="44" fill="#FFFFFF" stroke="#1A1A1A" strokeWidth="2" />
-              <circle cx="360" cy="100" r="34" fill="#FAFAF6" stroke="#E8E5DC" strokeWidth="1.5" />
-              <path d="M360 100V78" stroke="#C84B24" strokeWidth="3" strokeLinecap="round" />
-              <path d="M360 100L376 108" stroke="#12354E" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="360" cy="100" r="4" fill="#1A1A1A" />
-              <path d="M312 246 C312 210 388 210 388 246" stroke="#12354E" strokeWidth="8" strokeLinecap="round" />
-              <rect x="300" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
-              <rect x="380" y="242" width="20" height="40" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
+            <svg className="h-auto w-full max-w-120" viewBox="0 0 480 400" fill="none" role="img" aria-label="Masa üstündə imtahan ekranı açıq noutbuk, qulaqlıq, saniyəölçən, karandaş və səviyyə pillələri təsviri">
+              <rect x="1" y="1" width="478" height="398" rx="14" fill="#F3F1EA" stroke="#E8E5DC" strokeWidth="1.5" />
+              <path d="M1 300 H479 V385 a14 14 0 0 1 -14 14 H15 a14 14 0 0 1 -14 -14 Z" fill="#EAE7DE" /><line x1="1" y1="300" x2="479" y2="300" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="28" y="40" width="96" height="92" rx="4" fill="#fff" stroke="#1A1A1A" strokeWidth="1.5" />
+              <path d="M44 102 L65 102 L65 90 L86 90 L86 79 L107 79 L107 68" stroke="#12354E" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" /><circle cx="44" cy="102" r="4" fill="#fff" stroke="#12354E" strokeWidth="2.5" /><circle cx="65" cy="90" r="4" fill="#fff" stroke="#12354E" strokeWidth="2.5" /><circle cx="86" cy="79" r="4" fill="#fff" stroke="#12354E" strokeWidth="2.5" /><circle cx="107" cy="68" r="5" fill="#C84B24" />
+              <rect x="40" y="116" width="40" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="120" y="92" width="270" height="178" rx="10" fill="#1A1A1A" /><rect x="130" y="102" width="250" height="158" rx="3" fill="#fff" />
+              <path d="M130 105 a3 3 0 0 1 3 -3 H377 a3 3 0 0 1 3 3 V126 H130 Z" fill="#12354E" /><rect x="140" y="111" width="54" height="6" rx="2" fill="#E7F2FF" /><rect x="200" y="111" width="28" height="6" rx="2" fill="#E7F2FF" opacity="0.55" />
+              <rect x="334" y="107" width="38" height="14" rx="3" fill="#fff" /><text x="338" y="118" fontFamily="var(--font-mono)" fontSize="10" fontWeight="600" fill="#AA360F">11:42</text>
+              <rect x="140" y="136" width="92" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="147" width="84" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="158" width="96" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="169" width="72" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="180" width="90" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="191" width="64" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="202" width="80" height="4" rx="2" fill="#E8E5DC" />
+              <line x1="244" y1="134" x2="244" y2="226" stroke="#E8E5DC" strokeWidth="1.5" /><rect x="254" y="136" width="110" height="5" rx="2" fill="#1A1A1A" /><rect x="254" y="146" width="70" height="5" rx="2" fill="#1A1A1A" />
+              <rect x="254" y="160" width="116" height="16" rx="3" fill="#FAFAF6" stroke="#E8E5DC" strokeWidth="1.2" /><circle cx="263" cy="168" r="3.5" fill="#fff" stroke="#1A1A1A" strokeWidth="1.2" /><rect x="272" y="166" width="70" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="254" y="182" width="116" height="16" rx="3" fill="#E7F2FF" stroke="#001F34" strokeWidth="2" /><circle cx="263" cy="190" r="3.5" fill="#001F34" stroke="#001F34" strokeWidth="1.2" /><rect x="272" y="188" width="58" height="4" rx="2" fill="#001F34" />
+              <rect x="254" y="204" width="116" height="16" rx="3" fill="#FAFAF6" stroke="#E8E5DC" strokeWidth="1.2" /><circle cx="263" cy="212" r="3.5" fill="#fff" stroke="#1A1A1A" strokeWidth="1.2" /><rect x="272" y="210" width="80" height="4" rx="2" fill="#E8E5DC" />
+              <rect x="140" y="240" width="230" height="5" rx="2.5" fill="#EAE7DE" /><rect x="140" y="240" width="108" height="5" rx="2.5" fill="#C84B24" />
+              <path d="M112 270 H398 L418 300 H92 Z" fill="#FAFAF6" stroke="#1A1A1A" strokeWidth="2" strokeLinejoin="round" /><rect x="228" y="276" width="54" height="5" rx="2.5" fill="#E0DDD4" />
+              <path d="M26 292 C26 214 82 214 82 292" stroke="#12354E" strokeWidth="8" strokeLinecap="round" fill="none" />
+              <rect x="16" y="262" width="20" height="38" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" /><rect x="72" y="262" width="20" height="38" rx="6" fill="#C84B24" stroke="#1A1A1A" strokeWidth="2" />
+              <rect x="436" y="233" width="24" height="8" rx="2" fill="#1A1A1A" /><rect x="445" y="240" width="6" height="6" fill="#1A1A1A" />
+              <circle cx="448" cy="270" r="25" fill="#fff" stroke="#1A1A1A" strokeWidth="2" /><circle cx="448" cy="270" r="16" fill="#FAFAF6" stroke="#E8E5DC" strokeWidth="1.5" />
+              <path d="M448 270V259" stroke="#C84B24" strokeWidth="3" strokeLinecap="round" /><path d="M448 270L458 275" stroke="#12354E" strokeWidth="3" strokeLinecap="round" /><circle cx="448" cy="270" r="3.5" fill="#1A1A1A" />
+              <g transform="rotate(-8 250 342)"><rect x="160" y="336" width="150" height="12" fill="#C84B24" stroke="#1A1A1A" strokeWidth="1.5" /><rect x="148" y="336" width="12" height="12" fill="#E7F2FF" stroke="#1A1A1A" strokeWidth="1.5" /><path d="M310 336 L330 342 L310 348 Z" fill="#F1D7B0" stroke="#1A1A1A" strokeWidth="1.5" strokeLinejoin="round" /><path d="M324 340.2 L330 342 L324 343.8 Z" fill="#1A1A1A" /></g>
             </svg>
           </FadeUp>
         </div>
