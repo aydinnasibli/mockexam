@@ -349,6 +349,17 @@ export default function ExamSessionClient({ exam, questionMeta, guest, home }: P
     }
   }, [exam.id, questionMeta]);
 
+  /*
+   * Init reads `restoreDraft` through a ref so it does NOT re-run when
+   * `questionMeta` changes identity. Pressing Start as a first-time guest sets
+   * the guest cookie inside a server action, which refreshes the RSC payload
+   * and hands this component a fresh `questionMeta` array. With `restoreDraft`
+   * in init's deps, that refresh re-ran init, which found the session Start
+   * had just created and threw the candidate onto the resume screen.
+   */
+  const restoreDraftRef = useRef(restoreDraft);
+  useEffect(() => { restoreDraftRef.current = restoreDraft; }, [restoreDraft]);
+
   // ── Init: does a clock already exist? Never starts one — that is `startExam`.
   useEffect(() => {
     async function init() {
@@ -376,7 +387,7 @@ export default function ExamSessionClient({ exam, questionMeta, guest, home }: P
       setServerTotalSeconds(peek.totalSeconds);
       setSchedule(peek.moduleSchedule);
       syncClock(peek.elapsed);
-      restoreDraft(peek.progress);
+      restoreDraftRef.current(peek.progress);
       setSessionReady(true);
 
       /*
@@ -417,7 +428,7 @@ export default function ExamSessionClient({ exam, questionMeta, guest, home }: P
       clearPersistedSession(exam.id);
       setPhase('briefing');
     });
-  }, [exam.id, router, restoreDraft, syncClock, home.href]);
+  }, [exam.id, router, syncClock, home.href]);
 
   /** Rejoin the running attempt exactly where it was left. */
   const continueExam = useCallback(() => {
