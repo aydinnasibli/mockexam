@@ -2,7 +2,9 @@ import HeroActions, { ClosingAction } from './HeroActions';
 import ProgramCard, { type HomeProgram } from './ProgramCard';
 import { HOME_FAQ } from '@/lib/domain/home-faq';
 import { FadeUp, Reveal, StaggerContainer } from '@/components/ui/motion';
-import { H2 } from '@/components/ui/type-styles';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { H2, TEXT_LINK } from '@/components/ui/type-styles';
 
 export interface UpcomingProgram {
   type: string;
@@ -91,11 +93,16 @@ export default function HomeContent({ programs, upcoming }: Props) {
       {/* ── EXAMS: live cards from the database, then the upcoming list ── */}
       <section id="sinaqlar" className="scroll-mt-20 border-b border-rule py-16 lg:py-20">
         <div className="shell flex flex-col gap-8">
-          <Reveal className="flex max-w-2xl flex-col gap-2">
-            <h2 className={H2}>Hazırkı və gələcək sınaqlar</h2>
-            <p className="m-0 text-base text-ink-soft">
-              İndi açıq olan imtahanlardan birini seçib dərhal başlaya bilərsiniz. Yeni imtahanlar hazır olduqca bu siyahıya əlavə olunur.
-            </p>
+          <Reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h2 className={H2}>Hazırkı və gələcək sınaqlar</h2>
+              <p className="m-0 text-base text-ink-soft">
+                İndi açıq olan imtahanlardan birini seçib dərhal başlaya bilərsiniz. Yeni imtahanlar hazır olduqca bu siyahıya əlavə olunur.
+              </p>
+            </div>
+            <Link href="/exams" className={`${TEXT_LINK} inline-flex min-h-11 shrink-0 items-center gap-2`}>
+              Bütün sınaqlar <ArrowRight size={16} aria-hidden />
+            </Link>
           </Reveal>
 
           {programs.length > 0 && (

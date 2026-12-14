@@ -14,7 +14,7 @@ import { BTN_ON_NAVY as ON_NAVY, BTN_PRIMARY as PRIMARY, BTN_SECONDARY as SECOND
  * versions keep the same size, so the swap moves nothing.
  */
 
-/** Hero: sign up (or open the dashboard) plus a jump to the exam list. */
+/** Hero: sign up (or open the dashboard) plus the way into the full catalog. */
 export default function HeroActions() {
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = isLoaded && isSignedIn;
@@ -28,7 +28,7 @@ export default function HeroActions() {
           <button type="button" className={PRIMARY}>Pulsuz qeydiyyat</button>
         </SignUpButton>
       )}
-      <a href="#sinaqlar" className={SECONDARY}>Sınaqlara baxın</a>
+      <Link href="/exams" className={SECONDARY}>Sınaqlara baxın</Link>
     </div>
   );
 }
