@@ -8,6 +8,7 @@ import NavProgress from "@/components/ui/NavProgress";
 import { REVEAL_BOOT } from "@/lib/shared/reveal";
 import PostHogIdentify from "@/components/PostHogIdentify";
 import CookieNotice from "@/components/ui/CookieNotice";
+import { AuthModalProvider } from "@/components/auth/AuthModal";
 import {
   BASE_URL, HOME_URL, ORGANIZATION_ID, SITE_ALTERNATE_NAME, SITE_NAME, entitySchema, jsonLd,
 } from "@/lib/shared/seo";
@@ -204,7 +205,7 @@ export default function RootLayout({
   // handles student exam data, so there is no reason to add a third-party
   // egress destination for analytics we don't use.
   return (
-    <ClerkProvider telemetry={false}>
+    <ClerkProvider telemetry={false} signInUrl="/sign-in" signUpUrl="/sign-up">
       {/* Next 16 only overrides scroll-behavior on navigation when this attribute is set. */}
       <html lang="az" data-scroll-behavior="smooth" suppressHydrationWarning className={`${archivo.variable} ${sans.variable} ${mono.variable}`}>
         <head>
@@ -239,8 +240,11 @@ export default function RootLayout({
             {/* No page transition: navigation cuts, and each page's own reveals
                 are its entrance. NavProgress only shows on a slow navigation. */}
             <NavProgress />
-            {children}
-            <CookieNotice />
+            {/* Our own sign-in / sign-up modal; see components/auth/AuthModal. */}
+            <AuthModalProvider>
+              {children}
+              <CookieNotice />
+            </AuthModalProvider>
           </PostHogProvider>
           <Toaster richColors position="top-right" />
         </body>

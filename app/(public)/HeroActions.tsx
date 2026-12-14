@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useAuth, SignUpButton } from '@clerk/nextjs';
+import { useAuth } from '@clerk/nextjs';
+import { useAuthModal } from '@/components/auth/AuthModal';
 import { BTN_ON_NAVY as ON_NAVY, BTN_PRIMARY as PRIMARY, BTN_SECONDARY as SECONDARY } from '@/components/ui/type-styles';
 
 /*
@@ -16,6 +17,7 @@ import { BTN_ON_NAVY as ON_NAVY, BTN_PRIMARY as PRIMARY, BTN_SECONDARY as SECOND
 
 /** Hero: sign up (or open the dashboard) plus the way into the full catalog. */
 export default function HeroActions() {
+  const { openSignUp } = useAuthModal();
   const { isLoaded, isSignedIn } = useAuth();
   const signedIn = isLoaded && isSignedIn;
 
@@ -24,9 +26,7 @@ export default function HeroActions() {
       {signedIn ? (
         <Link href="/dashboard" className={PRIMARY}>Kabinetə keçin</Link>
       ) : (
-        <SignUpButton mode="modal">
-          <button type="button" className={PRIMARY}>Pulsuz qeydiyyat</button>
-        </SignUpButton>
+        <button type="button" onClick={() => openSignUp()} className={PRIMARY}>Pulsuz qeydiyyat</button>
       )}
       <Link href="/exams" className={SECONDARY}>Sınaqlara baxın</Link>
     </div>
@@ -35,14 +35,13 @@ export default function HeroActions() {
 
 /** The closing navy band's button. */
 export function ClosingAction() {
+  const { openSignUp } = useAuthModal();
   const { isLoaded, isSignedIn } = useAuth();
 
   if (isLoaded && isSignedIn) {
     return <a href="#sinaqlar" className={ON_NAVY}>Sınaq seçin</a>;
   }
   return (
-    <SignUpButton mode="modal">
-      <button type="button" className={ON_NAVY}>Pulsuz qeydiyyat</button>
-    </SignUpButton>
+    <button type="button" onClick={() => openSignUp()} className={ON_NAVY}>Pulsuz qeydiyyat</button>
   );
 }

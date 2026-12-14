@@ -10,7 +10,12 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
  * from how Next.js actually routes a request (and server actions are resolved
  * by id, not by URL), so a check that lived only here was never a real boundary.
  */
-export default clerkMiddleware();
+/*
+ * `signInUrl` / `signUpUrl`: every server-side `redirectToSignIn()` lands on
+ * our own /sign-in, which opens the Testcentre sign-in modal, instead of
+ * Clerk's hosted Account Portal. No Clerk screen is shown anywhere.
+ */
+export default clerkMiddleware({ signInUrl: '/sign-in', signUpUrl: '/sign-up' });
 
 export const config = {
   matcher: [

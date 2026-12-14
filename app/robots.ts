@@ -15,6 +15,11 @@ const DISALLOW = [
   '/exam-session/',
   '/api/',
   '/relay/',
+  // Auth handoffs: /sign-in and /sign-up redirect to the home page's modal,
+  // /sso-callback finishes a Google sign-in. Nothing to index.
+  '/sign-in',
+  '/sign-up',
+  '/sso-callback',
 ];
 
 /**

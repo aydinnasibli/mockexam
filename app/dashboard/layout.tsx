@@ -19,7 +19,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // paint — no client-side pop-in. Deduped with the page's own currentUser()
   // call within the same request, so this costs no extra Clerk API roundtrip.
   const user = await currentUser();
-  // There is no local /sign-in route; let Clerk resolve its own sign-in URL.
+  // Lands on /sign-in (set in proxy.ts), which opens Testcentre's own sign-in
+  // modal and returns here afterwards. No Clerk screen is involved.
   if (!user) return (await auth()).redirectToSignIn();
 
   const viewer = {

@@ -1,15 +1,15 @@
 'use client';
 
-import { useClerk, useUser } from '@clerk/nextjs';
+import { useUser } from '@clerk/nextjs';
 import { SignOutButton } from '@clerk/nextjs';
-import Image from 'next/image';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AccountSection, EmailForm, PasswordForm, ProfileForm } from '@/components/account/AccountForms';
 import { saveUserSettings, setResultEmails } from '@/lib/actions/settings';
 import { EXAM_TYPES, isPlacementExamType } from '@/lib/domain/exam-types';
 import { formatAzDate, todayIsoUtc } from '@/lib/shared/az-date';
-import { BTN_PRIMARY_SM, BTN_SECONDARY_SM, LABEL } from '@/components/ui/type-styles';
+import { BTN_PRIMARY_SM, BTN_SECONDARY_SM } from '@/components/ui/type-styles';
 import { DashBody, DashHeader, Panel } from '../ui';
 
 const FIELD =
@@ -18,19 +18,6 @@ const FIELD =
 // A placement test is something you take to find your level, not an exam you
 // prepare for, so it is never offered as a target.
 const examTypeOptions = EXAM_TYPES.filter((t) => !isPlacementExamType(t.value));
-
-/** A full-width row that opens something (Clerk's profile dialog). */
-function RowLink({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 text-left transition-colors duration-150 hover:bg-surface-2 sm:px-6"
-    >
-      <span className="text-[15px] font-semibold text-ink">{label}</span>
-      <ChevronRight size={18} className="shrink-0 text-ink-soft transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink" />
-    </button>
-  );
-}
 
 interface Props {
   /** Read server-side in page.tsx — see the note there. '' means "not set". */
@@ -41,12 +28,7 @@ interface Props {
 
 export default function SettingsClient({ initialTargetDate, initialTargetType, initialEmailResults }: Props) {
   const { user }           = useUser();
-  const { openUserProfile } = useClerk();
 
-  const firstName   = user?.firstName ?? 'İstifadəçi';
-  const fullName    = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'İstifadəçi';
-  const email       = user?.emailAddresses?.[0]?.emailAddress ?? '';
-  const imageUrl    = user?.imageUrl;
   // `toLocaleDateString('az-AZ')` renders differently under Node's ICU than in
   // a browser, which in a client component is a hydration mismatch. See
   // `formatAzDate`.
@@ -100,41 +82,13 @@ export default function SettingsClient({ initialTargetDate, initialTargetType, i
 
       <DashBody>
         <div className="flex max-w-3xl flex-col gap-6">
-          {/* Profile */}
+          {/* Profile: Testcentre's own forms, no Clerk screens (components/account). */}
           <Panel title="Profil">
-            <div className="flex items-center gap-5 border-b border-rule p-5 sm:px-6">
-              {imageUrl ? (
-                <Image
-                  src={imageUrl}
-                  alt=""
-                  width={60}
-                  height={60}
-                  className="h-15 w-15 shrink-0 rounded-full object-cover ring-1 ring-rule"
-                />
-              ) : (
-                <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-full bg-primary">
-                  <span className="text-xl font-bold text-on-primary">{firstName[0]}</span>
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="m-0 text-[17px] leading-tight font-semibold text-ink">{fullName}</p>
-                <p className="m-0 mt-1 truncate text-[15px] text-ink-soft">{email}</p>
-                {memberSince && (
-                  <p className="m-0 mt-1 font-mono text-[13px] text-ink-soft">Üzv olduğu tarix: {memberSince}</p>
-                )}
-              </div>
-            </div>
-            <dl className="m-0 divide-y divide-rule border-b border-rule">
-              <div className="flex items-center justify-between gap-4 px-5 py-3 sm:px-6">
-                <dt className={LABEL}>Ad Soyad</dt>
-                <dd className="m-0 truncate text-[15px] font-semibold text-ink">{fullName}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4 px-5 py-3 sm:px-6">
-                <dt className={LABEL}>E-poçt</dt>
-                <dd className="m-0 max-w-[60%] truncate text-[15px] font-semibold text-ink">{email}</dd>
-              </div>
-            </dl>
-            <RowLink label="Profili düzənlə: ad, şəkil, e-poçt" onClick={() => openUserProfile()} />
+            {memberSince && (
+              <p className="m-0 border-b border-rule px-5 py-3 font-mono text-[13px] text-ink-soft sm:px-6">Üzv olduğu tarix: {memberSince}</p>
+            )}
+            <AccountSection title="Ad və şəkil"><ProfileForm /></AccountSection>
+            <AccountSection title="E-poçt"><EmailForm /></AccountSection>
           </Panel>
 
           {/* Target exam goal */}
@@ -209,8 +163,8 @@ export default function SettingsClient({ initialTargetDate, initialTargetType, i
           </Panel>
 
           {/* Security */}
-          <Panel title="Təhlükəsizlik">
-            <RowLink label="Şifrəni dəyiş" onClick={() => openUserProfile()} />
+          <Panel title="Şifrə">
+            <PasswordForm />
           </Panel>
 
           {/* Account. Signing out is not destructive, so it is not red. */}

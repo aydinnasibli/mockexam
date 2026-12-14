@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
-import { SignInButton, SignUpButton } from "@clerk/nextjs";
+import { useAuthModal } from "@/components/auth/AuthModal";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from "@/lib/shared/brand";
@@ -43,6 +43,7 @@ function LogoMark({ className }: { className?: string }) {
  */
 export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
   const navLinks = showBlog ? [...BASE_LINKS.slice(0, 2), BLOG_LINK, ...BASE_LINKS.slice(2)] : BASE_LINKS;
+  const { openSignIn, openSignUp } = useAuthModal();
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const pathname = usePathname();
@@ -112,16 +113,12 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
           <div className="hidden items-center justify-end gap-2 lg:flex">
             {!isLoaded || !isSignedIn ? (
               <>
-                <SignInButton mode="modal">
-                  <button className="nav-link mr-3 min-h-11 cursor-pointer text-base font-semibold text-ink">
-                    Daxil ol
-                  </button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary">
-                    Qeydiyyat <span aria-hidden>→</span>
-                  </button>
-                </SignUpButton>
+                <button type="button" onClick={() => openSignIn()} className="nav-link mr-3 min-h-11 cursor-pointer text-base font-semibold text-ink">
+                  Daxil ol
+                </button>
+                <button type="button" onClick={() => openSignUp()} className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary">
+                  Qeydiyyat <span aria-hidden>→</span>
+                </button>
               </>
             ) : (
               <>
@@ -188,22 +185,20 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
                 <div className="h-26" aria-hidden />
               ) : !isSignedIn ? (
                 <div className="flex flex-col gap-1">
-                  <SignUpButton mode="modal">
-                    <button
-                      onClick={close}
-                      className="min-h-13 w-full cursor-pointer rounded-btn bg-ink text-base font-medium text-bg"
-                    >
-                      Pulsuz qeydiyyat
-                    </button>
-                  </SignUpButton>
-                  <SignInButton mode="modal">
-                    <button
-                      onClick={close}
-                      className="min-h-12 w-full cursor-pointer text-note text-ink/70"
-                    >
-                      Hesabınız var? <span className="text-ink underline underline-offset-4">Daxil olun</span>
-                    </button>
-                  </SignInButton>
+                  <button
+                    type="button"
+                    onClick={() => { close(); openSignUp(); }}
+                    className="min-h-13 w-full cursor-pointer rounded-btn bg-ink text-base font-medium text-bg"
+                  >
+                    Pulsuz qeydiyyat
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { close(); openSignIn(); }}
+                    className="min-h-12 w-full cursor-pointer text-note text-ink/70"
+                  >
+                    Hesabınız var? <span className="text-ink underline underline-offset-4">Daxil olun</span>
+                  </button>
                 </div>
               ) : (
                 <Link

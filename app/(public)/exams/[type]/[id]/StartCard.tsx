@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useAuth, useClerk } from '@clerk/nextjs';
+import { useAuth } from '@clerk/nextjs';
+import { useAuthModal } from '@/components/auth/AuthModal';
 import { BTN_PRIMARY, CARD, LABEL } from '@/components/ui/type-styles';
 
 /**
@@ -32,7 +33,7 @@ interface Props {
 
 export default function StartCard({ examId, features }: Props) {
   const { isSignedIn, isLoaded } = useAuth();
-  const { redirectToSignUp } = useClerk();
+  const { openSignUp } = useAuthModal();
   const sessionPath = `/exam-session/${encodeURIComponent(examId)}`;
   const signedIn = isLoaded && isSignedIn === true;
 
@@ -75,7 +76,7 @@ export default function StartCard({ examId, features }: Props) {
           <button
             type="button"
             disabled={!isLoaded}
-            onClick={() => void redirectToSignUp({ redirectUrl: sessionPath })}
+            onClick={() => openSignUp({ redirectTo: sessionPath })}
             className={`${CTA_CLASS} disabled:opacity-60`}
           >
             Qeydiyyatdan keç və başla

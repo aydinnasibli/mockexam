@@ -1,7 +1,8 @@
 'use client';
 
 import Navbar from '@/components/layout/Navbar';
-import { useAuth, SignInButton } from '@clerk/nextjs';
+import { useAuth } from '@clerk/nextjs';
+import { useAuthModal } from '@/components/auth/AuthModal';
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function CheckoutClient({ exam }: Props) {
+  const { openSignIn } = useAuthModal();
   const { isSignedIn } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -123,9 +125,7 @@ export default function CheckoutClient({ exam }: Props) {
                   <UserLock className="text-warn mx-auto" size={40} />
                   <h3 className="font-bold text-ink text-lg mt-3 mb-2">Hesaba daxil olmaq lazımdır</h3>
                   <p className="text-sm text-ink-soft mb-6 leading-relaxed">Ödəniş etmək üçün əvvəlcə hesabınıza daxil olun.</p>
-                  <SignInButton mode="modal">
-                    <button className="w-full py-3 bg-ink text-bg rounded-btn font-bold shadow hover:bg-ink-hover transition-colors">Daxil ol / Qeydiyyat</button>
-                  </SignInButton>
+                  <button type="button" onClick={() => openSignIn()} className="w-full py-3 bg-ink text-bg rounded-btn font-bold shadow hover:bg-ink-hover transition-colors">Daxil ol / Qeydiyyat</button>
                 </div>
               )}
             </>
