@@ -35,6 +35,7 @@ import FinishModuleDialog from './FinishModuleDialog';
 import QuestionGrid from './QuestionGrid';
 import StrictAudioPlayer from './StrictAudioPlayer';
 import QuestionCard from './QuestionCard';
+import GapFillGroup, { type GapFillItem } from './GapFillGroup';
 import BreakScreen from './BreakScreen';
 import ReferenceSheet from './ReferenceSheet';
 import Calculator from './Calculator';
@@ -2042,9 +2043,34 @@ export default function ExamSessionClient({ exam, questionMeta, guest, home }: P
                 )}
 
                 <div className={contentLoading ? 'hidden' : 'space-y-7'}>
-                  {(currentScreen?.questionIndices ?? []).map(qi => {
+                  {/*
+                    On a blocked screen, consecutive gap-fill questions collapse
+                    into one compact form so a whole set (IELTS listening 1–5)
+                    is visible at once; everything else keeps its card.
+                  */}
+                  {groupScreenQuestions(
+                    currentScreen?.questionIndices ?? [],
+                    questions,
+                    isBlockScreen,
+                  ).map(entry => {
+                    if (entry.kind === 'gaps') {
+                      const items: GapFillItem[] = entry.indices.map(qi => ({
+                        question: questions[qi],
+                        number: qi + 1,
+                        value: openAnswers.get(questions[qi].id) ?? '',
+                        flagged: flagged.has(questions[qi].id),
+                      }));
+                      return (
+                        <GapFillGroup
+                          key={`gaps-${questions[entry.indices[0]].id}`}
+                          items={items}
+                          onOpenChange={setOpenAnswer}
+                          onToggleFlag={toggleFlag}
+                        />
+                      );
+                    }
+                    const qi = entry.index;
                     const q = questions[qi];
-                    if (!q) return null;
                     return (
                       <QuestionCard
                         key={q.id}
@@ -2158,4 +2184,37 @@ export default function ExamSessionClient({ exam, questionMeta, guest, home }: P
       )}
     </div>
   );
+}
+
+type ScreenEntry =
+  | { kind: 'card'; index: number }
+  | { kind: 'gaps'; indices: number[] };
+
+/** A gap-fill line: a short open answer with no diagram of its own. */
+function isGapFill(q: SessionQuestion): boolean {
+  return q.type === 'open' && !q.imageUrl;
+}
+
+/**
+ * Split a screen's questions into cards and runs of gap-fill lines. Only a
+ * blocked screen groups: one question per screen keeps its full card.
+ */
+function groupScreenQuestions(
+  indices: number[],
+  questions: SessionQuestion[],
+  grouped: boolean,
+): ScreenEntry[] {
+  const out: ScreenEntry[] = [];
+  for (const qi of indices) {
+    const q = questions[qi];
+    if (!q) continue;
+    if (grouped && isGapFill(q)) {
+      const prev = out[out.length - 1];
+      if (prev?.kind === 'gaps') prev.indices.push(qi);
+      else out.push({ kind: 'gaps', indices: [qi] });
+    } else {
+      out.push({ kind: 'card', index: qi });
+    }
+  }
+  return out;
 }
