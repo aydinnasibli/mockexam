@@ -314,7 +314,7 @@ export default function HomeContent({ programs, upcoming }: Props) {
                     <span className="text-base font-semibold">C. False</span>
                   </div>
                 </div>
-                <p className="m-0 max-w-measure text-sm text-ink-soft">
+                <p className="m-0 max-w-[65ch] text-sm text-ink-soft">
                   Mətnin üçüncü abzasında layihənin yalnız dövlət büdcəsindən maliyyələşdiyi açıq yazıldığı üçün özəl fondların iştirakı haqqında fikir mətnlə ziddiyyət təşkil edir.
                 </p>
               </div>

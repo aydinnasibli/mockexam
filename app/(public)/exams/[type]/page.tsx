@@ -13,6 +13,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import ExamsCatalog from '../ExamsCatalog';
 import { registerOrder } from '../structure';
 import TypeContent from './TypeContent';
+import { postsForType } from '@/lib/domain/blog-posts';
 
 /**
  * One route per exam TYPE, addressed by its SLUG.
@@ -228,7 +229,7 @@ export default async function ExamTypePage({ params }: Props) {
       {/* The masthead carries the h1. A type with papers but no copy yet falls
           back to the register title rather than leaving the page without one. */}
       <ExamsCatalog exams={exams} activeType={type} headline={content?.h1} />
-      {content && <TypeContent content={content} />}
+      {content && <TypeContent content={content} posts={postsForType(type)} />}
     </>
   );
 }

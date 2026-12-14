@@ -9,11 +9,13 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from "@/lib/shared/brand";
 
-const navLinks = [
+const BASE_LINKS = [
   { href: "/exams",   label: "Sınaqlar" },
   { href: "/about",   label: "Haqqımızda" },
   { href: "/contact", label: "Əlaqə" },
 ];
+
+const BLOG_LINK = { href: "/blog", label: "Bloq" };
 
 /** The brand mark, inline so it takes the bar's ink colour. */
 function LogoMark({ className }: { className?: string }) {
@@ -33,7 +35,13 @@ function LogoMark({ className }: { className?: string }) {
  * `data-site-header` lets globals.css set the anchor scroll padding and the
  * progress bar colour only on pages that carry this bar.
  */
-export default function Navbar() {
+/**
+ * `showBlog` is decided on the server (see `app/(public)/layout.tsx`): whether
+ * a post may be shown depends on `VERCEL_ENV`, which the browser never sees, so
+ * reading it here would show the link in production to a blog of drafts.
+ */
+export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
+  const navLinks = showBlog ? [BASE_LINKS[0], BLOG_LINK, ...BASE_LINKS.slice(1)] : BASE_LINKS;
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const pathname = usePathname();

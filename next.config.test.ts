@@ -113,6 +113,20 @@ describe('redirects', () => {
     expect((await redirectFor('/apiary/'))?.destination).toBe(TRAILING_SLASH);
   });
 
+  it.each(['/exams/masters', '/exams/driving/some-paper', '/exams/gre'])(
+    'sends the paused programme URL %s to the catalog, temporarily',
+    async (path) => {
+      const rule = await redirectFor(path);
+      expect(rule?.destination).toBe('/exams');
+      expect(rule && 'permanent' in rule && rule.permanent).toBe(false);
+    },
+  );
+
+  it('leaves open programmes alone', async () => {
+    expect(await redirectFor('/exams/ielts')).toBeNull();
+    expect(await redirectFor('/exams/ielts/ielts-academic-1')).toBeNull();
+  });
+
   it('sends the retired refund policy to the terms', async () => {
     expect((await redirectFor('/legal/refund'))?.destination).toBe('/legal/terms');
   });

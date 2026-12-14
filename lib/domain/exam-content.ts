@@ -120,7 +120,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
     ],
     scoring: [
       'Listening və Reading modullarında 40 sualdan neçəsinə düzgün cavab verdiyiniz rəsmi çevirmə cədvəli ilə banda çevrilir. Academic və General Training Reading üçün cədvəllər fərqlidir: General Training-də eyni band üçün daha çox düzgün cavab tələb olunur.',
-      'Writing-də iki tapşırıq ayrı-ayrılıqda qiymətləndirilir və Task 2 iki dəfə çox çəkiyə malikdir: yekun band (Task 1 + 2 × Task 2) / 3 düsturu ilə hesablanır.',
+      'Writing-də iki tapşırıq ayrı-ayrılıqda qiymətləndirilir və IELTS-ə görə Task 2 daha çox çəkiyə malikdir. IELTS dəqiq düsturu dərc etmir; Testcentre sınaqlarında yekun Writing bandı (Task 1 + 2 × Task 2) / 3 ilə hesablanır.',
       'Ümumi band modul bandlarının ortalamasıdır və ən yaxın yarım banda yuvarlaqlaşdırılır. 0.25 yuxarı, 0.75 isə növbəti tam banda yuvarlaqlaşır.',
     ],
     faq: [
@@ -270,7 +270,7 @@ const ALL_EXAM_CONTENT: Partial<Record<ExamType, ExamTypeContent>> = {
       },
       {
         q: 'CEFR səviyyəsi IELTS bandına necə uyğun gəlir?',
-        a: 'Təxmini uyğunluq var: B2 təqribən 5.5–6.5, C1 isə 7.0–8.0 band aralığına düşür. Bu dəqiq çevirmə deyil, istiqamətləndirici müqayisədir.',
+        a: 'Birə-bir uyğunluq yoxdur. IELTS-in rəsmi izahına görə C1 səviyyəsinin aşağı həddi 6.5 ilə 7 band arasına düşür, 8.5 və daha yüksək bal isə C2 kimi qəbul olunur.',
       },
     ],
     entity: {

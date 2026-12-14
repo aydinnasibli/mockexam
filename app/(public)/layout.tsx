@@ -1,6 +1,7 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import SkipLink from '@/components/ui/SkipLink';
+import { visiblePosts } from '@/lib/domain/blog-posts';
 
 /**
  * Chrome for the signed-out marketing pages.
@@ -14,7 +15,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <SkipLink />
-      <Navbar />
+      <Navbar showBlog={visiblePosts().length > 0} />
       {/* `tabIndex={-1}` so the skip link actually moves focus here. Without it
           the browser scrolls to the landmark but leaves focus on <body>, and the
           next Tab returns to the top of the nav — the exact trap being avoided. */}

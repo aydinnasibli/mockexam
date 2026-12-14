@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import type { ExamTypeContent } from '@/lib/domain/exam-content';
+import { formatPostDate, type Post } from '@/lib/domain/blog';
 import { Reveal } from '@/components/ui/motion';
 import { CARD, H2, LABEL, SECTION } from '@/components/ui/type-styles';
 
@@ -21,7 +23,7 @@ import { CARD, H2, LABEL, SECTION } from '@/components/ui/type-styles';
  * them (see `exam-content.ts`), so those blocks are absent rather than filled
  * with regulated numbers nobody verified.
  */
-export default function TypeContent({ content }: { content: ExamTypeContent }) {
+export default function TypeContent({ content, posts = [] }: { content: ExamTypeContent; posts?: readonly Post[] }) {
   return (
     <>
       {/* ── What this exam is, beside its format ──
@@ -94,6 +96,32 @@ export default function TypeContent({ content }: { content: ExamTypeContent }) {
                   <p className="m-0 max-w-[65ch] pr-8 pb-4 text-base text-ink-soft">{item.a}</p>
                 </details>
               ))}
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* ── Blog posts about this programme. The other half of the link pair:
+          each post ends with a call to action back to this hub. ── */}
+      {posts.length > 0 && (
+        <section className={SECTION}>
+          <div className="shell grid items-start gap-8 lg:grid-cols-12">
+            <Reveal className="lg:col-span-4">
+              <h2 className={H2}>Faydalı yazılar</h2>
+            </Reveal>
+            <Reveal className="lg:col-span-8">
+              <ul role="list" className="m-0 flex list-none flex-col border-t border-rule p-0">
+              {posts.map((post) => (
+                <li key={post.slug} className="border-b border-rule">
+                  <Link href={`/blog/${post.slug}`} className="group flex min-h-14 flex-col gap-1 py-4">
+                    <span className="text-[17px] font-semibold text-ink group-hover:underline group-hover:decoration-ink/30 group-hover:underline-offset-4">
+                      {post.title}
+                    </span>
+                    <span className="font-mono text-[13px] text-ink-soft">{formatPostDate(post.updated)}</span>
+                  </Link>
+                </li>
+              ))}
+              </ul>
             </Reveal>
           </div>
         </section>

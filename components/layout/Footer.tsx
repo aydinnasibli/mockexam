@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTENT_TYPES, EXAM_CONTENT, typePath } from '@/lib/domain/exam-content';
+import { visiblePosts } from '@/lib/domain/blog-posts';
 import { LOGO_PATH, LOGO_VIEWBOX, logoWidth } from '@/lib/shared/brand';
 import SignedInOnly from './SignedInOnly';
 
@@ -78,6 +79,11 @@ const COLUMNS: Array<{ id: string; title: string; links: FooterLink[] }> = [
  * Phone: links in two.
  */
 export default function Footer() {
+  // The blog joins the company column once it has something to show; with
+  // nothing visible /blog is a 404, and a footer link to it would be one too.
+  const columns = visiblePosts().length > 0
+    ? COLUMNS.map((c) => (c.id === 'company' ? { ...c, links: [...c.links, { label: 'Bloq', href: '/blog' }] } : c))
+    : COLUMNS;
   return (
     <footer className="w-full border-t border-rule bg-surface-2">
       <div className="shell">
@@ -109,7 +115,7 @@ export default function Footer() {
 
           {/* Link columns */}
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:col-span-4 md:grid-cols-4 lg:col-span-8">
-            {COLUMNS.map((column) => {
+            {columns.map((column) => {
               const headingId = `footer-${column.id}`;
               return (
                 <div key={column.id}>

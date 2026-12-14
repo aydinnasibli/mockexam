@@ -6,7 +6,8 @@ import { withPostHogConfig } from "@posthog/nextjs-config";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 // Relative, not `@/`: the tsconfig path alias is not applied when Next loads
 // this file. These modules are plain data with no runtime dependencies.
-import { CONTENT_TYPES, typePath } from "./lib/domain/exam-content";
+import { CONTENT_TYPES, typePath, typeSlug } from "./lib/domain/exam-content";
+import { HIDDEN_EXAM_TYPES } from "./lib/domain/exam-types";
 import { BASE_URL, CANONICAL_ORIGIN } from "./lib/shared/seo";
 import { AI_CRAWLERS } from "./lib/shared/crawlers";
 
@@ -206,6 +207,18 @@ const nextConfig: NextConfig = {
        * payment made before checkout closed). Old links land on the terms.
        */
       { source: '/legal/refund', destination: '/legal/terms', permanent: true },
+      /*
+       * Paused programmes (`HIDDEN_EXAM_TYPES`) → the catalog, TEMPORARILY.
+       *
+       * Their hubs and papers had search traffic ("magistr sınaq imtahanı"
+       * among the top queries) and answered 404 once hidden. A 307 lands those
+       * visitors on the exams that are open; it is not permanent because these
+       * programmes may come back, and a cached 308 would outlive that.
+       */
+      ...HIDDEN_EXAM_TYPES.flatMap((type) => [
+        { source: `/exams/${typeSlug(type)}`, destination: '/exams', permanent: false },
+        { source: `/exams/${typeSlug(type)}/:id`, destination: '/exams', permanent: false },
+      ]),
       /*
        * `/exams/` → `/exams`: Next's own trailing-slash redirect, minus `/relay`.
        *

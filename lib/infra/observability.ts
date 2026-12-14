@@ -62,6 +62,12 @@ function canCaptureException(client: unknown): client is ExceptionCapable {
  * Report a thrown error. Safe to call from anywhere on the server.
  */
 export async function captureException(error: unknown, context?: CaptureContext): Promise<void> {
+  // Local development shares the production project key; keep its errors in
+  // the terminal rather than the live error tracker.
+  if (process.env.NODE_ENV === 'development') {
+    console.error('[observability]', error, context ?? '');
+    return;
+  }
   try {
     const { getPostHog } = await import('@/lib/posthog/server');
     const posthog = await getPostHog();

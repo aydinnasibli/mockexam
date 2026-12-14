@@ -1,6 +1,7 @@
 import { getActiveExamsForPrerender } from '@/lib/db/exams';
 import { BASE_URL } from '@/lib/shared/seo';
 import { CONTENT_TYPES, EXAM_CONTENT, examPath, typePath } from '@/lib/domain/exam-content';
+import { visiblePosts } from '@/lib/domain/blog-posts';
 
 /**
  * /llms.txt — a plain-text map of the site for language models.
@@ -43,6 +44,10 @@ export async function GET() {
     )
     .join('\n');
 
+  const postLines = visiblePosts()
+    .map((p) => `- [${p.title}](${BASE_URL}/blog/${p.slug}): ${p.metaDescription}`)
+    .join('\n');
+
   const body = `# Testcentre
 
 > Azərbaycanın onlayn sınaq imtahanı platforması. IELTS, TOEFL, SAT və
@@ -63,7 +68,7 @@ ${hubLines}
 
 ${examLines || '- Hazırda açıq sınaq yoxdur.'}
 
-## Sayt haqqında
+${postLines ? `## Bələdçilər\n\n${postLines}\n\n` : ''}## Sayt haqqında
 
 - [Ana səhifə](${BASE_URL}/): platformanın icmalı, metod və nümunə sual.
 - [Bütün sınaqlar](${BASE_URL}/exams): tam kataloq.

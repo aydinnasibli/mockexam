@@ -8,9 +8,11 @@
        1366 laptop edge to edge; it widens to 100rem on 1920+ monitors (below)
        so large screens do not show a narrow strip between empty margins.
      measure: the reading width for running text, whatever the column does.
+       In `ch`, not rem, so it holds at every text size: 44rem was ~100
+       characters a line at 14px and ~88 at 17px. 
      gutter: side padding, growing with the viewport instead of in one step. */
   --container-content: 90rem;
-  --container-measure: 44rem;
+  --container-measure: 65ch;
   --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
 
   /* ── New design system (user-facing pages) ──────────── */

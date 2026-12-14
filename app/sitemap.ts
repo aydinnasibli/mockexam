@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getActiveExamsForPrerender, type PublicExam } from '@/lib/db/exams';
 import { absoluteUrl } from '@/lib/shared/seo';
 import { CONTENT_TYPES, examPath, typePath } from '@/lib/domain/exam-content';
+import { visiblePosts } from '@/lib/domain/blog-posts';
 
 /**
  * sitemap.ts is a Route Handler, and Next caches it indefinitely unless it uses
@@ -91,6 +92,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const examUrls = exams.map((exam) => entry(examPath(exam), exam.updatedAt));
 
+  /*
+   * Blog posts carry their own `updated` date, which changes only when what a
+   * post says does, so it is a lastmod the file can stand behind. The index is
+   * listed only when it has posts (it 404s otherwise) and dated by the newest.
+   */
+  const posts = visiblePosts();
+  // Post dates are Baku calendar dates: midnight there, not in UTC, or a post
+  // dated today would claim a time that has not happened yet.
+  const postDate = (iso: string) => new Date(`${iso}T00:00:00+04:00`);
+  const blogUrls = posts.length === 0 ? [] : [
+    entry('/blog', postDate(posts.map((p) => p.updated).sort().at(-1)!)),
+    ...posts.map((p) => entry(`/blog/${p.slug}`, postDate(p.updated))),
+  ];
+
   return [
     // The home page renders the per-programme counts and prices, so it moves
     // with the catalog.
@@ -98,6 +113,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/exams', catalogUpdated),
     ...hubUrls,
     ...examUrls,
+    ...blogUrls,
     entry('/about'),
     entry('/contact'),
     entry('/legal/terms'),
