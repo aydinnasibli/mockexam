@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation';
 import { auth, currentUser } from '@clerk/nextjs/server';
+import { readGuestId } from '@/lib/infra/candidate';
 import { getAllExams } from '@/lib/db/exams';
 import { getUserResults } from '@/lib/db/results';
 import { getUserSettings } from '@/lib/actions/settings';
@@ -41,17 +43,25 @@ export const metadata = { title: 'Panel' };
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ purchased?: string }>;
+  searchParams: Promise<{ purchased?: string; claim?: string }>;
 }) {
   const user = await currentUser();
   if (!user) return (await auth()).redirectToSignIn();
+
+  // A guest cookie on a signed-in visitor means work done as a guest has not
+  // been moved into the account yet: they signed up from the navbar rather
+  // than their result page, or the Google flow dropped the return address.
+  // /claim-results moves it and clears the cookie. When the move fails it
+  // returns here with ?claim=failed and keeps the cookie, so the next visit
+  // retries instead of looping.
+  const { purchased, claim } = await searchParams;
+  if (claim !== 'failed' && await readGuestId()) redirect('/claim-results');
 
   // The bank redirects here on success (?purchased=<examId>). If the webhook
   // hasn't landed yet, reconcile against Epoint's get-status so the buyer gets
   // access immediately instead of staring at a page that doesn't show the exam.
   // Parked with the rest of checkout: while payments are off nothing redirects
   // here with the param, and a hand-typed one must not reach Epoint's API.
-  const { purchased } = await searchParams;
   if (PAYMENTS_ENABLED && purchased) {
     // Never let a reconcile hiccup break the dashboard render — but report it.
     // A buyer who lands here without access is a support ticket, and swallowing

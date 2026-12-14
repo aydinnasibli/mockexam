@@ -41,9 +41,10 @@ export async function GET(request: NextRequest) {
     try {
       claimed = await claimGuestWork(userId, guestId);
     } catch (err) {
-      // The cookie is kept, so opening the preview again retries the move.
+      // The cookie is kept, so a later visit retries the move. The flag stops
+      // the dashboard from sending the visitor straight back here.
       void captureException(err, { tags: { action: 'claimGuestWork' } });
-      return NextResponse.redirect(new URL('/dashboard', request.url));
+      return NextResponse.redirect(new URL('/dashboard?claim=failed', request.url));
     }
   }
 
