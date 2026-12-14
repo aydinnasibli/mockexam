@@ -25,7 +25,13 @@ import { checkAudioPlayed, markAudioPlayed } from '@/lib/actions/audio';
  * say so before they commit to a track they cannot finish.
  */
 export default function StrictAudioPlayer(
-  { src, examId, secondsLeftInModule }: { src: string; examId: string; secondsLeftInModule?: number | null },
+  { src, examId, secondsLeftInModule, onPlaybackChange }: {
+    src: string;
+    examId: string;
+    secondsLeftInModule?: number | null;
+    /** Lets the session keep this track on screen while it plays (see ExamSessionClient). */
+    onPlaybackChange?: (src: string, playing: boolean) => void;
+  },
 ) {
   const [status, setStatus] = useState<'checking' | 'ready' | 'playing' | 'finished'>('checking');
   const [currentTime, setCurrentTime] = useState(0);
@@ -95,6 +101,7 @@ export default function StrictAudioPlayer(
       return;
     }
     setStatus('playing');
+    onPlaybackChange?.(src, true);
 
     // Mark as played server-side after playback has started. A failure here is
     // deliberately silent: the audio is already running and stopping it over a
@@ -110,6 +117,7 @@ export default function StrictAudioPlayer(
        */
       audioRef.current?.pause();
       setStatus('finished');
+      onPlaybackChange?.(src, false);
     }
   };
 
@@ -126,6 +134,13 @@ export default function StrictAudioPlayer(
   const handleEnded = () => {
     setStatus('finished');
     setCurrentTime(duration);
+    onPlaybackChange?.(src, false);
+  };
+
+  // A recording that dies mid-play (network loss) never fires `ended`; release
+  // the session's hold on it so the next part's player is not blocked forever.
+  const handleError = () => {
+    if (status === 'playing') onPlaybackChange?.(src, false);
   };
 
   const remaining = Math.max(0, duration - currentTime);
@@ -154,6 +169,7 @@ export default function StrictAudioPlayer(
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={handleEnded}
+        onError={handleError}
         className="hidden"
       />
 

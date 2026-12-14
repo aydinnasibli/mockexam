@@ -1031,6 +1031,23 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
     return questions.find(q => q.moduleIndex === audioModuleIndex && q.audioUrl)?.audioUrl ?? null;
   }, [audioModuleIndex, currentScreen, questions]);
 
+  /*
+   * A track that is PLAYING keeps the player until it ends.
+   *
+   * When each part of a listening section has its own recording, moving to the
+   * next part's screen changes `moduleAudioUrl`. Swapping the src there cut the
+   * running recording off mid-play — and it had already been claimed, so it was
+   * gone for good. The lock is tied to the module it started in, so a module
+   * ending under a schedule still unmounts the player (and stops the sound)
+   * exactly as before.
+   */
+  const [audioLock, setAudioLock] = useState<{ url: string; module: number | null } | null>(null);
+  const lockedAudioUrl = audioLock && audioLock.module === audioModuleIndex ? audioLock.url : null;
+  const shownAudioUrl = moduleAudioUrl ? (lockedAudioUrl ?? moduleAudioUrl) : null;
+  const handleAudioPlayback = useCallback((url: string, playing: boolean) => {
+    setAudioLock(playing ? { url, module: audioModuleIndex } : null);
+  }, [audioModuleIndex]);
+
   // Reading passages are authored once, on the first question of their group.
   // Carry the most recent passage forward within the same module so every
   // question of the group shows its text.
@@ -1673,17 +1690,28 @@ export default function ExamSessionClient({ exam, questionMeta }: Props) {
             between questions — or between screens of a blocked part — cannot
             swap the src and cut off a recording that only plays once.
           */}
-          {moduleAudioUrl && (
+          {shownAudioUrl && (
             <div className="shrink-0 border-b border-rule bg-primary-soft px-4 py-3 md:px-6">
               <div className="mx-auto flex max-w-3xl flex-col gap-2">
                 <p className="text-[13px] font-semibold text-ink-soft">
                   Audio / Dinləmə
                 </p>
+                {/* Keyed by track: each recording gets its own player state,
+                    including the play-once latch. Without the key a later
+                    part inherited the spent latch of the first and its Play
+                    button did nothing. */}
                 <StrictAudioPlayer
-                  src={moduleAudioUrl}
+                  key={shownAudioUrl}
+                  src={shownAudioUrl}
                   examId={exam.id}
                   secondsLeftInModule={moduleRemaining}
+                  onPlaybackChange={handleAudioPlayback}
                 />
+                {shownAudioUrl !== moduleAudioUrl && (
+                  <p className="text-[13px] leading-snug text-ink-soft">
+                    Əvvəlki hissənin audiosu hələ oxunur. Bitəndən sonra bu hissənin audiosu açılacaq.
+                  </p>
+                )}
               </div>
             </div>
           )}
