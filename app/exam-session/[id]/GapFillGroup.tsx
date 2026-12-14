@@ -73,12 +73,11 @@ const GapRow = memo(function GapRow({
       value={value}
       onChange={e => onOpenChange(q.id, e.target.value)}
       maxLength={MAX_ANSWER_TEXT_CHARS}
-      placeholder={String(number)}
       aria-label={`${number}-ci sualın cavabı`}
       autoComplete="off"
       autoCapitalize="off"
       spellCheck={false}
-      className={`mx-1 my-0.5 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 placeholder:text-center placeholder:font-mono placeholder:text-[13px] placeholder:text-ink-mute focus:border-primary focus:ring-1 focus:ring-primary ${
+      className={`mx-1 my-0.5 inline-block h-11 w-36 sm:w-52 rounded-btn border bg-surface px-3 align-middle font-sans text-base text-ink outline-none transition-[border-color] duration-200 focus:border-primary focus:ring-1 focus:ring-primary ${
         filled ? 'border-primary' : 'border-rule'
       }`}
     />
