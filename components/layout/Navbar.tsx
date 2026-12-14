@@ -1,8 +1,9 @@
 'use client';
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { useAuthModal } from "@/components/auth/AuthModal";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -44,6 +45,7 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
   const navLinks = showBlog ? [...BASE_LINKS.slice(0, 2), BLOG_LINK, ...BASE_LINKS.slice(2)] : BASE_LINKS;
   const { openSignIn, openSignUp } = useAuthModal();
   const { isSignedIn, isLoaded } = useAuth();
+  const { user } = useUser();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const close = () => setMobileOpen(false);
@@ -119,12 +121,22 @@ export default function Navbar({ showBlog = false }: { showBlog?: boolean }) {
                 </button>
               </>
             ) : (
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-11 items-center rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary"
-              >
-                Kabinet
-              </Link>
+              <>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-11 items-center rounded-btn bg-ink px-6 text-[15px] font-semibold text-bg transition-colors duration-150 hover:bg-primary"
+                >
+                  Kabinet
+                </Link>
+                <div className="ml-2 h-8 w-8 shrink-0 overflow-hidden rounded-full ring-1 ring-ink/15">
+                  {user?.imageUrl
+                    ? <Image src={user.imageUrl} alt="" width={32} height={32} className="h-full w-full object-cover" />
+                    : <div className="flex h-full w-full items-center justify-center bg-ink text-xs font-bold text-bg">
+                        {user?.firstName?.[0] ?? "?"}
+                      </div>
+                  }
+                </div>
+              </>
             )}
           </div>
 
