@@ -58,10 +58,10 @@ export default function HomeContent({ programs, upcoming, levelTest }: Props) {
         <div className="shell grid items-center gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <FadeUp className="flex flex-col gap-6 lg:col-span-7">
             <h1 className="m-0 text-balance text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.1] font-bold tracking-[-0.022em] text-ink">
-              Dil və beynəlxalq imtahanlara real formatda hazırlaşın
+              Azərbaycanın onlayn sınaq imtahanı platforması
             </h1>
             <p className="m-0 max-w-[60ch] text-pretty text-lg leading-[1.55] text-ink-soft">
-              {liveLabels.length > 0 && <>{liveLabels.join(', ')} və digər imtahanlar üçün sınaqları real vaxt limiti ilə işləyin{levelTest ? ', səviyyənizi bilmirsinizsə səviyyə testindən başlayın' : ''}. </>}
+              {liveLabels.length > 0 && <>{liveLabels.join(', ')} və digər imtahanlara real formatda, real vaxt limiti ilə hazırlaşın{levelTest ? ', səviyyənizi bilmirsinizsə səviyyə testindən başlayın' : ''}. </>}
               Bütün sınaqlar pulsuzdur, qeydiyyat üçün kart məlumatı tələb olunmur.
             </p>
             <HeroActions />
