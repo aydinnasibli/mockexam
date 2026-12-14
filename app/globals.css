@@ -424,6 +424,40 @@
   .enter { --rise: 8px; animation: rise-in 0.3s var(--ease-out) both; }
 }
 
+/* Modal dialogs (components/auth/AuthModal, the reverify dialog): the card
+   rises 8px and fades in over a fading backdrop, and fades back out on close.
+   `overlay` and `display` transition discretely so the exit can play before
+   the dialog leaves the top layer. Reduced motion collapses it to instant. */
+.modal {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.modal[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  .modal[open] { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+.modal::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 160ms ease,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.modal[open]::backdrop { background-color: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+@starting-style {
+  .modal[open]::backdrop { background-color: transparent; }
+}
+
 /* Scroll reveals. Blocks are hidden only once REVEAL_BOOT has set
    data-reveal, and each plays once, when the script marks it data-shown. */
 html[data-reveal] [data-animate="rise"]:not([data-shown]),

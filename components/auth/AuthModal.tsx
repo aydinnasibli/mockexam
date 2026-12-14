@@ -49,6 +49,9 @@ function readLoadSearch(): string {
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [opened, setOpened] = useState<{ mode: Mode; redirectTo: string } | null>(null);
   const [urlDismissed, setUrlDismissed] = useState(false);
+  // The mode that was open while the dialog plays its fade-out, so the card
+  // keeps its content until the exit transition ends.
+  const [closing, setClosing] = useState<{ mode: Mode; redirectTo: string } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { isSignedIn } = useAuth();
   const pathname = usePathname();
@@ -73,16 +76,21 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       ? { mode: urlMode, redirectTo: safeRedirect(urlTarget) }
       : null);
   const mode = active?.mode ?? null;
-  const redirectTo = active?.redirectTo ?? '/dashboard';
+  const shown = active ?? closing;
+  const redirectTo = shown?.redirectTo ?? '/dashboard';
 
   const open = useCallback((next: Mode, target?: string) => {
+    setClosing(null);
     setOpened({ mode: next, redirectTo: safeRedirect(target) });
   }, []);
 
-  const close = useCallback(() => {
+  function close() {
+    // Also runs from the dialog's own close event, after `active` is gone:
+    // keep what the first call saved.
+    if (active) setClosing(active);
     setOpened(null);
     setUrlDismissed(true);
-  }, []);
+  }
 
   // Clean the handshake out of the address bar; a signed-in visitor who
   // arrived through it goes straight on to where they were headed.
@@ -115,19 +123,21 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         ref={dialogRef}
         aria-labelledby="auth-modal-title"
         onClose={close}
+        // The exit fade has finished: drop the content it was showing.
+        onTransitionEnd={(e) => { if (e.target === e.currentTarget && !e.currentTarget.open) setClosing(null); }}
         // A click on the backdrop lands on the <dialog> itself, never on its card.
         onClick={(e) => { if (e.target === e.currentTarget) close(); }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-rule bg-surface p-0 text-left shadow-lg backdrop:bg-ink/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-rule bg-surface p-0 text-left shadow-lg modal"
       >
-        {mode && (
+        {shown && (
           <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto p-6 sm:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <h2 id="auth-modal-title" className="m-0 text-2xl leading-tight font-bold text-ink">
-                  {mode === 'sign-in' ? 'Daxil olun' : 'Qeydiyyatdan keçin'}
+                  {shown.mode === 'sign-in' ? 'Daxil olun' : 'Qeydiyyatdan keçin'}
                 </h2>
                 <p className="m-0 text-[15px] text-ink-soft">
-                  {mode === 'sign-in' ? 'Testcentre hesabınıza daxil olun.' : 'Pulsuz hesab yaradın, bütün sınaqlar açılsın.'}
+                  {shown.mode === 'sign-in' ? 'Testcentre hesabınıza daxil olun.' : 'Pulsuz hesab yaradın, bütün sınaqlar açılsın.'}
                 </p>
               </div>
               <button
@@ -140,7 +150,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
             {/* Keyed so switching modes starts the other flow fresh. */}
-            {mode === 'sign-in' ? (
+            {shown.mode === 'sign-in' ? (
               <SignInPanel key="in" redirectTo={redirectTo} onSwitchToSignUp={() => setOpened({ mode: 'sign-up', redirectTo })} onDone={close} />
             ) : (
               <SignUpPanel key="up" redirectTo={redirectTo} onSwitchToSignIn={() => setOpened({ mode: 'sign-in', redirectTo })} onDone={close} />

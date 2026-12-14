@@ -363,7 +363,7 @@ function ReverifyDialog({
       ref={dialogRef}
       aria-labelledby="reverify-title"
       onCancel={(e) => { e.preventDefault(); onCancel(); }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-rule bg-surface p-0 text-left shadow-lg backdrop:bg-ink/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-rule bg-surface p-0 text-left shadow-lg modal"
     >
       <form onSubmit={submit} className="flex flex-col gap-4 p-6">
         <h2 id="reverify-title" className="m-0 text-xl font-bold text-ink">Siz olduğunuzu təsdiqləyin</h2>
